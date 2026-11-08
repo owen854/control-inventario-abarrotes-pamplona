@@ -1,0 +1,245 @@
+# Arquitectura del sistema
+
+**Estado:** propuesta inicial del equipo **aprobada con ajustes** (revisión del 8 de noviembre de 2026).
+**Relación con la EDT:** paquetes 3.2.1 (arquitectura y prueba de concepto), 3.2.2 (modelo de datos) y 4.1.1 (repositorio y entorno).
+
+---
+
+## 1. Resultado de la revisión
+
+La propuesta es adecuada para Spring Boot y para el alcance del proyecto: arquitectura por capas, un solo desplegable, vistas generadas en el servidor y módulos que corresponden a la EDT. Se aprueba con los ajustes de esta tabla.
+
+| # | Hallazgo en la propuesta | Tipo | Decisión |
+|---|---|---|---|
+| 1 | La propuesta dice que Thymeleaf, Bootstrap, JPA/Hibernate y Spring Security se definieron en el anteproyecto, pero la v0.7 (6.1.1) describía un *backend* que "expone servicios REST" y un *frontend* "HTML5, CSS y JavaScript". | Contradicción | Se adopta Thymeleaf + Bootstrap (renderizado en servidor). Es más simple para 3 personas y 4 sprints, liviano para datos móviles y no hay clientes externos que necesiten una API. **Se corrigió el 6.1.1 en la v0.8** del anteproyecto (con control de cambios). |
+| 2 | El criterio FEFO no aparecía en el anteproyecto. | Contradicción | Se adopta: es el mecanismo directo para reducir PV. Queda como regla RN-01, dentro del paquete 4.2.3. **Se añadió en 5.4.1 y en la Tabla 5.1 de la v0.8.** |
+| 3 | Faltan `Categoria` y `Proveedor`, que están en el alcance (Tabla 5.1, paquete 4.2.2). | Faltante | Se agregan entidad, repositorio, servicio, controlador y vistas. |
+| 4 | Hay `Usuario`, pero no gestión de usuarios ni perfiles. | Faltante | Se agregan `Rol` (enum), `UsuarioService`, `UsuarioController` y `UsuarioDetailsService` (paquete `security`). |
+| 5 | El umbral de alertas es "configurable" según el anteproyecto, pero no hay dónde guardarlo. | Faltante | Entidad `ParametroSistema` + `ConfiguracionService`/`ConfiguracionController`. |
+| 6 | El anteproyecto (6.1.1) dice que las alertas se apoyan en tareas programadas; la propuesta no las contempla. | Faltante | `LoteVencimientoJob` (`@Scheduled`, diario) marca lotes vencidos. Las alertas se calculan por consulta, siempre actualizadas, sin tabla de alertas. |
+| 7 | No hay cómo obtener del sistema los datos del piloto (PV, AG), que son el objetivo específico 5. | Faltante | `Movimiento` tipificado (RN-08), marca `altaRotacion` en `Producto`, entidad `EventoAgotamiento` y reporte de indicadores. |
+| 8 | Sin gestión del esquema de base de datos. | Faltante | Flyway (`db/migration`), `ddl-auto=validate`. Las migraciones son además el entregable "script SQL" del paquete 3.2.2. |
+| 9 | Solo `application.properties`; sin Docker, CI ni despliegue, que el paquete 4.1.1 exige ("primer despliegue automático"). | Faltante | Perfiles `dev`/`prod`, `compose.yaml`, `Dockerfile`, GitHub Actions y `.env.example`. |
+| 10 | `InventarioService` y `MovimientoService` se solapan. | Ambigüedad | `MovimientoService` = casos de uso transaccionales; `InventarioService` = cálculo de existencias, asignación FEFO y estados de lote (ver 4). |
+| 11 | No se prevé la carga inicial del inventario (paquete 5.2.1). | Faltante | `CargaInicialService` con importación CSV (RF-31). |
+| 12 | El texto habla de "módulos separados según funcionalidades", pero el árbol está organizado por capas. | Inconsistencia menor | Se mantiene la organización **por capas** (la propuesta); los módulos se reconocen por el prefijo de las clases (`Producto*`, `Lote*`…). |
+| 13 | `dto`, `exception` y `test` vacíos, sin convención. | Precisión | Se definen en las secciones 4, 7 y en `README.md`. |
+
+---
+
+## 2. Stack tecnológico
+
+| Capa | Tecnología | Nota |
+|---|---|---|
+| Lenguaje | Java 21 (LTS) | — |
+| Framework | Spring Boot, última versión GA estable en start.spring.io (línea 4.x a noviembre de 2026) | No fijar la versión de memoria: generar el proyecto con Initializr. |
+| Web / vistas | Spring MVC + Thymeleaf + Bootstrap 5.3 | Bootstrap servido localmente en `static/vendor` (RNF-11). |
+| Seguridad | Spring Security (formulario de login, BCrypt, perfiles) + extras de Thymeleaf para Spring Security | — |
+| Persistencia | Spring Data JPA / Hibernate | `ddl-auto=validate`. |
+| Base de datos | PostgreSQL (16 o superior) | Docker en desarrollo. |
+| Migraciones | Flyway | — |
+| Validación | Bean Validation (`spring-boot-starter-validation`) | Mensajes en español. |
+| Utilidades | Lombok (solo `@Getter`, `@Setter`, `@NoArgsConstructor`, `@RequiredArgsConstructor`) | Prohibido `@Data` en entidades. |
+| Pruebas | JUnit 5, Mockito, pruebas de capa web de Spring, Testcontainers (PostgreSQL), JaCoCo | — |
+| Construcción | Maven Wrapper (`./mvnw`) | — |
+| Entrega | Docker + GitHub Actions + alojamiento con HTTPS | Proveedor pendiente (sección 9). |
+
+---
+
+## 3. Estructura del proyecto (aprobada)
+
+Marcado con `(+)` lo que se agrega a la propuesta.
+
+```text
+control-inventario-abarrotes-pamplona/
+├── .github/
+│   ├── workflows/ci.yml                      (+) build + pruebas en cada PR
+│   ├── pull_request_template.md              (+)
+│   └── ISSUE_TEMPLATE/historia_usuario.md    (+)
+├── docs/                                     (+) REQUISITOS.md, ARQUITECTURA.md, PLAN_DE_FASES.md
+├── src/
+│   ├── main/
+│   │   ├── java/com/tienda/inventario/
+│   │   │   ├── InventarioApplication.java
+│   │   │   ├── config/
+│   │   │   │   ├── SecurityConfig.java
+│   │   │   │   ├── WebConfig.java
+│   │   │   │   └── TiempoConfig.java          (+) bean Clock en America/Bogota, @EnableScheduling
+│   │   │   ├── security/                      (+)
+│   │   │   │   └── UsuarioDetailsService.java
+│   │   │   ├── controller/
+│   │   │   │   ├── AuthController.java
+│   │   │   │   ├── DashboardController.java
+│   │   │   │   ├── UsuarioController.java      (+)
+│   │   │   │   ├── CategoriaController.java    (+)
+│   │   │   │   ├── ProveedorController.java    (+)
+│   │   │   │   ├── ProductoController.java
+│   │   │   │   ├── LoteController.java
+│   │   │   │   ├── MovimientoController.java
+│   │   │   │   ├── ExistenciaController.java   (+) consulta de existencias
+│   │   │   │   ├── AlertaController.java
+│   │   │   │   ├── ReporteController.java
+│   │   │   │   ├── ConfiguracionController.java (+)
+│   │   │   │   └── CargaInicialController.java (+)
+│   │   │   ├── model/
+│   │   │   │   ├── Usuario.java, Rol.java (+)
+│   │   │   │   ├── Categoria.java (+), Proveedor.java (+)
+│   │   │   │   ├── Producto.java, UnidadMedida.java (+)
+│   │   │   │   ├── Lote.java, EstadoLote.java (+)
+│   │   │   │   ├── Movimiento.java, TipoMovimiento.java (+)
+│   │   │   │   ├── EventoAgotamiento.java (+)
+│   │   │   │   └── ParametroSistema.java (+)
+│   │   │   ├── repository/                    un repositorio por entidad
+│   │   │   ├── service/
+│   │   │   │   ├── UsuarioService.java (+), CategoriaService.java (+), ProveedorService.java (+)
+│   │   │   │   ├── ProductoService.java, LoteService.java
+│   │   │   │   ├── MovimientoService.java, InventarioService.java
+│   │   │   │   ├── AlertaService.java, ReporteService.java
+│   │   │   │   ├── ConfiguracionService.java (+), CargaInicialService.java (+)
+│   │   │   ├── scheduler/                     (+)
+│   │   │   │   └── LoteVencimientoJob.java
+│   │   │   ├── dto/
+│   │   │   │   ├── form/   ProductoForm, EntradaForm, VentaForm, BajaForm, UsuarioForm, …
+│   │   │   │   └── vista/  ExistenciaProductoDto, AlertaStockDto, AlertaVencimientoDto, AsignacionFefoDto, …
+│   │   │   └── exception/
+│   │   │       ├── GlobalExceptionHandler.java
+│   │   │       ├── NegocioException.java
+│   │   │       ├── RecursoNoEncontradoException.java
+│   │   │       └── ExistenciaInsuficienteException.java
+│   │   └── resources/
+│   │       ├── db/migration/                  (+) V1__esquema_inicial.sql, V2__datos_iniciales.sql, …
+│   │       ├── templates/
+│   │       │   ├── fragments/  (layout, menú, alertas flash, paginación)
+│   │       │   ├── auth/  dashboard/  usuarios/(+)  categorias/(+)  proveedores/(+)
+│   │       │   ├── productos/  lotes/  movimientos/  existencias/(+)  alertas/  reportes/
+│   │       │   ├── configuracion/(+)  carga/(+)  error/(+)
+│   │       │   └── privacidad.html (+)
+│   │       ├── static/  css/  js/  img/  vendor/bootstrap/ (+)
+│   │       ├── application.properties
+│   │       ├── application-dev.properties     (+)
+│   │       ├── application-prod.properties    (+)
+│   │       └── ValidationMessages.properties  (+)
+│   └── test/java/com/tienda/inventario/
+│       ├── service/  controller/  repository/  (+)
+├── compose.yaml        (+) PostgreSQL para desarrollo
+├── Dockerfile          (+)
+├── .env.example        (+)
+├── .gitignore
+├── pom.xml, mvnw, mvnw.cmd
+└── README.md
+```
+
+---
+
+## 4. Responsabilidades por capa
+
+| Capa | Responsabilidad | Reglas |
+|---|---|---|
+| `controller` | Recibe la petición, valida el formulario (`@Valid`), llama **un** servicio y elige la vista. | Sin lógica de negocio ni acceso a repositorios. Patrón POST-redirect-GET con mensajes flash. |
+| `service` | Casos de uso y reglas de negocio (RN-01 a RN-09). | `@Transactional` aquí y solo aquí. Lanza excepciones de `exception`. |
+| `repository` | Acceso a datos con Spring Data JPA. | Consultas con nombre de método o `@Query` JPQL; SQL nativo solo para reportes. |
+| `model` | Entidades JPA y enums. | Relaciones `LAZY`; `@Version` en `Lote`; sin lógica de presentación. |
+| `dto.form` / `dto.vista` | Formularios con Bean Validation / datos de solo lectura para vistas y reportes. | Las vistas nunca reciben entidades en formularios de edición. |
+| `exception` | Excepciones de negocio y `@ControllerAdvice` que las traduce a mensajes y páginas de error. | Nunca mostrar trazas al usuario. |
+| `scheduler` | Tareas programadas. | Delegan en servicios; usan el `Clock` inyectado. |
+
+**Servicios del núcleo de inventario**
+
+- `MovimientoService`: `registrarEntrada`, `previsualizarVenta`, `registrarVenta`, `registrarBaja`, `registrarAjuste`. Cada uno es una transacción.
+- `InventarioService`: `existenciaProducto`, `existenciasPaginadas`, `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>`, `aplicarSalida`, `aplicarEntrada`, gestión de `EventoAgotamiento`.
+- `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job).
+- `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()`, todas por consulta.
+
+---
+
+## 5. Modelo de datos
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ MOVIMIENTO : registra
+    CATEGORIA ||--o{ PRODUCTO : agrupa
+    PROVEEDOR |o--o{ PRODUCTO : "proveedor habitual"
+    PROVEEDOR |o--o{ LOTE : suministra
+    PRODUCTO ||--o{ LOTE : tiene
+    LOTE ||--o{ MOVIMIENTO : afecta
+    PRODUCTO ||--o{ EVENTO_AGOTAMIENTO : registra
+```
+
+| Entidad | Campos principales |
+|---|---|
+| `usuario` | id, nombre_completo, username (único), password_hash, rol (`ADMIN`/`OPERADOR`), activo, creado_en |
+| `categoria` | id, nombre (único), activa |
+| `proveedor` | id, nombre, documento, telefono, contacto, activo |
+| `producto` | id, codigo (único), nombre, categoria_id, proveedor_id, unidad_medida (`UND`,`KG`,`LB`,`L`), stock_minimo NUMERIC(12,2), perecedero, alta_rotacion, precio_venta NUMERIC(12,0) null, activo |
+| `lote` | id, producto_id, proveedor_id null, codigo_lote null, fecha_vencimiento DATE null, fecha_ingreso TIMESTAMPTZ, cantidad_inicial NUMERIC(12,2), cantidad_actual NUMERIC(12,2) ≥ 0, costo_unitario NUMERIC(12,0) null, estado, version |
+| `movimiento` | id, lote_id, tipo, cantidad NUMERIC(12,2) > 0, referencia UUID, movimiento_origen_id null, observacion, usuario_id, fecha_hora TIMESTAMPTZ |
+| `evento_agotamiento` | id, producto_id, inicio TIMESTAMPTZ, fin TIMESTAMPTZ null |
+| `parametro_sistema` | clave (PK), valor, descripcion — p. ej. `dias_alerta_vencimiento = 7` |
+
+Índices mínimos: `lote(producto_id, estado, fecha_vencimiento)`, `movimiento(fecha_hora)`, `movimiento(lote_id)`, `producto(nombre)`. Restricciones `CHECK` para cantidades no negativas.
+
+**Decisión de existencias:** la existencia se guarda en `lote.cantidad_actual` y se actualiza en la misma transacción que crea el movimiento; `movimiento` es el libro mayor. Una prueba automatizada verifica que `cantidad_actual = Σ movimientos del lote` (RNF-07).
+
+---
+
+## 6. Flujos clave
+
+**Registrar venta (RF-13, RN-01, RN-02)**
+1. El operador elige producto y cantidad → `MovimientoController` llama `previsualizarVenta`.
+2. `InventarioService.planificarSalidaFefo` recorre los lotes `VIGENTE` ordenados por `fecha_vencimiento ASC NULLS LAST, fecha_ingreso ASC` y arma la asignación. Si la suma no alcanza → `ExistenciaInsuficienteException`.
+3. La vista muestra los lotes que se afectarán; el operador confirma.
+4. `registrarVenta` (transacción) vuelve a planificar, descuenta cada lote, crea un `Movimiento` `SALIDA_VENTA` por lote con la misma `referencia`, actualiza estados (RN-09) y, si la existencia del producto llega a 0, abre un `EventoAgotamiento`.
+
+**Registrar entrada (RF-12):** crea el `Lote`, crea el `Movimiento` `ENTRADA` y, si había un `EventoAgotamiento` abierto del producto, lo cierra.
+
+**Tarea diaria (RF-22):** a las 00:05 (America/Bogota), `LoteVencimientoJob` llama `LoteService.marcarVencidos(LocalDate.now(clock))`.
+
+**Alertas (RF-19, RF-20):** consultas sobre productos activos y lotes con existencia; el umbral se lee de `parametro_sistema`.
+
+---
+
+## 7. Seguridad
+
+| Ruta | Acceso |
+|---|---|
+| `/login`, `/privacidad`, `/css/**`, `/js/**`, `/img/**`, `/vendor/**` | Público |
+| `/usuarios/**`, `/configuracion/**`, `/carga-inicial/**`, `/movimientos/ajustes/**`, `/reportes/indicadores/**`, `/reportes/bajas/**` | `ADMIN` |
+| Crear/editar/desactivar en `/categorias/**`, `/proveedores/**`, `/productos/**` | `ADMIN` (con `@PreAuthorize` en el método del controlador) |
+| Todo lo demás | Autenticado (`ADMIN` u `OPERADOR`) |
+
+Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, BCrypt, cabeceras de seguridad por defecto de Spring Security. El primer administrador se crea con una migración `V2__datos_iniciales.sql` cuya contraseña inicial se cambia en el primer ingreso, o con variables de entorno en el arranque. Nunca se guarda una contraseña en claro en el repositorio.
+
+---
+
+## 8. Configuración, entornos y despliegue
+
+- **Perfiles:** `dev` (PostgreSQL de `compose.yaml`, logs SQL) y `prod` (HTTPS detrás del proxy del proveedor, sin logs SQL).
+- **Variables de entorno:** `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE`. Plantilla en `.env.example`; `.env` en `.gitignore`.
+- **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
+- **CI (GitHub Actions):** `./mvnw -B verify` en cada pull request hacia `main`; la integración se bloquea si fallan las pruebas.
+- **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1).
+- **Respaldo (RNF-10):** `pg_dump` diario durante el piloto, con prueba de restauración antes de iniciarlo.
+
+---
+
+## 9. Correspondencia módulos ↔ EDT ↔ requisitos ↔ sprint
+
+| Módulo funcional (propuesta) | EDT | Requisitos | Sprint |
+|---|---|---|---|
+| 1. Autenticación y usuarios | 4.2.1 | RF-01 a RF-05, RF-30 (mínimo) | S1 |
+| 2. Gestión de productos (+ categorías y proveedores) | 4.2.2 | RF-06 a RF-09 | S1–S2 |
+| 3. Lotes y fechas de vencimiento | 4.2.2 | RF-10, RF-11 | S2 |
+| 4. Entradas y salidas | 4.2.3 | RF-12 a RF-14, RF-18 | S2–S4 |
+| 5. Existencias y FEFO | 4.2.3 | RF-15, RF-16, RF-17, RF-28 | S2–S3 |
+| 6. Alertas | 4.2.4 | RF-19 a RF-23 | S3 |
+| 7. Reportes y consultas | 4.2.5 | RF-24 a RF-27, RF-29, RF-30 | S4 |
+| Carga inicial | 5.2.1 | RF-31 | S4 |
+
+---
+
+## 10. Decisiones pendientes
+
+| Decisión | Responsable | Fecha límite |
+|---|---|---|
+| Proveedor de alojamiento con HTTPS, Docker y PostgreSQL gestionado, dentro del presupuesto de $300.000/año | Jeison (calidad y despliegue) | Antes de la prueba de concepto (paquete 3.2.1) |
+| Puntos pendientes de `REQUISITOS.md` §9 | Cristian (Product Owner) | Hito H3 |
