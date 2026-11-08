@@ -1,10 +1,10 @@
-package com.abarrotes.control_inventario_abarrotes_pamplona;
+package com.tienda.inventario;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ControlInventarioAbarrotesPamplonaApplicationTests {
+class InventarioApplicationTests {
 
 	@Test
 	void contextLoads() {
