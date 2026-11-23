@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Fragmentos comunes: cabecera, pie de página y scripts. -->
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|${titulo} · Control de Inventario|">Control de Inventario</title>
+	<link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<footer th:fragment="pie" class="border-top py-3 mt-auto bg-body">
+	<div class="container d-flex flex-column flex-sm-row justify-content-between gap-1 small text-body-secondary">
+		<span>Control de existencias y vencimientos · Pamplona</span>
+		<a th:href="@{/privacidad}" class="link-secondary">Aviso de privacidad y tratamiento de datos</a>
+	</div>
+</footer>
+
+<th:block th:fragment="scripts">
+	<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

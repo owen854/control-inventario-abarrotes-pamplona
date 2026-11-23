@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso no permitido')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<main class="flex-grow-1 d-flex align-items-center py-4">
+	<div class="container text-center contenido-error">
+		<p class="display-5 fw-semibold text-body-secondary mb-2">403</p>
+		<h1 class="h4">Acceso no permitido</h1>
+		<p class="text-body-secondary">Su perfil no tiene permiso para ver esta página.</p>
+		<a th:href="@{/}" class="btn btn-app">Ir al inicio</a>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

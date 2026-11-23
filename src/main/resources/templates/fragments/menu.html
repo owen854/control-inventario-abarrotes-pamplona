@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Menú principal. Los módulos sin construir aparecen deshabilitados. -->
+<nav th:fragment="menu(activo)" class="navbar navbar-expand-xl navbar-dark navbar-app">
+	<div class="container">
+		<a class="navbar-brand fw-semibold" th:href="@{/}">Inventario Pamplona</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+				aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="menuPrincipal">
+			<ul class="navbar-nav me-auto">
+				<li class="nav-item">
+					<a class="nav-link" th:classappend="${activo == 'inicio'} ? 'active'"
+					   th:attr="aria-current=${activo == 'inicio'} ? 'page'" th:href="@{/}">Inicio</a>
+				</li>
+				<li class="nav-item"><span class="nav-link disabled">Productos</span></li>
+				<li class="nav-item"><span class="nav-link disabled">Movimientos</span></li>
+				<li class="nav-item"><span class="nav-link disabled">Existencias</span></li>
+				<li class="nav-item"><span class="nav-link disabled">Alertas</span></li>
+				<li class="nav-item"><span class="nav-link disabled">Reportes</span></li>
+				<li class="nav-item" th:if="${esAdmin}"><span class="nav-link disabled">Usuarios</span></li>
+			</ul>
+			<div class="d-flex flex-wrap align-items-center gap-2 py-2 py-xl-0">
+				<span class="navbar-text text-white">
+					<span th:text="${usuarioActual}">usuario</span>
+					<span class="badge text-bg-light ms-1" th:text="${esAdmin} ? 'Administrador' : 'Operador'">Rol</span>
+				</span>
+				<form th:action="@{/logout}" method="post" class="m-0">
+					<button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</nav>
+</body>
+</html>

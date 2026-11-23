@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Aviso de privacidad')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<main class="flex-grow-1 py-4">
+	<div class="container contenido-angosto">
+		<a th:href="${usuarioActual} ? @{/} : @{/login}" class="small">&larr; Volver</a>
+		<h1 class="h3 mt-2 mb-3">Aviso de privacidad y tratamiento de datos personales</h1>
+		<div class="alert alert-warning small" role="note">
+			Texto preliminar, pendiente de revisión por el propietario de la tienda.
+		</div>
+		<div class="card">
+			<div class="card-body">
+				<p>En cumplimiento de la Ley 1581 de 2012, se informa cómo este sistema trata los datos personales.</p>
+
+				<h2 class="h6">Responsable</h2>
+				<p>El propietario de la tienda de abarrotes en Pamplona (Norte de Santander) que usa este sistema.</p>
+
+				<h2 class="h6">Datos que se tratan</h2>
+				<ul>
+					<li>De las personas que usan el sistema: nombre completo y nombre de usuario.</li>
+					<li>De los proveedores: nombre, documento o NIT, teléfono y persona de contacto.</li>
+				</ul>
+				<p>El sistema <strong>no</strong> registra datos de clientes.</p>
+
+				<h2 class="h6">Finalidad</h2>
+				<p>Controlar el acceso al sistema, dejar constancia de quién registra cada movimiento de inventario
+					y gestionar la relación con los proveedores. La información de inventario se usa también, de forma
+					agregada, en la evaluación del proyecto académico que desarrolla el sistema.</p>
+
+				<h2 class="h6">Derechos del titular</h2>
+				<p>Conocer, actualizar y rectificar sus datos; solicitar prueba de la autorización; ser informado
+					sobre el uso de sus datos; presentar quejas ante la Superintendencia de Industria y Comercio;
+					revocar la autorización o pedir la supresión de los datos, y acceder a ellos de forma gratuita.</p>
+
+				<h2 class="h6">Cómo ejercerlos</h2>
+				<p class="mb-0">Mediante solicitud al propietario de la tienda.</p>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
