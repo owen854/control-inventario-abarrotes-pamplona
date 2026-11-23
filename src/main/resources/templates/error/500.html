@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error inesperado')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<main class="flex-grow-1 d-flex align-items-center py-4">
+	<div class="container text-center contenido-error">
+		<p class="display-5 fw-semibold text-body-secondary mb-2">500</p>
+		<h1 class="h4">Ocurrió un error inesperado</h1>
+		<p class="text-body-secondary">Intente de nuevo. Si el problema continúa, avise al administrador.</p>
+		<a th:href="@{/}" class="btn btn-app">Ir al inicio</a>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

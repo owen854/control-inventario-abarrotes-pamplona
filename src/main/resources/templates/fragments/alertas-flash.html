@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Mensajes flash del patrón POST-redirect-GET: mensajeExito / mensajeError. -->
+<th:block th:fragment="alertas">
+	<div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="status">
+		<span th:text="${mensajeExito}">Operación realizada.</span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+	</div>
+	<div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+		<span th:text="${mensajeError}">Ocurrió un error.</span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+	</div>
+</th:block>
+</body>
+</html>
