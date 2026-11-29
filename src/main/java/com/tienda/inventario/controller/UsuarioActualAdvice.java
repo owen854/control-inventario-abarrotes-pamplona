@@ -7,10 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/**
- * Pone en el modelo de todas las vistas el usuario con sesión iniciada y si es administrador,
- * para que el menú común los muestre.
- */
+
 @ControllerAdvice
 public class UsuarioActualAdvice {
 

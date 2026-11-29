@@ -11,16 +11,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(properties = {
+import com.tienda.inventario.config.SecurityConfig;
+
+@WebMvcTest(controllers = AuthController.class, properties = {
 		"ADMIN_USER_INICIAL=admin-prueba",
 		"ADMIN_PASSWORD_INICIAL=clave-de-prueba"
 })
-@AutoConfigureMockMvc
+@Import(SecurityConfig.class)
 class AuthControllerTest {
 
 	@Autowired

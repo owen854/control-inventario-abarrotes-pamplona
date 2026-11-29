@@ -107,7 +107,7 @@ control-inventario-abarrotes-pamplona/
 │   │   │       ├── RecursoNoEncontradoException.java
 │   │   │       └── ExistenciaInsuficienteException.java
 │   │   └── resources/
-│   │       ├── db/migration/                  (+) V1__esquema_inicial.sql, V2__datos_iniciales.sql, …
+│   │       ├── db/migration/                  (+) V1__esquema_inicial.sql, V2__disparadores.sql, V3__datos_iniciales.sql, …
 │   │       ├── templates/
 │   │       │   ├── fragments/  (layout, menú, alertas flash, paginación)
 │   │       │   ├── auth/  dashboard/  usuarios/(+)  categorias/(+)  proveedores/(+)
@@ -146,8 +146,9 @@ control-inventario-abarrotes-pamplona/
 **Servicios del núcleo de inventario**
 
 - `MovimientoService`: `registrarEntrada`, `previsualizarVenta`, `registrarVenta`, `registrarBaja`, `registrarAjuste`. Cada uno es una transacción.
-- `InventarioService`: `existenciaProducto`, `existenciasPaginadas`, `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>`, `aplicarSalida`, `aplicarEntrada`, gestión de `EventoAgotamiento`.
-- `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job).
+- `InventarioService`: `existenciaProducto`, `existenciasPaginadas`, `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>`.
+- `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
+- Aplicar cada movimiento a su lote (cantidad y estado) y abrir o cerrar los `EventoAgotamiento` lo hacen los disparadores de la base de datos (§5.1), no los servicios.
 - `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()`, todas por consulta.
 
 ---
@@ -167,7 +168,7 @@ erDiagram
 
 | Entidad | Campos principales |
 |---|---|
-| `usuario` | id, nombre_completo, username (único), password_hash, rol (`ADMIN`/`OPERADOR`), activo, creado_en |
+| `usuario` | id, nombre_completo, username (único), password_hash, rol (`ADMIN`/`OPERADOR`), activo, debe_cambiar_clave (contraseña temporal, según el prototipo), creado_en |
 | `categoria` | id, nombre (único), activa |
 | `proveedor` | id, nombre, documento, telefono, contacto, activo |
 | `producto` | id, codigo (único), nombre, categoria_id, proveedor_id, unidad_medida (`UND`,`KG`,`LB`,`L`), stock_minimo NUMERIC(12,2), perecedero, alta_rotacion, precio_venta NUMERIC(12,0) null, activo |
@@ -180,6 +181,20 @@ erDiagram
 
 **Decisión de existencias:** la existencia se guarda en `lote.cantidad_actual` y se actualiza en la misma transacción que crea el movimiento; `movimiento` es el libro mayor. Una prueba automatizada verifica que `cantidad_actual = Σ movimientos del lote` (RNF-07).
 
+### 5.1 Disparadores (`V2__disparadores.sql`)
+
+Los eventos del inventario se resuelven en PostgreSQL, dentro de la transacción del movimiento (decisión del equipo, 29/11/2026):
+
+| Disparador / función | Qué hace | Regla |
+|---|---|---|
+| `tg_movimiento_aplicar` (antes de insertar un movimiento) | Bloquea el lote, valida y suma o resta la cantidad; cambia el estado a `AGOTADO` o `DADO_DE_BAJA` al llegar a 0. Rechaza ventas de lotes no vigentes, bajas distintas a vencimiento en lotes vencidos, ajustes de no administradores y existencias negativas. | RN-02, RN-03, RN-09, RF-18 |
+| `tg_lote_proteger_existencia` | Un lote nace con existencia 0 y su `cantidad_actual` solo cambia con un movimiento. | RNF-07 |
+| `tg_movimiento_inmutable` / `tg_movimiento_sin_truncate` | Impiden `UPDATE`, `DELETE` y `TRUNCATE` de movimientos. | RN-06 |
+| `tg_lote_evento_agotamiento` (después de cambiar un lote) | Si la suma de lotes `VIGENTE` del producto llega a 0, abre un evento; si vuelve a haber existencia, lo cierra. | RF-28 |
+| `marcar_lotes_vencidos(hoy)` | Pasa a `VENCIDO` los lotes vigentes con fecha anterior a hoy; devuelve cuántos marcó. | RF-22 |
+
+Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` ajuste sin permiso) para que `GlobalExceptionHandler` muestre un mensaje claro. En `Lote`, `cantidad_actual` es de solo lectura para JPA y los disparadores incrementan `version`.
+
 ---
 
 ## 6. Flujos clave
@@ -188,11 +203,11 @@ erDiagram
 1. El operador elige producto y cantidad → `MovimientoController` llama `previsualizarVenta`.
 2. `InventarioService.planificarSalidaFefo` recorre los lotes `VIGENTE` ordenados por `fecha_vencimiento ASC NULLS LAST, fecha_ingreso ASC` y arma la asignación. Si la suma no alcanza → `ExistenciaInsuficienteException`.
 3. La vista muestra los lotes que se afectarán; el operador confirma.
-4. `registrarVenta` (transacción) vuelve a planificar, descuenta cada lote, crea un `Movimiento` `SALIDA_VENTA` por lote con la misma `referencia`, actualiza estados (RN-09) y, si la existencia del producto llega a 0, abre un `EventoAgotamiento`.
+4. `registrarVenta` (transacción) vuelve a planificar y crea un `Movimiento` `SALIDA_VENTA` por lote con la misma `referencia`. Los disparadores descuentan cada lote, actualizan su estado (RN-09) y, si la existencia del producto llega a 0, abren un `EventoAgotamiento`.
 
-**Registrar entrada (RF-12):** crea el `Lote`, crea el `Movimiento` `ENTRADA` y, si había un `EventoAgotamiento` abierto del producto, lo cierra.
+**Registrar entrada (RF-12):** crea el `Lote` (con existencia 0) y su `Movimiento` `ENTRADA` por la cantidad inicial. El disparador suma la cantidad y, si había un `EventoAgotamiento` abierto del producto, lo cierra.
 
-**Tarea diaria (RF-22):** a las 00:05 (America/Bogota), `LoteVencimientoJob` llama `LoteService.marcarVencidos(LocalDate.now(clock))`.
+**Tarea diaria (RF-22):** a las 00:05 (America/Bogota), `LoteVencimientoJob` llama `LoteService.marcarVencidos(LocalDate.now(clock))`, que ejecuta `marcar_lotes_vencidos`.
 
 **Alertas (RF-19, RF-20):** consultas sobre productos activos y lotes con existencia; el umbral se lee de `parametro_sistema`.
 
@@ -207,14 +222,15 @@ erDiagram
 | Crear/editar/desactivar en `/categorias/**`, `/proveedores/**`, `/productos/**` | `ADMIN` (con `@PreAuthorize` en el método del controlador) |
 | Todo lo demás | Autenticado (`ADMIN` u `OPERADOR`) |
 
-Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, BCrypt, cabeceras de seguridad por defecto de Spring Security. El primer administrador se crea con una migración `V2__datos_iniciales.sql` cuya contraseña inicial se cambia en el primer ingreso, o con variables de entorno en el arranque. Nunca se guarda una contraseña en claro en el repositorio.
+Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, BCrypt, cabeceras de seguridad por defecto de Spring Security. El primer administrador lo crea la aplicación en el arranque con las variables de entorno `ADMIN_USER_INICIAL` y `ADMIN_PASSWORD_INICIAL`, y su contraseña se cambia en el primer ingreso (`debe_cambiar_clave`). Nunca se guarda una contraseña en claro en el repositorio.
 
 ---
 
 ## 8. Configuración, entornos y despliegue
 
 - **Perfiles:** `dev` (PostgreSQL de `compose.yaml`, logs SQL) y `prod` (HTTPS detrás del proxy del proveedor, sin logs SQL).
-- **Variables de entorno:** `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE`. Plantilla en `.env.example`; `.env` en `.gitignore`.
+- **Variables de entorno:** `DB_NAME`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (o `DB_URL` completa en producción), `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE` (por defecto `dev`). Plantilla en `.env.example`; `.env` en `.gitignore`. Docker Compose lee el mismo `.env`.
+- **Base de datos local:** con Docker (`docker compose up -d`, estándar del proyecto, puerto 5433) o con un PostgreSQL instalado en el equipo (puerto 5432). Nunca comparten puerto; `DB_PORT` en `.env` elige a cuál se conecta la aplicación. En los dos casos las tablas las crea Flyway al arrancar.
 - **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
 - **CI (GitHub Actions):** `./mvnw -B verify` en cada pull request hacia `main`; la integración se bloquea si fallan las pruebas.
 - **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1).
