@@ -48,7 +48,7 @@ controller → service → repository → PostgreSQL
 ```
 
 - **Controladores delgados:** validan el formulario, llaman un servicio, devuelven vista o redirect. Nunca usan repositorios.
-- **`@Transactional` solo en servicios.** `MovimientoService` orquesta los casos de uso; `InventarioService` calcula existencias, asigna FEFO y actualiza estados de lote.
+- **`@Transactional` solo en servicios.** `MovimientoService` orquesta los casos de uso; `InventarioService` calcula existencias y asigna FEFO. La cantidad y el estado de cada lote y los eventos de agotamiento los actualizan los disparadores de `V2__disparadores.sql` al insertar el movimiento: Java nunca escribe `lote.cantidad_actual`.
 - **Formularios con DTO** (`dto/form`) y Bean Validation; nunca enlaces una entidad a un formulario de edición.
 - **Esquema solo con Flyway** (`src/main/resources/db/migration/V{n}__descripcion.sql`). `spring.jpa.hibernate.ddl-auto=validate`.
 - **Fechas:** inyecta `java.time.Clock` (zona `America/Bogota`) y úsalo para "hoy". Nunca `LocalDate.now()` sin reloj: las pruebas de vencimiento lo necesitan.
@@ -64,7 +64,7 @@ Resumen; detalle en `docs/REQUISITOS.md` §5.
 4. **Movimientos inmutables (RN-06):** no hay `UPDATE` ni `DELETE` de movimientos; se corrige con ajustes.
 5. **Borrado lógico (RN-07)** para productos, categorías, proveedores y usuarios.
 6. **Trazabilidad (RN-08):** todo movimiento guarda usuario, fecha-hora y tipo.
-7. **Agotamientos (RF-28):** abrir `EventoAgotamiento` cuando la existencia del producto llega a 0; cerrarlo con la siguiente entrada.
+7. **Agotamientos (RF-28):** se abre un `EventoAgotamiento` cuando la existencia del producto llega a 0 y se cierra con la siguiente entrada. Lo hace un disparador; no lo dupliques en Java.
 
 ## 7. Fuera de alcance — no lo implementes aunque parezca útil
 

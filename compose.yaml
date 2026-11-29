@@ -1,0 +1,25 @@
+# PostgreSQL para desarrollo.
+#   Levantar:  docker compose up -d
+#   Detener:   docker compose down        (los datos se conservan en el volumen)
+#   Borrar BD: docker compose down -v     (elimina el volumen y todos los datos)
+# Las variables salen del archivo .env (copia de .env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-inventario}
+      POSTGRES_USER: ${DB_USER:-inventario}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el archivo .env}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datos-postgres:
