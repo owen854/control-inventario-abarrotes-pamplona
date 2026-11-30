@@ -507,3 +507,90 @@ body {
 		width: 100%;
 	}
 }
+
+/* ---------- Reportes ---------- */
+.tarjeta-reporte.activa {
+	border-left-color: var(--app-verde);
+	background: var(--app-verde-suave);
+}
+
+.kpi-ok { border-left-color: var(--app-verde); }
+.kpi-ok .kpi-valor { color: var(--app-verde); }
+
+.campo-filtro {
+	max-width: 320px;
+}
+
+.fila-total td {
+	font-weight: 600;
+	background: #f8f9fa;
+}
+
+.resumen-motivo {
+	border: 1px solid #dee2e6;
+	border-radius: .5rem;
+	padding: .75rem;
+}
+
+.grafica-area {
+	display: flex;
+	gap: .75rem;
+	height: 240px;
+	overflow-x: auto;
+	padding-top: 1.25rem;
+}
+
+.grafica-semana {
+	flex: 1 0 64px;
+	display: flex;
+	flex-direction: column;
+}
+
+.grafica-par {
+	flex: 1;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 4px;
+	border-bottom: 1px solid #ced4da;
+}
+
+.barra {
+	position: relative;
+	width: 22px;
+	border-radius: 3px 3px 0 0;
+}
+
+.barra span {
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	padding-bottom: 2px;
+	font-size: .7rem;
+	white-space: nowrap;
+}
+
+.barra-pv, .muestra-pv { background: var(--app-verde); }
+.barra-ag, .muestra-ag { background: #e0a800; }
+
+.muestra {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: .35rem;
+	border-radius: 2px;
+	vertical-align: -1px;
+}
+
+.grafica-etiqueta {
+	padding-top: .25rem;
+	text-align: center;
+	font-size: .75rem;
+	color: #6c757d;
+}
+
+/* ---------- Carga inicial ---------- */
+.fila-error td {
+	background: #fdf3f4;
+}

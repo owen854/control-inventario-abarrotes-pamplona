@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Indicadores del piloto')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('reportes')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="r=${reporte}">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Reportes</h1>
+				<p>Filtra, revisa y exporta a CSV.</p>
+			</div>
+		</div>
+
+		<div th:replace="~{reportes/fragmentos :: tarjetas('indicadores')}"></div>
+
+		<div class="card">
+			<div th:replace="~{reportes/fragmentos :: encabezado('Indicadores del piloto', @{/reportes/indicadores/csv(desde=${r.desde}, hasta=${r.hasta}, basePv=${basePv}, baseAg=${baseAg})})}"></div>
+			<form class="card-body row g-2 pb-2" method="get" th:action="@{/reportes/indicadores}" aria-label="Filtros del reporte" novalidate>
+				<div class="col-6 col-lg-3">
+					<label for="desde" class="form-label small mb-1">Desde la semana del</label>
+					<input type="date" id="desde" name="desde" th:value="${r.desde}" class="form-control">
+				</div>
+				<div class="col-6 col-lg-3">
+					<label for="hasta" class="form-label small mb-1">Hasta</label>
+					<input type="date" id="hasta" name="hasta" th:value="${r.hasta}" class="form-control">
+				</div>
+				<div class="col-6 col-lg-2">
+					<label for="basePv" class="form-label small mb-1">Línea base PV (%)</label>
+					<input type="text" id="basePv" name="basePv" th:value="${basePv}" class="form-control" inputmode="decimal"
+						   th:classappend="${errorBasePv} ? 'is-invalid'" placeholder="Ej.: 7,1" aria-describedby="ayudaLineaBase">
+					<div class="invalid-feedback">Escribe un número, por ejemplo 7,1.</div>
+				</div>
+				<div class="col-6 col-lg-2">
+					<label for="baseAg" class="form-label small mb-1">Línea base AG</label>
+					<input type="text" id="baseAg" name="baseAg" th:value="${baseAg}" class="form-control" inputmode="decimal"
+						   th:classappend="${errorBaseAg} ? 'is-invalid'" placeholder="Ej.: 8,5" aria-describedby="ayudaLineaBase">
+					<div class="invalid-feedback">Escribe un número, por ejemplo 8,5.</div>
+				</div>
+				<div class="col-12 col-lg-2 d-grid align-self-end">
+					<button type="submit" class="btn btn-outline-secondary">Calcular</button>
+				</div>
+				<div id="ayudaLineaBase" class="col-12 form-text mt-1">
+					La línea base son los promedios semanales medidos con los formatos manuales (instrumento 2.2.1).
+				</div>
+			</form>
+
+			<div class="card-body pt-2">
+				<div class="alert alert-warning small" role="note">
+					⚠️ Fórmula provisional de PV: unidades dadas de baja por vencimiento ÷ unidades disponibles en la semana
+					(existencia al iniciar más entradas) × 100. Debe coincidir con la del instrumento de línea base antes del piloto.
+				</div>
+
+				<div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+					<div class="col">
+						<div class="card kpi h-100"
+							 th:classappend="${r.reduccionPv == null ? '' : (r.cumpleMetaPv ? 'kpi-ok' : 'kpi-alerta')}">
+							<span class="kpi-valor" th:text="${@fmt.porcentaje(r.promedioPv)}">4,7 %</span>
+							<span class="kpi-titulo">PV promedio por semana</span>
+							<span class="small text-body-secondary" th:if="${r.reduccionPv != null}"
+								  th:text="|Línea base ${@fmt.porcentaje(r.basePv)} · cambio ${@fmt.reduccion(r.reduccionPv)} · Meta: −30 % · ${r.cumpleMetaPv ? '✅ Cumple' : '⚠️ No cumple'}|">Línea base 7,1 % · cambio −34 % · Meta: −30 % · ✅ Cumple</span>
+							<span class="small text-body-secondary" th:if="${r.reduccionPv == null}">Escribe la línea base para compararla con la meta (−30 %).</span>
+						</div>
+					</div>
+					<div class="col">
+						<div class="card kpi h-100"
+							 th:classappend="${r.reduccionAg == null ? '' : (r.cumpleMetaAg ? 'kpi-ok' : 'kpi-alerta')}">
+							<span class="kpi-valor" th:text="${@fmt.numero(r.promedioAg)}">5</span>
+							<span class="kpi-titulo">AG promedio por semana</span>
+							<span class="small text-body-secondary" th:if="${r.reduccionAg != null}"
+								  th:text="|Línea base ${@fmt.numero(r.baseAg)} · cambio ${@fmt.reduccion(r.reduccionAg)} · Meta: −40 % · ${r.cumpleMetaAg ? '✅ Cumple' : '⚠️ No cumple'}|">Línea base 8,5 · cambio −41 % · Meta: −40 % · ✅ Cumple</span>
+							<span class="small text-body-secondary" th:if="${r.reduccionAg == null}">Escribe la línea base para compararla con la meta (−40 %).</span>
+						</div>
+					</div>
+				</div>
+
+				<figure class="grafica mb-3" role="img" aria-label="Gráfica de barras de PV y AG por semana">
+					<figcaption class="d-flex flex-wrap gap-3 small mb-2">
+						<span><span class="muestra muestra-pv" aria-hidden="true"></span>PV (% unidades perdidas por vencimiento)</span>
+						<span><span class="muestra muestra-ag" aria-hidden="true"></span>AG (agotamientos de alta rotación)</span>
+					</figcaption>
+					<div class="grafica-area">
+						<div class="grafica-semana" th:each="s : ${r.semanas}">
+							<div class="grafica-par">
+								<div class="barra barra-pv" th:style="|height: ${s.alturaPv}%|"><span th:text="${@fmt.porcentaje(s.pv)}">5,1 %</span></div>
+								<div class="barra barra-ag" th:style="|height: ${s.alturaAg}%|"><span th:text="${s.ag}">6</span></div>
+							</div>
+							<div class="grafica-etiqueta" th:text="${#temporals.format(s.inicio, 'dd/MM')}">03/11</div>
+						</div>
+					</div>
+				</figure>
+
+				<div class="table-responsive">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Semana</th><th class="num d-none d-md-table-cell">Unidades vencidas</th>
+							<th class="num d-none d-md-table-cell">Unidades disponibles</th><th class="num">PV (%)</th><th class="num">AG</th></tr></thead>
+						<tbody>
+							<tr th:each="s : ${r.semanas}">
+								<td class="text-nowrap" th:text="|${#temporals.format(s.inicio, 'dd/MM')} – ${@fmt.fecha(s.fin)}|">03/11 – 09/11/2026</td>
+								<td class="num d-none d-md-table-cell" th:text="${@fmt.numero(s.unidadesVencidas)}">4</td>
+								<td class="num d-none d-md-table-cell" th:text="${@fmt.numero(s.unidadesDisponibles)}">78</td>
+								<td class="num" th:text="${@fmt.porcentaje(s.pv)}">5,1 %</td>
+								<td class="num" th:text="${s.ag}">6</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="small text-body-secondary mt-3 mb-0">
+					Semanas de lunes a domingo en hora de Colombia; la última llega hasta hoy. AG cuenta los agotamientos que
+					empezaron en la semana para productos marcados como alta rotación.
+				</p>
+			</div>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

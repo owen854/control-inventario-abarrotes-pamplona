@@ -18,4 +18,13 @@ public enum MotivoBaja {
 	private final String titulo;
 	private final String descripcion;
 
+	public static MotivoBaja de(TipoMovimiento tipo) {
+		for (MotivoBaja motivo : values()) {
+			if (motivo.tipo == tipo) {
+				return motivo;
+			}
+		}
+		throw new IllegalArgumentException("No es un tipo de baja: " + tipo);
+	}
+
 }

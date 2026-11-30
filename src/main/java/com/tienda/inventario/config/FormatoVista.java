@@ -55,7 +55,23 @@ public class FormatoVista {
 
 	/** El código de lote es opcional; si no se escribió, se muestra uno a partir del id. */
 	public String codigoLote(String codigo, Long id) {
-		return codigo == null || codigo.isBlank() ? "L-" + id : codigo;
+		return textoCodigoLote(codigo, id);
+	}
+
+	public String porcentaje(BigDecimal valor) {
+		return valor == null ? "—" : textoNumero(valor) + " %";
+	}
+
+	/** Cambio frente a la línea base: una reducción se muestra con signo menos, como en el prototipo. */
+	public String reduccion(BigDecimal valor) {
+		if (valor == null) {
+			return "—";
+		}
+		return switch (valor.signum()) {
+			case 1 -> "−" + textoNumero(valor) + " %";
+			case -1 -> "+" + textoNumero(valor.negate()) + " %";
+			default -> "0 %";
+		};
 	}
 
 	/** Insignia de cada tipo de movimiento, como en el prototipo. */
@@ -86,6 +102,10 @@ public class FormatoVista {
 		formato.setMinimumFractionDigits(0);
 		formato.setMaximumFractionDigits(2);
 		return formato.format(valor == null ? BigDecimal.ZERO : valor);
+	}
+
+	public static String textoCodigoLote(String codigo, Long id) {
+		return codigo == null || codigo.isBlank() ? "L-" + id : codigo;
 	}
 
 	public static String textoCantidad(BigDecimal valor, UnidadMedida unidad) {

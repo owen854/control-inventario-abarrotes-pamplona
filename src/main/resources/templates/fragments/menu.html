@@ -2,7 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Menú lateral del prototipo. En el teléfono se abre con el botón ☰. Los módulos sin construir aparecen deshabilitados. -->
+<!-- Menú lateral del prototipo. En el teléfono se abre con el botón ☰. -->
 <div th:fragment="barraLateral(activo)" class="menu-lateral">
 	<aside class="offcanvas-md offcanvas-start" tabindex="-1" id="menuLateral" aria-labelledby="menuLateralTitulo">
 		<div class="offcanvas-header d-md-none">
@@ -37,7 +37,8 @@
 						th:attr="aria-label=|${totalAlertas} alertas|">4</span></a>
 				<a class="menu-enlace" th:classappend="${activo == 'movimientos'} ? 'active'"
 				   th:attr="aria-current=${activo == 'movimientos'} ? 'page'" th:href="@{/movimientos}"><span class="ico" aria-hidden="true">🔁</span>Movimientos</a>
-				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📈</span>Reportes</span>
+				<a class="menu-enlace" th:classappend="${activo == 'reportes'} ? 'active'"
+				   th:attr="aria-current=${activo == 'reportes'} ? 'page'" th:href="@{/reportes}"><span class="ico" aria-hidden="true">📈</span>Reportes</a>
 
 				<th:block th:if="${esAdmin}">
 					<div class="menu-seccion">Administración</div>
@@ -49,7 +50,8 @@
 					   th:attr="aria-current=${activo == 'proveedores'} ? 'page'" th:href="@{/proveedores}"><span class="ico" aria-hidden="true">🚚</span>Proveedores</a>
 					<a class="menu-enlace" th:classappend="${activo == 'configuracion'} ? 'active'"
 					   th:attr="aria-current=${activo == 'configuracion'} ? 'page'" th:href="@{/configuracion}"><span class="ico" aria-hidden="true">⚙️</span>Configuración</a>
-					<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">⬆️</span>Carga inicial</span>
+					<a class="menu-enlace" th:classappend="${activo == 'carga'} ? 'active'"
+					   th:attr="aria-current=${activo == 'carga'} ? 'page'" th:href="@{/carga-inicial}"><span class="ico" aria-hidden="true">⬆️</span>Carga inicial</a>
 				</th:block>
 
 				<div class="menu-seccion">Ayuda</div>

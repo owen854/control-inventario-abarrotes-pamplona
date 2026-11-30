@@ -150,11 +150,13 @@ control-inventario-abarrotes-pamplona/
 
 **Servicios del núcleo de inventario**
 
-- `MovimientoService`: `registrarEntrada`, `prepararVenta` (vista previa), `registrarVenta`, `prepararBaja`, `registrarBaja`, `historial` y, en el Sprint 4, `registrarAjuste`. Cada registro es una transacción. La venta vuelve a planificar con los lotes bloqueados (`PESSIMISTIC_WRITE`) y crea un movimiento por lote con una `referencia` común. Los rechazos de los disparadores (`IN001`, `IN002`) se traducen a mensajes claros.
+- `MovimientoService`: `registrarEntrada`, `prepararVenta` (vista previa), `registrarVenta`, `prepararBaja`, `registrarBaja` e `historial`. `registrarAjuste` (RF-18, prioridad C) quedó fuera del Sprint 4 por el orden de recorte. Cada registro es una transacción. La venta vuelve a planificar con los lotes bloqueados (`PESSIMISTIC_WRITE`) y crea un movimiento por lote con una `referencia` común. Los rechazos de los disparadores (`IN001`, `IN002`) se traducen a mensajes claros.
 - `InventarioService`: `existenciaProducto`, `existencias` (paginadas de 20 en 20), `buscarParaVenta`, `planificarSalidaFefo(productoId, cantidad) → PlanSalidaDto` (lotes afectados y faltante). La existencia vendible suma los lotes `VIGENTE` cuya fecha de vencimiento no ha pasado según el `Clock`, así un lote vencido no cuenta aunque la tarea diaria aún no lo haya marcado.
 - `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
 - Aplicar cada movimiento a su lote (cantidad y estado) y abrir o cerrar los `EventoAgotamiento` lo hacen los disparadores de la base de datos (§5.1), no los servicios.
-- `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()` (contador del menú, RF-23), `vistaAlertas(pestaña, filtro)` y `panelInicio()` (RF-30), todas por consulta. El umbral lo da `ConfiguracionService` (`parametro_sistema`).
+- `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `lotesQueVencenEn(dias)`, `contarAlertas()` (contador del menú, RF-23), `vistaAlertas(pestaña, filtro)` y `panelInicio()` (RF-30), todas por consulta. El umbral lo da `ConfiguracionService` (`parametro_sistema`).
+- `ReporteService`: `existencias(categoría)` con valor estimado (RF-24), `proximosAVencer(días)` (RF-25), `bajas(desde, hasta, motivo)` con resumen por motivo (RF-26), `indicadores(desde, hasta, líneaBasePv, líneaBaseAg)` (RF-29) y un `csv…` por cada reporte (RF-27). Los CSV llevan BOM UTF-8, punto y coma y decimales con coma para que Excel en español los abra bien (`Csv`).
+- `CargaInicialService`: `leer(archivo)` valida fila por fila y devuelve la vista previa; `confirmar(vistaPrevia, usuario)` registra cada fila válida con `MovimientoService.registrarEntrada`, todo en una transacción (RF-31).
 
 ---
 
@@ -218,6 +220,12 @@ Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` a
 
 **Alertas (RF-19, RF-20):** consultas sobre productos activos y lotes con existencia; el umbral se lee de `parametro_sistema`.
 
+**Reportes (RF-24 a RF-27):** `/reportes` muestra tarjetas para elegir el reporte. Existencias y próximos a vencer (7, 15, 30 o 60 días, incluye vencidos) son para todos; bajas e indicadores, solo para el administrador. Cada reporte calcula la lista completa (para el total y el CSV) y la pantalla la muestra de 20 en 20.
+
+**Indicadores del piloto (RF-29):** semanas de lunes a domingo en hora de Colombia (por defecto las últimas 4, máximo 26). AG = agotamientos (`evento_agotamiento`) que empiezan en la semana para productos de alta rotación. PV = unidades dadas de baja por vencimiento ÷ unidades disponibles en la semana (existencia al iniciar, calculada con la suma de movimientos, más entradas) × 100. **Esta fórmula de PV es provisional** hasta validarla con el instrumento 2.2.1 (`REQUISITOS.md` §7); está en `ReporteService.porcentajePv`. Si el administrador escribe la línea base, el reporte muestra la reducción frente a las metas (−30 % PV, −40 % AG).
+
+**Carga inicial (RF-31):** el administrador descarga la plantilla (`codigo;cantidad;fecha_vencimiento;lote;costo`), sube el CSV y ve la vista previa con el resultado de cada fila; la vista previa queda en la sesión. Se aceptan punto y coma o coma, UTF-8 o Windows-1252, y fechas `aaaa-mm-dd` o `dd/mm/aaaa`. Al confirmar se vuelven a validar las filas y cada fila válida crea su lote con una entrada (observación «Carga inicial: fila N de archivo»). Si alguna entrada falla, no se carga ninguna.
+
 ---
 
 ## 7. Seguridad
@@ -243,7 +251,7 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 - **Variables de entorno:** `DB_NAME`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (o `DB_URL` completa en producción), `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE` (por defecto `dev`). Plantilla en `.env.example`; `.env` en `.gitignore`. Docker Compose lee el mismo `.env`.
 - **Base de datos local:** con Docker (`docker compose up -d`, estándar del proyecto, puerto 5433) o con un PostgreSQL instalado en el equipo (puerto 5432). Nunca comparten puerto; `DB_PORT` en `.env` elige a cuál se conecta la aplicación. En los dos casos las tablas las crea Flyway al arrancar.
 - **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
-- **CI (GitHub Actions):** `./mvnw -B verify` en cada pull request hacia `main`; la integración se bloquea si fallan las pruebas.
+- **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta `./mvnw -B verify` con Java 17 en cada pull request hacia `main` y en cada push a `main`; las pruebas de integración usan Testcontainers con el Docker del ejecutor. Si fallan, guarda los reportes de `target/surefire-reports`. Para que la integración se bloquee, hay que marcar el chequeo como obligatorio en la protección de `main`.
 - **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1).
 - **Respaldo (RNF-10):** `pg_dump` diario durante el piloto, con prueba de restauración antes de iniciarlo.
 
@@ -270,3 +278,4 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 |---|---|---|
 | Proveedor de alojamiento con HTTPS, Docker y PostgreSQL gestionado, dentro del presupuesto de $300.000/año | Jeison (calidad y despliegue) | Antes de la prueba de concepto (paquete 3.2.1) |
 | Puntos pendientes de `REQUISITOS.md` §9 | Cristian (Product Owner) | Hito H3 |
+| Denominador de PV en el reporte de indicadores (hoy provisional: unidades disponibles en la semana) | Cristian (Product Owner) | Antes del piloto (S13) |

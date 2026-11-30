@@ -59,8 +59,13 @@ public class AlertaService {
 
 	/** Lotes con existencia que vencen dentro del umbral (RN-05) o ya vencieron y esperan su baja. */
 	public List<AlertaVencimientoDto> alertasVencimiento() {
+		return lotesQueVencenEn(diasUmbral());
+	}
+
+	/** Lotes con existencia que vencen en los próximos {@code dias} días o ya vencieron (RF-20, RF-25). */
+	public List<AlertaVencimientoDto> lotesQueVencenEn(int dias) {
 		LocalDate hoy = LocalDate.now(clock);
-		return loteRepository.lotesParaAlertaDeVencimiento(hoy.plusDays(diasUmbral())).stream()
+		return loteRepository.lotesParaAlertaDeVencimiento(hoy.plusDays(dias)).stream()
 				.map(lote -> alerta(lote, hoy))
 				.toList();
 	}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Tarjetas para elegir el reporte. Bajas e indicadores solo las ve el administrador. -->
+<div th:fragment="tarjetas(activo)" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-3">
+	<div class="col">
+		<a class="card kpi tarjeta-reporte h-100" th:classappend="${activo == 'existencias'} ? 'activa'"
+		   th:attr="aria-current=${activo == 'existencias'} ? 'page'" th:href="@{/reportes/existencias}">
+			<span class="fs-3" aria-hidden="true">📊</span>
+			<span class="kpi-titulo">Existencias</span>
+			<span class="small text-body-secondary">Por categoría, con valor estimado.</span>
+		</a>
+	</div>
+	<div class="col">
+		<a class="card kpi tarjeta-reporte h-100" th:classappend="${activo == 'vencer'} ? 'activa'"
+		   th:attr="aria-current=${activo == 'vencer'} ? 'page'" th:href="@{/reportes/proximos-a-vencer}">
+			<span class="fs-3" aria-hidden="true">⏳</span>
+			<span class="kpi-titulo">Próximos a vencer</span>
+			<span class="small text-body-secondary">Lotes que vencen en un rango de días.</span>
+		</a>
+	</div>
+	<div class="col" th:if="${esAdmin}">
+		<a class="card kpi tarjeta-reporte h-100" th:classappend="${activo == 'bajas'} ? 'activa'"
+		   th:attr="aria-current=${activo == 'bajas'} ? 'page'" th:href="@{/reportes/bajas}">
+			<span class="fs-3" aria-hidden="true">🗑️</span>
+			<span class="kpi-titulo">Bajas</span>
+			<span class="small text-body-secondary">Por periodo y motivo.</span>
+		</a>
+	</div>
+	<div class="col" th:if="${esAdmin}">
+		<a class="card kpi tarjeta-reporte h-100" th:classappend="${activo == 'indicadores'} ? 'activa'"
+		   th:attr="aria-current=${activo == 'indicadores'} ? 'page'" th:href="@{/reportes/indicadores}">
+			<span class="fs-3" aria-hidden="true">📈</span>
+			<span class="kpi-titulo">Indicadores del piloto</span>
+			<span class="small text-body-secondary">PV y AG por semana.</span>
+		</a>
+	</div>
+</div>
+
+<!-- Encabezado de la tarjeta de un reporte, con el botón de exportar a CSV (RF-27). -->
+<div th:fragment="encabezado(titulo, enlaceCsv)" class="card-header bg-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+	<h2 class="h6 fw-semibold mb-0" th:text="${titulo}">Existencias por categoría</h2>
+	<a class="btn btn-outline-secondary btn-sm" th:href="${enlaceCsv}" download>⬇️ Exportar CSV</a>
+</div>
+
+<!-- Paginación de una lista ya filtrada; los enlaces conservan los filtros del reporte. -->
+<nav th:fragment="paginacion(pagina, anterior, siguiente, nombre)"
+	 class="card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Paginación">
+	<span class="small text-body-secondary"
+		  th:text="|${pagina.totalElements} ${nombre} · página ${pagina.number + 1} de ${pagina.totalPages}|">27 productos · página 1 de 2</span>
+	<ul class="pagination pagination-sm mb-0" th:if="${pagina.totalPages > 1}">
+		<li class="page-item" th:classappend="${pagina.first} ? 'disabled'"><a class="page-link" th:href="${anterior}">‹ Anterior</a></li>
+		<li class="page-item" th:classappend="${pagina.last} ? 'disabled'"><a class="page-link" th:href="${siguiente}">Siguiente ›</a></li>
+	</ul>
+</nav>
+
+</body>
+</html>
