@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Paginación de 20 en 20. Conserva la búsqueda (q) y la categoría si las hay en el modelo. -->
+<nav th:fragment="paginacion(pagina, ruta)" th:if="${pagina.totalPages > 1}"
+	 class="card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Paginación">
+	<span class="small text-body-secondary"
+		  th:text="|Página ${pagina.number + 1} de ${pagina.totalPages} · ${pagina.totalElements} productos|">Página 1 de 3 · 52 productos</span>
+	<ul class="pagination pagination-sm mb-0">
+		<li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+			<a class="page-link" th:href="@{${ruta}(q=${q}, categoria=${categoriaId}, pagina=${pagina.number - 1})}">Anterior</a>
+		</li>
+		<li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+			<a class="page-link" th:href="@{${ruta}(q=${q}, categoria=${categoriaId}, pagina=${pagina.number + 1})}">Siguiente</a>
+		</li>
+	</ul>
+</nav>
+</body>
+</html>

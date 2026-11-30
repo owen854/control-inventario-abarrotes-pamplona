@@ -10,4 +10,6 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
 
 	List<Proveedor> findAllByOrderByNombreAsc();
 
+	List<Proveedor> findByActivoTrueOrderByNombreAsc();
+
 }

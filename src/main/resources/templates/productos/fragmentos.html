@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Acciones del administrador sobre un producto (tabla y tarjetas). -->
+<th:block th:fragment="acciones(p)">
+	<a class="btn btn-outline-secondary btn-sm" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
+	<form th:if="${p.activo}" class="d-inline" method="post" th:action="@{/productos/{id}/desactivar(id=${p.id})}"
+		  data-confirmar-titulo="Desactivar producto" data-confirmar-boton="Desactivar"
+		  th:attr="data-confirmar-texto=|¿Desactivar ${p.nombre}? Dejará de aparecer en ventas y alertas. Su historial de movimientos se conserva.|">
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Desactivar</button>
+	</form>
+	<form th:unless="${p.activo}" class="d-inline" method="post" th:action="@{/productos/{id}/activar(id=${p.id})}">
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Activar</button>
+	</form>
+</th:block>
+</body>
+</html>

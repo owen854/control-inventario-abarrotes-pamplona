@@ -207,6 +207,80 @@ body {
 .insignia-gris { background: #eef0f3; color: #495057; }
 .insignia-info { background: #cfe2ff; color: #084298; }
 .insignia-primaria { background: var(--app-verde-suave); color: var(--app-verde); }
+.insignia-alerta { background: #fff3cd; color: #6b4300; border: 1px solid #ffcd39; }
+.insignia-peligro { background: #f8d7da; color: #842029; }
+
+/* ---------- Tablas, cifras y estados vacíos ---------- */
+.table .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.fila-fefo,
+.fila-fefo > td {
+	--bs-table-bg: #f2faf5;
+	background-color: #f2faf5;
+}
+
+.fila-inactiva {
+	opacity: .6;
+}
+
+.cifra {
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.lista-datos > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: .35rem 0;
+	border-bottom: 1px solid #eef0f3;
+}
+
+.lista-datos > div:last-child {
+	border-bottom: 0;
+}
+
+.lista-datos dt {
+	font-weight: 400;
+	color: var(--bs-secondary-color);
+}
+
+.lista-datos dd {
+	margin: 0;
+	text-align: right;
+}
+
+.estado-vacio {
+	text-align: center;
+	padding: 2.5rem 1rem;
+	color: var(--bs-secondary-color);
+}
+
+.contenido-formulario-ancho {
+	max-width: 760px;
+}
+
+.interruptor {
+	min-height: 32px;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.interruptor .form-check-input {
+	width: 2.6em;
+	height: 1.4em;
+	margin-top: 0;
+}
+
+.interruptor .form-check-input:checked {
+	background-color: var(--app-verde);
+	border-color: var(--app-verde);
+}
 
 /* ---------- Inicio de sesión ---------- */
 .fondo-ingreso {

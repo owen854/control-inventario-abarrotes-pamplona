@@ -64,7 +64,8 @@ control-inventario-abarrotes-pamplona/
 │   │   │   ├── config/
 │   │   │   │   ├── SecurityConfig.java
 │   │   │   │   ├── WebConfig.java
-│   │   │   │   └── TiempoConfig.java          (+) bean Clock en America/Bogota, @EnableScheduling
+│   │   │   │   ├── TiempoConfig.java          (+) bean Clock en America/Bogota, @EnableScheduling
+│   │   │   │   └── FormatoVista.java          (+) bean «fmt»: fechas, cantidades y pesos (RNF-12)
 │   │   │   ├── security/                      (+)
 │   │   │   │   ├── UsuarioDetailsService.java, UsuarioAutenticado.java
 │   │   │   │   ├── AdministradorInicial.java   primer ADMIN desde variables de entorno
@@ -107,6 +108,7 @@ control-inventario-abarrotes-pamplona/
 │   │   │   └── exception/
 │   │   │       ├── GlobalExceptionHandler.java
 │   │   │       ├── NegocioException.java, CampoInvalidoException.java (error de un campo del formulario)
+│   │   │       ├── ValidacionException.java    (varios campos con error a la vez)
 │   │   │       ├── RecursoNoEncontradoException.java
 │   │   │       └── ExistenciaInsuficienteException.java
 │   │   └── resources/
@@ -149,7 +151,7 @@ control-inventario-abarrotes-pamplona/
 **Servicios del núcleo de inventario**
 
 - `MovimientoService`: `registrarEntrada`, `previsualizarVenta`, `registrarVenta`, `registrarBaja`, `registrarAjuste`. Cada uno es una transacción.
-- `InventarioService`: `existenciaProducto`, `existenciasPaginadas`, `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>`.
+- `InventarioService`: `existenciaProducto`, `existencias` (paginadas de 20 en 20), `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>` (Sprint 3). La existencia vendible suma los lotes `VIGENTE` cuya fecha de vencimiento no ha pasado según el `Clock`, así un lote vencido no cuenta aunque la tarea diaria aún no lo haya marcado.
 - `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
 - Aplicar cada movimiento a su lote (cantidad y estado) y abrir o cerrar los `EventoAgotamiento` lo hacen los disparadores de la base de datos (§5.1), no los servicios.
 - `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()`, todas por consulta.
