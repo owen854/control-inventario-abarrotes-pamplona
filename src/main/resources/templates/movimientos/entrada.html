@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar entrada')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('entrada')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Registrar entrada</h1>
+				<p>Compra de mercancía. Cada entrada crea un lote con su fecha de vencimiento.</p>
+			</div>
+		</div>
+
+		<div th:if="${entradaRegistrada}" class="alert alert-success contenido-formulario-ancho" role="status">
+			✅ <span th:text="${entradaRegistrada}">Entrada registrada.</span>
+		</div>
+
+		<form class="card contenido-formulario-ancho" method="post" th:action="@{/movimientos/entrada}" th:object="${form}" novalidate>
+			<div class="card-body">
+				<div class="mb-3">
+					<label for="productoId" class="form-label">Producto <span class="text-danger">*</span></label>
+					<select id="productoId" th:field="*{productoId}" class="form-select" th:errorclass="is-invalid" data-entrada-producto autofocus>
+						<option value="">Selecciona un producto…</option>
+						<option th:each="o : ${opciones.productos}" th:value="${o.id}" th:text="|${o.nombre} (${o.codigo})|"
+								th:data-unidad="${o.unidad.abreviatura}" th:data-perecedero="${o.perecedero}"
+								th:data-proveedor="${o.proveedorId}">Leche entera 1 L (7701)</option>
+					</select>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('productoId')}" th:text="${#fields.errors('productoId')[0]}"></div>
+				</div>
+				<div class="row g-3 mb-3">
+					<div class="col-12 col-sm-6">
+						<label for="cantidad" class="form-label">Cantidad<span id="unidadCantidad"></span> <span class="text-danger">*</span></label>
+						<input type="text" id="cantidad" th:field="*{cantidad}" class="form-control" th:errorclass="is-invalid" inputmode="decimal">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('cantidad')}" th:text="${#fields.errors('cantidad')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="fechaVencimiento" class="form-label">Fecha de vencimiento <span id="venceObligatoria" class="text-danger" hidden>*</span></label>
+						<input type="date" id="fechaVencimiento" th:field="*{fechaVencimiento}" class="form-control" th:errorclass="is-invalid"
+							   aria-describedby="ayudaVence">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('fechaVencimiento')}" th:text="${#fields.errors('fechaVencimiento')[0]}"></div>
+						<div id="ayudaVence" class="form-text">Obligatoria si el producto es perecedero.</div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="codigoLote" class="form-label">Código de lote</label>
+						<input type="text" id="codigoLote" th:field="*{codigoLote}" class="form-control" th:errorclass="is-invalid"
+							   placeholder="Se genera automáticamente" aria-describedby="ayudaLote">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('codigoLote')}" th:text="${#fields.errors('codigoLote')[0]}"></div>
+						<div id="ayudaLote" class="form-text">Opcional.</div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="proveedorId" class="form-label">Proveedor</label>
+						<select id="proveedorId" th:field="*{proveedorId}" class="form-select" th:errorclass="is-invalid">
+							<option value="">Sin proveedor</option>
+							<option th:each="p : ${opciones.proveedores}" th:value="${p.id}" th:text="${p.nombre}">Lácteos del Norte</option>
+						</select>
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('proveedorId')}" th:text="${#fields.errors('proveedorId')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="costoUnitario" class="form-label">Costo unitario</label>
+						<input type="text" id="costoUnitario" th:field="*{costoUnitario}" class="form-control" th:errorclass="is-invalid"
+							   inputmode="numeric" placeholder="$ 0" aria-describedby="ayudaCosto">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('costoUnitario')}" th:text="${#fields.errors('costoUnitario')[0]}"></div>
+						<div id="ayudaCosto" class="form-text">Opcional. En pesos, sin decimales.</div>
+					</div>
+				</div>
+				<div class="mb-4">
+					<label for="observacion" class="form-label">Observación</label>
+					<textarea id="observacion" th:field="*{observacion}" class="form-control" th:errorclass="is-invalid" rows="2"></textarea>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('observacion')}" th:text="${#fields.errors('observacion')[0]}"></div>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar entrada</button>
+					<a th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('entrada')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

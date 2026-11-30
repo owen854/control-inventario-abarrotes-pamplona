@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Productos')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('productos')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Productos</h1>
+				<p>Catálogo de la tienda.</p>
+			</div>
+			<a th:if="${esAdmin}" class="btn btn-app" th:href="@{/productos/nuevo}">＋ Nuevo producto</a>
+		</div>
+
+		<div class="card">
+			<form class="card-body row g-2 pb-2" method="get" th:action="@{/productos}" role="search">
+				<div class="col-12 col-md-6">
+					<input type="search" name="q" th:value="${q}" class="form-control" placeholder="Buscar por nombre o código…"
+						   aria-label="Buscar producto" autofocus>
+				</div>
+				<div class="col-8 col-md-4">
+					<select name="categoria" class="form-select" aria-label="Filtrar por categoría" data-enviar-al-cambiar>
+						<option value="">Todas las categorías</option>
+						<option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+								th:selected="${c.id == categoriaId}">Lácteos</option>
+					</select>
+				</div>
+				<div class="col-4 col-md-2 d-grid">
+					<button type="submit" class="btn btn-outline-secondary">Buscar</button>
+				</div>
+			</form>
+
+			<div th:if="${productos.empty}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">🔎</div>
+				<p class="fw-semibold mb-1">No hay productos que coincidan</p>
+				<p class="small mb-0">Cambia la búsqueda o el filtro de categoría.</p>
+			</div>
+
+			<th:block th:unless="${productos.empty}">
+				<div class="table-responsive d-none d-md-block">
+					<table class="table align-middle mb-0">
+						<thead>
+							<tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="num">Existencia</th><th class="num">Stock mín.</th><th>Estado</th>
+								<th th:if="${esAdmin}"><span class="visually-hidden">Acciones</span></th></tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${productos}" th:classappend="${!p.activo} ? 'fila-inactiva'">
+								<td th:text="${p.codigo}">7701</td>
+								<td>
+									<a class="fw-semibold" th:href="@{/productos/{id}(id=${p.id})}" th:text="${p.nombre}">Leche entera 1 L</a>
+									<span th:if="${p.altaRotacion}" class="insignia insignia-primaria ms-1">★ Alta rotación</span>
+								</td>
+								<td th:text="${p.categoria}">Lácteos</td>
+								<td class="num" th:text="${@fmt.cantidad(p.existencia, p.unidad)}">18 und</td>
+								<td class="num" th:text="${@fmt.cantidad(p.stockMinimo, p.unidad)}">12 und</td>
+								<td><span class="insignia" th:classappend="${p.estado.clase}" th:text="${p.estado.texto}">✅ Normal</span></td>
+								<td th:if="${esAdmin}" class="text-end text-nowrap">
+									<th:block th:replace="~{productos/fragmentos :: acciones(${p})}"></th:block>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none">
+					<div class="list-group-item py-3" th:each="p : ${productos}" th:classappend="${!p.activo} ? 'fila-inactiva'">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<a class="fw-semibold" th:href="@{/productos/{id}(id=${p.id})}" th:text="${p.nombre}">Leche entera 1 L</a>
+							<span class="insignia" th:classappend="${p.estado.clase}" th:text="${p.estado.texto}">✅ Normal</span>
+						</div>
+						<div class="small text-body-secondary" th:text="|${p.codigo} · ${p.categoria}${p.altaRotacion ? ' · ★ Alta rotación' : ''}|">7701 · Lácteos</div>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary">Existencia</span>
+							<b th:text="${@fmt.cantidad(p.existencia, p.unidad)}">18 und</b>
+						</div>
+						<div th:if="${esAdmin}" class="d-flex flex-wrap gap-2 mt-2">
+							<th:block th:replace="~{productos/fragmentos :: acciones(${p})}"></th:block>
+						</div>
+					</div>
+				</div>
+				<nav th:replace="~{fragments/paginacion :: paginacion(${productos}, '/productos')}"></nav>
+			</th:block>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

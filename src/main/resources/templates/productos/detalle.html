@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${producto.nombre})}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('productos')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="p=${producto}">
+		<a th:href="@{/productos}" class="small">← Volver a productos</a>
+		<div class="encabezado-pagina mt-2">
+			<div>
+				<h1>
+					<span th:text="${p.nombre}">Leche entera 1 L</span>
+					<span th:if="${p.altaRotacion}" class="insignia insignia-primaria align-middle fs-6">★ Alta rotación</span>
+				</h1>
+				<p th:text="|Código ${p.codigo} · ${p.categoria}|">Código 7701 · Lácteos</p>
+			</div>
+			<div class="d-flex flex-wrap gap-2" th:if="${p.activo}">
+				<button type="button" class="btn btn-app" disabled title="Disponible en el Sprint 3">🛒 Vender</button>
+				<a class="btn btn-outline-secondary" th:href="@{/movimientos/entrada(producto=${p.id})}">📦 Registrar entrada</a>
+			</div>
+		</div>
+
+		<div class="row g-3 mb-3">
+			<div class="col-12 col-lg-4">
+				<div class="card h-100">
+					<div class="card-body">
+						<div class="small text-body-secondary">Existencia total</div>
+						<div class="cifra" th:text="${@fmt.cantidad(p.existencia, p.unidad)}">18 und</div>
+						<span class="insignia" th:classappend="${p.estado.clase}" th:text="${p.estado.texto}">✅ Normal</span>
+						<div class="small text-body-secondary mt-2" th:text="|Stock mínimo: ${@fmt.cantidad(p.stockMinimo, p.unidad)}|">Stock mínimo: 12 und</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-12 col-lg-8">
+				<div class="card h-100">
+					<div class="card-body">
+						<dl class="lista-datos mb-0">
+							<div><dt>Proveedor habitual</dt><dd th:text="${p.proveedor} ?: '—'">Lácteos del Norte</dd></div>
+							<div><dt>Unidad de medida</dt><dd th:text="${@fmt.unidad(p.unidad)}">und</dd></div>
+							<div><dt>Perecedero</dt><dd th:text="${p.perecedero} ? 'Sí' : 'No'">Sí</dd></div>
+							<div><dt>Precio de venta</dt><dd th:text="${@fmt.pesos(p.precioVenta)}">$ 4.500</dd></div>
+						</dl>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card">
+			<div class="card-header bg-body d-flex flex-wrap justify-content-between align-items-center gap-1 py-3">
+				<h2 class="h5 mb-0">Lotes (orden FEFO)</h2>
+				<span class="small text-body-secondary">Primero el que vence antes</span>
+			</div>
+			<div th:if="${#lists.isEmpty(p.lotes)}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">📦</div>
+				<p class="fw-semibold mb-1">Este producto no tiene lotes con existencia</p>
+				<p class="small mb-0">Registra una entrada para crear un lote.</p>
+			</div>
+			<th:block th:unless="${#lists.isEmpty(p.lotes)}">
+				<div class="table-responsive d-none d-md-block">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Lote</th><th>Vencimiento</th><th>Días restantes</th><th class="num">Cantidad</th><th>Estado</th></tr></thead>
+						<tbody>
+							<tr th:each="l : ${p.lotes}" th:classappend="${l.primeroFefo} ? 'fila-fefo'">
+								<td>
+									<b th:text="${@fmt.codigoLote(l.codigo, l.id)}">L-0311</b>
+									<span th:if="${l.primeroFefo}" class="insignia insignia-primaria ms-1">Sale primero (FEFO)</span>
+								</td>
+								<td th:text="${@fmt.fecha(l.fechaVencimiento)}">10/11/2026</td>
+								<td th:text="${l.textoDias}">1 día</td>
+								<td class="num" th:text="${@fmt.cantidad(l.cantidad, p.unidad)}">5 und</td>
+								<td><span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none">
+					<div class="list-group-item py-3" th:each="l : ${p.lotes}" th:classappend="${l.primeroFefo} ? 'fila-fefo'">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<b th:text="${@fmt.codigoLote(l.codigo, l.id)}">L-0311</b>
+							<span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span>
+						</div>
+						<span th:if="${l.primeroFefo}" class="insignia insignia-primaria mt-1">Sale primero (FEFO)</span>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary">Vence</span>
+							<span th:text="|${@fmt.fecha(l.fechaVencimiento)} · ${l.textoDias}|">10/11/2026 · 1 día</span>
+						</div>
+						<div class="d-flex justify-content-between small">
+							<span class="text-body-secondary">Cantidad</span>
+							<b th:text="${@fmt.cantidad(l.cantidad, p.unidad)}">5 und</b>
+						</div>
+					</div>
+				</div>
+			</th:block>
+			<div th:if="${p.lotesSinExistencia > 0}" class="card-footer bg-body small text-body-secondary"
+				 th:text="|${p.lotesSinExistencia} lote(s) agotado(s) o dados de baja no se muestran.|">1 lote(s) agotado(s) o dados de baja no se muestran.</div>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

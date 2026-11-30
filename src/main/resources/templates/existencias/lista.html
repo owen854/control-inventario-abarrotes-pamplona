@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Existencias')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('existencias')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Existencias</h1>
+				<p>Existencia actual de cada producto frente a su stock mínimo.</p>
+			</div>
+		</div>
+
+		<div class="card">
+			<form class="card-body row g-2 pb-2" method="get" th:action="@{/existencias}" role="search">
+				<div class="col-8 col-md-10">
+					<input type="search" name="q" th:value="${q}" class="form-control" placeholder="Buscar por nombre o código…"
+						   aria-label="Buscar" autofocus>
+				</div>
+				<div class="col-4 col-md-2 d-grid">
+					<button type="submit" class="btn btn-outline-secondary">Buscar</button>
+				</div>
+			</form>
+
+			<div th:if="${existencias.empty}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">🔎</div>
+				<p class="fw-semibold mb-1">Sin resultados</p>
+				<p class="small mb-0">Prueba con otro nombre o código.</p>
+			</div>
+
+			<th:block th:unless="${existencias.empty}">
+				<div class="table-responsive d-none d-md-block">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Producto</th><th>Categoría</th><th class="num">Existencia</th><th class="num">Stock mínimo</th><th>Estado</th><th><span class="visually-hidden">Lotes</span></th></tr></thead>
+						<tbody>
+							<tr th:each="e : ${existencias}">
+								<td>
+									<b th:text="${e.nombre}">Leche entera 1 L</b>
+									<span th:if="${e.altaRotacion}" class="insignia insignia-primaria ms-1">★ Alta rotación</span>
+									<div class="small text-body-secondary" th:text="${e.codigo}">7701</div>
+								</td>
+								<td th:text="${e.categoria}">Lácteos</td>
+								<td class="num fw-semibold" th:text="${@fmt.cantidad(e.existencia, e.unidad)}">18 und</td>
+								<td class="num" th:text="${@fmt.cantidad(e.stockMinimo, e.unidad)}">12 und</td>
+								<td><span class="insignia" th:classappend="${e.estado.clase}" th:text="${e.estado.texto}">✅ Normal</span></td>
+								<td class="text-end"><a class="btn btn-outline-secondary btn-sm" th:href="@{/productos/{id}(id=${e.id})}">Ver lotes</a></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none">
+					<a class="list-group-item list-group-item-action py-3" th:each="e : ${existencias}" th:href="@{/productos/{id}(id=${e.id})}">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<b th:text="${e.nombre}">Leche entera 1 L</b>
+							<span class="insignia" th:classappend="${e.estado.clase}" th:text="${e.estado.texto}">✅ Normal</span>
+						</div>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary">Existencia</span><b th:text="${@fmt.cantidad(e.existencia, e.unidad)}">18 und</b>
+						</div>
+						<div class="d-flex justify-content-between small">
+							<span class="text-body-secondary">Stock mínimo</span><span th:text="${@fmt.cantidad(e.stockMinimo, e.unidad)}">12 und</span>
+						</div>
+					</a>
+				</div>
+				<nav th:replace="~{fragments/paginacion :: paginacion(${existencias}, '/existencias')}"></nav>
+			</th:block>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

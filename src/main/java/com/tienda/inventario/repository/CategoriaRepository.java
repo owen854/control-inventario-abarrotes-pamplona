@@ -14,6 +14,8 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
 	boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
 
+	List<Categoria> findAllByOrderByNombreAsc();
+
 	@Query("""
 			select new com.tienda.inventario.dto.vista.CategoriaResumenDto(c.id, c.nombre, c.activa, count(p.id))
 			from Categoria c left join Producto p on p.categoria = c

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${productoId} ? 'Editar producto' : 'Nuevo producto')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('productos')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<a th:href="@{/productos}" class="small">← Volver a productos</a>
+		<div class="encabezado-pagina mt-2">
+			<div><h1 th:text="${productoId} ? 'Editar producto' : 'Nuevo producto'">Nuevo producto</h1></div>
+		</div>
+
+		<form class="card contenido-formulario-ancho" method="post" novalidate th:object="${form}"
+			  th:action="${productoId} ? @{/productos/{id}(id=${productoId})} : @{/productos}">
+			<div class="card-body">
+				<div class="row g-3 mb-3">
+					<div class="col-12 col-sm-6">
+						<label for="codigo" class="form-label">Código <span class="text-danger">*</span></label>
+						<input type="text" id="codigo" th:field="*{codigo}" class="form-control" th:errorclass="is-invalid"
+							   aria-describedby="ayudaCodigo" autofocus>
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('codigo')}" th:text="${#fields.errors('codigo')[0]}"></div>
+						<div id="ayudaCodigo" class="form-text">Código interno o de barras.</div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+						<input type="text" id="nombre" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:text="${#fields.errors('nombre')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="categoriaId" class="form-label">Categoría <span class="text-danger">*</span></label>
+						<select id="categoriaId" th:field="*{categoriaId}" class="form-select" th:errorclass="is-invalid">
+							<option value="">Selecciona…</option>
+							<option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Lácteos</option>
+						</select>
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}" th:text="${#fields.errors('categoriaId')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="proveedorId" class="form-label">Proveedor habitual</label>
+						<select id="proveedorId" th:field="*{proveedorId}" class="form-select" th:errorclass="is-invalid">
+							<option value="">Sin proveedor</option>
+							<option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}">Lácteos del Norte</option>
+						</select>
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('proveedorId')}" th:text="${#fields.errors('proveedorId')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="unidadMedida" class="form-label">Unidad de medida <span class="text-danger">*</span></label>
+						<select id="unidadMedida" th:field="*{unidadMedida}" class="form-select" th:errorclass="is-invalid">
+							<option th:value="UND">und</option>
+							<option th:value="KG">kg</option>
+							<option th:value="LB">lb</option>
+							<option th:value="L">L</option>
+						</select>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="stockMinimo" class="form-label">Stock mínimo <span class="text-danger">*</span></label>
+						<input type="text" id="stockMinimo" th:field="*{stockMinimo}" class="form-control" th:errorclass="is-invalid" inputmode="decimal">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('stockMinimo')}" th:text="${#fields.errors('stockMinimo')[0]}"></div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="precioVenta" class="form-label">Precio de venta</label>
+						<input type="text" id="precioVenta" th:field="*{precioVenta}" class="form-control" th:errorclass="is-invalid"
+							   inputmode="numeric" placeholder="$ 0" aria-describedby="ayudaPrecio">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('precioVenta')}" th:text="${#fields.errors('precioVenta')[0]}"></div>
+						<div id="ayudaPrecio" class="form-text">Opcional.</div>
+					</div>
+				</div>
+				<div class="form-check form-switch interruptor mb-2">
+					<input class="form-check-input" type="checkbox" role="switch" id="perecedero" th:field="*{perecedero}">
+					<label class="form-check-label" for="perecedero"><b>Perecedero</b> <span class="small text-body-secondary">· exige fecha de vencimiento en cada entrada</span></label>
+				</div>
+				<div class="form-check form-switch interruptor mb-4">
+					<input class="form-check-input" type="checkbox" role="switch" id="altaRotacion" th:field="*{altaRotacion}">
+					<label class="form-check-label" for="altaRotacion"><b>Alta rotación</b> <span class="small text-body-secondary">· producto de venta frecuente</span></label>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar producto</button>
+					<a th:href="@{/productos}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

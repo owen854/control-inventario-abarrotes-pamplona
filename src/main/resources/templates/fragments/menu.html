@@ -20,12 +20,15 @@
 				<a class="menu-enlace" th:classappend="${activo == 'inicio'} ? 'active'"
 				   th:attr="aria-current=${activo == 'inicio'} ? 'page'" th:href="@{/}"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
 				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🛒</span>Registrar venta</span>
-				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📦</span>Registrar entrada</span>
+				<a class="menu-enlace" th:classappend="${activo == 'entrada'} ? 'active'"
+				   th:attr="aria-current=${activo == 'entrada'} ? 'page'" th:href="@{/movimientos/entrada}"><span class="ico" aria-hidden="true">📦</span>Registrar entrada</a>
 				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🗑️</span>Registrar baja</span>
 
 				<div class="menu-seccion">Consultas</div>
-				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📊</span>Existencias</span>
-				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🏷️</span>Productos</span>
+				<a class="menu-enlace" th:classappend="${activo == 'existencias'} ? 'active'"
+				   th:attr="aria-current=${activo == 'existencias'} ? 'page'" th:href="@{/existencias}"><span class="ico" aria-hidden="true">📊</span>Existencias</a>
+				<a class="menu-enlace" th:classappend="${activo == 'productos'} ? 'active'"
+				   th:attr="aria-current=${activo == 'productos'} ? 'page'" th:href="@{/productos}"><span class="ico" aria-hidden="true">🏷️</span>Productos</a>
 				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🔔</span>Alertas</span>
 				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🔁</span>Movimientos</span>
 				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📈</span>Reportes</span>
@@ -84,7 +87,7 @@
 <nav th:fragment="navInferior(activo)" class="nav-inferior" aria-label="Accesos rápidos">
 	<a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'active'"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
 	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">🛒</span>Venta</span>
-	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">📦</span>Entrada</span>
+	<a th:href="@{/movimientos/entrada}" th:classappend="${activo == 'entrada'} ? 'active'"><span class="ico" aria-hidden="true">📦</span>Entrada</a>
 	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">🔔</span>Alertas</span>
 </nav>
 
