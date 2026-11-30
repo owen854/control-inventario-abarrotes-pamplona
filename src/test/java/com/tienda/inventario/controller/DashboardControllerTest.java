@@ -13,21 +13,19 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.tienda.inventario.config.SecurityConfig;
 import com.tienda.inventario.config.TiempoConfig;
 
-@WebMvcTest(controllers = DashboardController.class, properties = {
-		"ADMIN_USER_INICIAL=admin-prueba",
-		"ADMIN_PASSWORD_INICIAL=clave-de-prueba"
-})
+@WebMvcTest(DashboardController.class)
 @Import({ SecurityConfig.class, DashboardControllerTest.RelojFijo.class })
 class DashboardControllerTest {
 
@@ -35,9 +33,8 @@ class DashboardControllerTest {
 	static class RelojFijo {
 
 		@Bean
-		@Primary
 		Clock relojFijo() {
-			// 21/11/2026 10:00 a. m. en Bogotá
+			// Sábado 21/11/2026, 10:00 a. m. en Bogotá
 			return Clock.fixed(Instant.parse("2026-11-21T15:00:00Z"), TiempoConfig.ZONA_COLOMBIA);
 		}
 
@@ -45,6 +42,9 @@ class DashboardControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@MockitoBean
+	private UserDetailsService userDetailsService;
 
 	@Test
 	void inicio_sinSesion_redirigeAlLogin() throws Exception {
@@ -55,22 +55,24 @@ class DashboardControllerTest {
 
 	@Test
 	@WithMockUser(username = "admin-prueba", roles = "ADMIN")
-	void inicio_conSesion_muestraBienvenidaFechaDeHoyYRol() throws Exception {
+	void inicio_conSesion_muestraElResumenDelDiaYElMenuDeAdministracion() throws Exception {
 		mockMvc.perform(get("/"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("dashboard/index"))
+				.andExpect(content().string(containsString("Resumen del día · sábado 21/11/2026")))
 				.andExpect(content().string(containsString("admin-prueba")))
-				.andExpect(content().string(containsString("21/11/2026")))
-				.andExpect(content().string(containsString("Administrador")));
+				.andExpect(content().string(containsString("Administrador")))
+				.andExpect(content().string(containsString(">Usuarios<")));
 	}
 
 	@Test
 	@WithMockUser(username = "operador-prueba", roles = "OPERADOR")
-	void inicio_comoOperador_noMuestraOpcionesDeAdministrador() throws Exception {
+	void inicio_comoOperador_noMuestraLaAdministracion() throws Exception {
 		mockMvc.perform(get("/"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Operador")))
-				.andExpect(content().string(not(containsString(">Usuarios<"))));
+				.andExpect(content().string(not(containsString(">Usuarios<"))))
+				.andExpect(content().string(not(containsString(">Administración<"))));
 	}
 
 }

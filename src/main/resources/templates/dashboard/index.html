@@ -1,53 +1,51 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Inicio')}"></head>
-<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
-<nav th:replace="~{fragments/menu :: menu('inicio')}"></nav>
-<main class="flex-grow-1 py-4">
-	<div class="container">
-		<th:block th:replace="~{fragments/alertas-flash :: alertas}"></th:block>
-
-		<section class="mb-4">
-			<p class="text-body-secondary text-capitalize mb-1" th:text="${hoy}">sábado, 21/11/2026</p>
-			<h1 class="h3 mb-2">Bienvenido, <span th:text="${usuarioActual}">usuario</span></h1>
-			<p class="text-body-secondary mb-0">
-				Control de existencias y vencimientos de la tienda. Los módulos se habilitan sprint a sprint.
-			</p>
-		</section>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('inicio')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Inicio</h1>
+				<p th:text="|Resumen del día · ${hoy}|">Resumen del día · lunes 09/11/2026</p>
+			</div>
+		</div>
 
 		<h2 class="h5 mb-3">Módulos del sistema</h2>
 		<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
 			<div class="col">
 				<div class="card h-100 border-success-subtle">
 					<div class="card-body">
-						<span class="badge text-bg-success mb-2">Disponible (provisional)</span>
+						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
 						<h3 class="h6 card-title">Acceso y usuarios</h3>
-						<p class="card-text small text-body-secondary mb-0">Inicio y cierre de sesión por perfil. Gestión de usuarios en el Sprint 1.</p>
+						<p class="card-text small text-body-secondary mb-0">Inicio de sesión por perfil, usuarios y cambio de contraseña.</p>
+					</div>
+				</div>
+			</div>
+			<div class="col">
+				<div class="card h-100 border-success-subtle">
+					<div class="card-body">
+						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
+						<h3 class="h6 card-title">Categorías y proveedores</h3>
+						<p class="card-text small text-body-secondary mb-0">Catálogo base que el administrador gestiona para los productos.</p>
 					</div>
 				</div>
 			</div>
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 1–2</span>
-						<h3 class="h6 card-title">Productos y catálogo</h3>
-						<p class="card-text small text-body-secondary mb-0">Productos, categorías y proveedores, con búsqueda por nombre o código.</p>
+						<span class="insignia insignia-gris mb-2">Sprint 2</span>
+						<h3 class="h6 card-title">Productos y lotes</h3>
+						<p class="card-text small text-body-secondary mb-0">Productos con búsqueda y sus lotes en orden FEFO.</p>
 					</div>
 				</div>
 			</div>
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 2</span>
-						<h3 class="h6 card-title">Lotes y vencimientos</h3>
-						<p class="card-text small text-body-secondary mb-0">Cada entrada crea un lote con su fecha de vencimiento y cantidad.</p>
-					</div>
-				</div>
-			</div>
-			<div class="col">
-				<div class="card h-100">
-					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 2–3</span>
+						<span class="insignia insignia-gris mb-2">Sprint 2–3</span>
 						<h3 class="h6 card-title">Entradas, ventas y bajas</h3>
 						<p class="card-text small text-body-secondary mb-0">Ventas descontadas por FEFO: primero sale el lote que vence antes.</p>
 					</div>
@@ -56,7 +54,7 @@
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 2–3</span>
+						<span class="insignia insignia-gris mb-2">Sprint 2–3</span>
 						<h3 class="h6 card-title">Existencias</h3>
 						<p class="card-text small text-body-secondary mb-0">Existencia en tiempo real por producto y por lote, con estado frente al stock mínimo.</p>
 					</div>
@@ -65,7 +63,7 @@
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 3</span>
+						<span class="insignia insignia-gris mb-2">Sprint 3</span>
 						<h3 class="h6 card-title">Alertas</h3>
 						<p class="card-text small text-body-secondary mb-0">Productos bajo el mínimo o agotados y lotes próximos a vencer.</p>
 					</div>
@@ -74,7 +72,7 @@
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 4</span>
+						<span class="insignia insignia-gris mb-2">Sprint 4</span>
 						<h3 class="h6 card-title">Reportes e indicadores</h3>
 						<p class="card-text small text-body-secondary mb-0">Existencias, próximos a vencer, bajas e indicadores del piloto, con exportación CSV.</p>
 					</div>
@@ -83,16 +81,17 @@
 			<div class="col">
 				<div class="card h-100">
 					<div class="card-body">
-						<span class="badge text-bg-secondary mb-2">Sprint 4</span>
+						<span class="insignia insignia-gris mb-2">Sprint 4</span>
 						<h3 class="h6 card-title">Carga inicial</h3>
 						<p class="card-text small text-body-secondary mb-0">Importar el inventario inicial desde una plantilla CSV.</p>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-</main>
-<footer th:replace="~{fragments/layout :: pie}"></footer>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('inicio')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

@@ -1,38 +1,92 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!-- Menú principal. Los módulos sin construir aparecen deshabilitados. -->
-<nav th:fragment="menu(activo)" class="navbar navbar-expand-xl navbar-dark navbar-app">
-	<div class="container">
-		<a class="navbar-brand fw-semibold" th:href="@{/}">Inventario Pamplona</a>
-		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-				aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
-			<span class="navbar-toggler-icon"></span>
+
+<!-- Menú lateral del prototipo. En el teléfono se abre con el botón ☰. Los módulos sin construir aparecen deshabilitados. -->
+<div th:fragment="barraLateral(activo)" class="menu-lateral">
+	<aside class="offcanvas-md offcanvas-start" tabindex="-1" id="menuLateral" aria-labelledby="menuLateralTitulo">
+		<div class="offcanvas-header d-md-none">
+			<span class="marca mb-0" id="menuLateralTitulo"><span class="marca-logo" aria-hidden="true">🧺</span>Inventario Tienda</span>
+			<button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menuLateral" aria-label="Cerrar menú"></button>
+		</div>
+		<div class="offcanvas-body">
+			<nav class="w-100 p-3" aria-label="Menú principal">
+				<div class="marca d-none d-md-flex">
+					<span class="marca-logo" aria-hidden="true">🧺</span>
+					<span>Inventario Tienda<span class="d-block small text-body-secondary fw-medium">Abarrotes · Pamplona</span></span>
+				</div>
+
+				<div class="menu-seccion">Operación</div>
+				<a class="menu-enlace" th:classappend="${activo == 'inicio'} ? 'active'"
+				   th:attr="aria-current=${activo == 'inicio'} ? 'page'" th:href="@{/}"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🛒</span>Registrar venta</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📦</span>Registrar entrada</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🗑️</span>Registrar baja</span>
+
+				<div class="menu-seccion">Consultas</div>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📊</span>Existencias</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🏷️</span>Productos</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🔔</span>Alertas</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">🔁</span>Movimientos</span>
+				<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">📈</span>Reportes</span>
+
+				<th:block th:if="${esAdmin}">
+					<div class="menu-seccion">Administración</div>
+					<a class="menu-enlace" th:classappend="${activo == 'usuarios'} ? 'active'"
+					   th:attr="aria-current=${activo == 'usuarios'} ? 'page'" th:href="@{/usuarios}"><span class="ico" aria-hidden="true">👤</span>Usuarios</a>
+					<a class="menu-enlace" th:classappend="${activo == 'categorias'} ? 'active'"
+					   th:attr="aria-current=${activo == 'categorias'} ? 'page'" th:href="@{/categorias}"><span class="ico" aria-hidden="true">🗂️</span>Categorías</a>
+					<a class="menu-enlace" th:classappend="${activo == 'proveedores'} ? 'active'"
+					   th:attr="aria-current=${activo == 'proveedores'} ? 'page'" th:href="@{/proveedores}"><span class="ico" aria-hidden="true">🚚</span>Proveedores</a>
+					<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">⚙️</span>Configuración</span>
+					<span class="menu-enlace disabled" aria-disabled="true" title="Disponible en un próximo sprint"><span class="ico" aria-hidden="true">⬆️</span>Carga inicial</span>
+				</th:block>
+
+				<div class="menu-seccion">Ayuda</div>
+				<a class="menu-enlace" th:href="@{/privacidad}"><span class="ico" aria-hidden="true">🔒</span>Aviso de privacidad</a>
+			</nav>
+		</div>
+	</aside>
+</div>
+
+<!-- Barra superior: tienda, fecha de hoy y menú del usuario. -->
+<header th:fragment="barraSuperior" class="barra-superior">
+	<button class="btn btn-outline-secondary d-md-none" type="button" data-bs-toggle="offcanvas"
+			data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir menú">☰</button>
+	<div class="lh-sm">
+		<div class="fw-semibold">Tienda de abarrotes<span class="d-none d-md-inline"> · Pamplona</span></div>
+		<div class="small text-body-secondary d-none d-md-block" th:text="|Hoy: ${hoy}|">Hoy: lunes 09/11/2026</div>
+	</div>
+	<div class="flex-grow-1"></div>
+	<div class="dropdown">
+		<button class="boton-usuario" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú del usuario">
+			<span class="avatar" th:text="${iniciales}">LP</span>
+			<span class="d-none d-md-inline text-start lh-sm">
+				<b th:text="${usuarioActual}">Luis Pérez</b>
+				<span class="insignia ms-1" th:classappend="${esAdmin} ? 'insignia-primaria' : 'insignia-info'"
+					  th:text="${esAdmin} ? 'Administrador' : 'Operador'">Administrador</span>
+			</span>
 		</button>
-		<div class="collapse navbar-collapse" id="menuPrincipal">
-			<ul class="navbar-nav me-auto">
-				<li class="nav-item">
-					<a class="nav-link" th:classappend="${activo == 'inicio'} ? 'active'"
-					   th:attr="aria-current=${activo == 'inicio'} ? 'page'" th:href="@{/}">Inicio</a>
-				</li>
-				<li class="nav-item"><span class="nav-link disabled">Productos</span></li>
-				<li class="nav-item"><span class="nav-link disabled">Movimientos</span></li>
-				<li class="nav-item"><span class="nav-link disabled">Existencias</span></li>
-				<li class="nav-item"><span class="nav-link disabled">Alertas</span></li>
-				<li class="nav-item"><span class="nav-link disabled">Reportes</span></li>
-				<li class="nav-item" th:if="${esAdmin}"><span class="nav-link disabled">Usuarios</span></li>
-			</ul>
-			<div class="d-flex flex-wrap align-items-center gap-2 py-2 py-xl-0">
-				<span class="navbar-text text-white">
-					<span th:text="${usuarioActual}">usuario</span>
-					<span class="badge text-bg-light ms-1" th:text="${esAdmin} ? 'Administrador' : 'Operador'">Rol</span>
-				</span>
-				<form th:action="@{/logout}" method="post" class="m-0">
-					<button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-				</form>
-			</div>
+		<div class="dropdown-menu dropdown-menu-end shadow-sm p-2" style="min-width: 260px;">
+			<div class="dropdown-header px-2" th:text="|${usuarioActual} · ${usuarioLogin}|">Luis Pérez · lperez</div>
+			<a class="dropdown-item rounded" th:href="@{/cuenta/clave}">🔑 Cambiar contraseña</a>
+			<form th:action="@{/logout}" method="post" class="m-0">
+				<button type="submit" class="dropdown-item rounded">↩️ Cerrar sesión</button>
+			</form>
 		</div>
 	</div>
+	<form th:action="@{/logout}" method="post" class="m-0 d-none d-md-block">
+		<button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Cerrar sesión</button>
+	</form>
+</header>
+
+<!-- Accesos rápidos en el teléfono. -->
+<nav th:fragment="navInferior(activo)" class="nav-inferior" aria-label="Accesos rápidos">
+	<a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'active'"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
+	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">🛒</span>Venta</span>
+	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">📦</span>Entrada</span>
+	<span class="disabled" aria-disabled="true"><span class="ico" aria-hidden="true">🔔</span>Alertas</span>
 </nav>
+
 </body>
 </html>

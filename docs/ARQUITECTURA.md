@@ -66,7 +66,10 @@ control-inventario-abarrotes-pamplona/
 │   │   │   │   ├── WebConfig.java
 │   │   │   │   └── TiempoConfig.java          (+) bean Clock en America/Bogota, @EnableScheduling
 │   │   │   ├── security/                      (+)
-│   │   │   │   └── UsuarioDetailsService.java
+│   │   │   │   ├── UsuarioDetailsService.java, UsuarioAutenticado.java
+│   │   │   │   ├── AdministradorInicial.java   primer ADMIN desde variables de entorno
+│   │   │   │   ├── CambioClaveObligatorioInterceptor.java
+│   │   │   │   └── IngresoExitosoHandler.java
 │   │   │   ├── controller/
 │   │   │   │   ├── AuthController.java
 │   │   │   │   ├── DashboardController.java
@@ -103,7 +106,7 @@ control-inventario-abarrotes-pamplona/
 │   │   │   │   └── vista/  ExistenciaProductoDto, AlertaStockDto, AlertaVencimientoDto, AsignacionFefoDto, …
 │   │   │   └── exception/
 │   │   │       ├── GlobalExceptionHandler.java
-│   │   │       ├── NegocioException.java
+│   │   │       ├── NegocioException.java, CampoInvalidoException.java (error de un campo del formulario)
 │   │   │       ├── RecursoNoEncontradoException.java
 │   │   │       └── ExistenciaInsuficienteException.java
 │   │   └── resources/
@@ -218,9 +221,13 @@ Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` a
 | Ruta | Acceso |
 |---|---|
 | `/login`, `/privacidad`, `/css/**`, `/js/**`, `/img/**`, `/vendor/**` | Público |
-| `/usuarios/**`, `/configuracion/**`, `/carga-inicial/**`, `/movimientos/ajustes/**`, `/reportes/indicadores/**`, `/reportes/bajas/**` | `ADMIN` |
-| Crear/editar/desactivar en `/categorias/**`, `/proveedores/**`, `/productos/**` | `ADMIN` (con `@PreAuthorize` en el método del controlador) |
-| Todo lo demás | Autenticado (`ADMIN` u `OPERADOR`) |
+| `/usuarios/**`, `/categorias/**`, `/proveedores/**`, `/configuracion/**`, `/carga-inicial/**`, `/movimientos/ajustes/**`, `/reportes/indicadores/**`, `/reportes/bajas/**` | `ADMIN` |
+| Crear/editar/desactivar en `/productos/**` | `ADMIN` (con `@PreAuthorize` en el método del controlador) |
+| `/cuenta/clave` y todo lo demás | Autenticado (`ADMIN` u `OPERADOR`) |
+
+Las pantallas de categorías y proveedores van en la sección «Administración» del prototipo, solo para `ADMIN`. El operador consulta categorías y proveedores dentro de las pantallas de productos (Sprint 2).
+
+**Inicio de sesión (Sprint 1):** los usuarios salen de la tabla `usuario`. Si un usuario tiene `debe_cambiar_clave`, solo puede ir a `/cuenta/clave` hasta cambiarla (`CambioClaveObligatorioInterceptor`). Un usuario desactivado ve «Tu usuario está desactivado» únicamente si su contraseña es correcta, para no revelar qué usuarios existen. «Restablecer contraseña» genera una temporal que se muestra una sola vez al administrador.
 
 Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, BCrypt, cabeceras de seguridad por defecto de Spring Security. El primer administrador lo crea la aplicación en el arranque con las variables de entorno `ADMIN_USER_INICIAL` y `ADMIN_PASSWORD_INICIAL`, y su contraseña se cambia en el primer ingreso (`debe_cambiar_clave`). Nunca se guarda una contraseña en claro en el repositorio.
 

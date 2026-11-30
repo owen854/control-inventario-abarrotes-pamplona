@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${usuarioId} ? 'Editar usuario' : 'Nuevo usuario')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('usuarios')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<a th:href="@{/usuarios}" class="small">← Volver a usuarios</a>
+		<div class="encabezado-pagina mt-2">
+			<div><h1 th:text="${usuarioId} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</h1></div>
+		</div>
+
+		<form class="card contenido-formulario" method="post" novalidate th:object="${form}"
+			  th:action="${usuarioId} ? @{/usuarios/{id}(id=${usuarioId})} : @{/usuarios}">
+			<div class="card-body">
+				<div class="mb-3">
+					<label for="nombreCompleto" class="form-label">Nombre completo <span class="text-danger">*</span></label>
+					<input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" class="form-control" th:errorclass="is-invalid" autofocus>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('nombreCompleto')}" th:text="${#fields.errors('nombreCompleto')[0]}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="username" class="form-label">Usuario <span class="text-danger">*</span></label>
+					<input type="text" id="username" th:field="*{username}" class="form-control" th:errorclass="is-invalid"
+						   autocomplete="off" autocapitalize="none" aria-describedby="ayudaUsuario">
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:text="${#fields.errors('username')[0]}"></div>
+					<div id="ayudaUsuario" class="form-text">Sin espacios. Se usa para iniciar sesión.</div>
+				</div>
+				<div class="mb-3">
+					<label for="rol" class="form-label">Perfil <span class="text-danger">*</span></label>
+					<select id="rol" th:field="*{rol}" class="form-select" th:errorclass="is-invalid">
+						<option th:value="OPERADOR">Operador</option>
+						<option th:value="ADMIN">Administrador</option>
+					</select>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('rol')}" th:text="${#fields.errors('rol')[0]}"></div>
+				</div>
+				<div class="mb-4" th:unless="${usuarioId}">
+					<label for="claveTemporal" class="form-label">Contraseña temporal <span class="text-danger">*</span></label>
+					<input type="password" id="claveTemporal" th:field="*{claveTemporal}" class="form-control" th:errorclass="is-invalid"
+						   autocomplete="new-password" aria-describedby="ayudaClave">
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('claveTemporal')}" th:text="${#fields.errors('claveTemporal')[0]}"></div>
+					<div id="ayudaClave" class="form-text">Mínimo 8 caracteres. Se pedirá cambiarla en el primer ingreso.</div>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar usuario</button>
+					<a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
