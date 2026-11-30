@@ -13,6 +13,51 @@
 		});
 	});
 
+	// Venta: botones − y + de la cantidad (paso 1 en unidades, 0,5 a granel); actualiza la vista previa FEFO.
+	document.querySelectorAll('[data-paso]').forEach(function (boton) {
+		boton.addEventListener('click', function () {
+			var campo = boton.parentElement.querySelector('input[name="cantidad"]');
+			var actual = parseFloat(String(campo.value).replace(',', '.')) || 0;
+			var nuevo = Math.max(0, Math.round((actual + parseFloat(boton.dataset.paso)) * 100) / 100);
+			campo.value = String(nuevo).replace('.', ',');
+			campo.form.requestSubmit();
+		});
+	});
+
+	// Baja: al cambiar de producto se recargan sus lotes; el lote y el motivo elegidos se resaltan.
+	var productoBaja = document.querySelector('[data-recargar-baja]');
+	if (productoBaja) {
+		productoBaja.addEventListener('change', function () {
+			window.location.href = productoBaja.dataset.recargarBaja
+				+ (productoBaja.value ? '?producto=' + encodeURIComponent(productoBaja.value) : '');
+		});
+		var resaltar = function (selector) {
+			document.querySelectorAll(selector).forEach(function (radio) {
+				radio.closest('.opcion').classList.toggle('activa', radio.checked);
+			});
+		};
+		var actualizarBaja = function () {
+			resaltar('[data-lote-baja]');
+			resaltar('[data-motivo-baja]');
+			var lote = document.querySelector('[data-lote-baja]:checked');
+			var maximo = document.getElementById('maximoBaja');
+			if (maximo) {
+				maximo.textContent = lote ? '(máx. ' + lote.closest('.opcion').querySelector('[data-maximo]').textContent + ')' : '';
+			}
+			var motivo = document.querySelector('[data-motivo-baja]:checked');
+			var otro = motivo && motivo.value === 'OTRO';
+			var obligatoria = document.getElementById('observacionObligatoria');
+			if (obligatoria) {
+				obligatoria.hidden = !otro;
+				document.getElementById('ayudaObservacion').hidden = otro;
+			}
+		};
+		document.querySelectorAll('[data-lote-baja], [data-motivo-baja]').forEach(function (radio) {
+			radio.addEventListener('change', actualizarBaja);
+		});
+		actualizarBaja();
+	}
+
 	// Registrar entrada: unidad de la cantidad, fecha obligatoria si es perecedero y proveedor habitual.
 	var productoEntrada = document.querySelector('[data-entrada-producto]');
 	if (productoEntrada) {

@@ -47,6 +47,19 @@ public class LoteService {
 		return loteRepository.contarLotesSinExistencia(productoId);
 	}
 
+	/** Tarea diaria (RF-22): pasa a VENCIDO los lotes vigentes con fecha anterior a hoy. */
+	@Transactional
+	public int marcarVencidos(LocalDate hoy) {
+		return loteRepository.marcarVencidos(hoy);
+	}
+
+	/** Estado de un lote a la fecha de hoy, con el umbral configurado. */
+	public LoteVistaDto.Estado estadoHoy(Lote lote) {
+		LocalDate hoy = LocalDate.now(clock);
+		Long dias = lote.getFechaVencimiento() == null ? null : ChronoUnit.DAYS.between(hoy, lote.getFechaVencimiento());
+		return estado(lote, dias, configuracionService.diasAlertaVencimiento());
+	}
+
 	/** Vencido si la tarea diaria ya lo marcó o si su fecha ya pasó; próximo si vence dentro del umbral (RN-05). */
 	static LoteVistaDto.Estado estado(Lote lote, Long dias, int umbral) {
 		if (lote.getEstado() == EstadoLote.VENCIDO || (dias != null && dias < 0)) {

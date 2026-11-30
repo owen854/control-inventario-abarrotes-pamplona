@@ -12,15 +12,30 @@ public record LoteVistaDto(Long id, String codigo, LocalDate fechaVencimiento, L
 	}
 
 	public String getTextoEstado() {
+		return textoEstado(estado, diasRestantes);
+	}
+
+	public String getClaseEstado() {
+		return claseEstado(estado);
+	}
+
+	public String getTextoDias() {
+		return textoDias(diasRestantes);
+	}
+
+	public boolean isVencido() {
+		return estado == Estado.VENCIDO;
+	}
+
+	public static String textoEstado(Estado estado, Long dias) {
 		return switch (estado) {
 			case VENCIDO -> "⛔ Vencido";
-			case PROXIMO -> diasRestantes == 0 ? "⚠️ Vence hoy"
-					: diasRestantes == 1 ? "⚠️ Vence mañana" : "⚠️ Vence en " + diasRestantes + " días";
+			case PROXIMO -> dias == 0 ? "⚠️ Vence hoy" : dias == 1 ? "⚠️ Vence mañana" : "⚠️ Vence en " + dias + " días";
 			case VIGENTE -> "✅ Vigente";
 		};
 	}
 
-	public String getClaseEstado() {
+	public static String claseEstado(Estado estado) {
 		return switch (estado) {
 			case VENCIDO -> "insignia-peligro";
 			case PROXIMO -> "insignia-alerta";
@@ -28,18 +43,18 @@ public record LoteVistaDto(Long id, String codigo, LocalDate fechaVencimiento, L
 		};
 	}
 
-	public String getTextoDias() {
-		if (diasRestantes == null) {
+	public static String textoDias(Long dias) {
+		if (dias == null) {
 			return "—";
 		}
-		if (diasRestantes < 0) {
-			long dias = -diasRestantes;
-			return "Venció hace " + dias + (dias == 1 ? " día" : " días");
+		if (dias < 0) {
+			long transcurridos = -dias;
+			return "Venció hace " + transcurridos + (transcurridos == 1 ? " día" : " días");
 		}
-		if (diasRestantes == 0) {
+		if (dias == 0) {
 			return "Hoy";
 		}
-		return diasRestantes + (diasRestantes == 1 ? " día" : " días");
+		return dias + (dias == 1 ? " día" : " días");
 	}
 
 }

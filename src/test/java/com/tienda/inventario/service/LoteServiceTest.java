@@ -87,6 +87,13 @@ class LoteServiceTest {
 		assertThat(lotes.get(1).getTextoEstado()).isEqualTo("⚠️ Vence mañana");
 	}
 
+	@Test
+	void marcarVencidos_llamaALaFuncionDeLaBaseConLaFechaDeHoy() {
+		when(loteRepository.marcarVencidos(HOY)).thenReturn(2);
+
+		assertThat(servicio.marcarVencidos(HOY)).isEqualTo(2);
+	}
+
 	private static Lote lote(Long id, LocalDate vence, EstadoLote estado) {
 		Lote lote = new Lote();
 		lote.setId(id);

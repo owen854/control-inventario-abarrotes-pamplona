@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Configuración')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('configuracion')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Configuración</h1>
+				<p>Parámetros de las alertas.</p>
+			</div>
+		</div>
+
+		<form class="card contenido-formulario" method="post" th:action="@{/configuracion}" th:object="${form}" novalidate>
+			<div class="card-body">
+				<div class="mb-3">
+					<label for="diasAlertaVencimiento" class="form-label">Días de anticipación para alertas de vencimiento <span class="text-danger">*</span></label>
+					<input type="text" id="diasAlertaVencimiento" th:field="*{diasAlertaVencimiento}" class="form-control campo-corto"
+						   th:errorclass="is-invalid" inputmode="numeric" aria-describedby="ayudaDias" autofocus>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('diasAlertaVencimiento')}" th:text="${#fields.errors('diasAlertaVencimiento')[0]}"></div>
+					<div id="ayudaDias" class="form-text">Un lote aparece en Alertas cuando le quedan esta cantidad de días o menos. Valor sugerido: 7.</div>
+				</div>
+				<div class="alert alert-info small" role="status">
+					ℹ️ Con el valor actual (<span th:text="${diasActuales}">7</span> días) hay
+					<b th:text="${lotesProximos}">2</b> lote(s) próximos a vencer.
+				</div>
+				<button type="submit" class="btn btn-app">Guardar configuración</button>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

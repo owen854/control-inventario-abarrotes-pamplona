@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.tienda.inventario.security.UsuarioAutenticado;
+import com.tienda.inventario.service.AlertaService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +26,7 @@ public class UsuarioActualAdvice {
 			DateTimeFormatter.ofPattern("EEEE dd/MM/yyyy", Locale.forLanguageTag("es-CO"));
 
 	private final Clock clock;
+	private final ObjectProvider<AlertaService> alertas;
 
 	@ModelAttribute
 	public void agregarUsuarioActual(Model model) {
@@ -42,6 +45,11 @@ public class UsuarioActualAdvice {
 		model.addAttribute("usuarioLogin", autenticacion.getName());
 		model.addAttribute("iniciales", UsuarioAutenticado.iniciales(nombre));
 		model.addAttribute("esAdmin", esAdmin);
+		AlertaService alertaService = alertas.getIfAvailable();
+		if (alertaService != null) {
+			// Contador de alertas activas en el menú (RF-23).
+			model.addAttribute("totalAlertas", alertaService.contarAlertas());
+		}
 	}
 
 }

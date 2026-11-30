@@ -5,7 +5,7 @@
 <div th:replace="~{fragments/menu :: barraLateral('inicio')}"></div>
 <div class="app-principal">
 	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
-	<main class="contenido">
+	<main class="contenido" th:with="p=${panel}">
 		<div class="encabezado-pagina">
 			<div>
 				<h1>Inicio</h1>
@@ -13,78 +13,88 @@
 			</div>
 		</div>
 
-		<h2 class="h5 mb-3">Módulos del sistema</h2>
-		<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+		<div class="row row-cols-2 row-cols-lg-4 g-3 mb-3">
 			<div class="col">
-				<div class="card h-100 border-success-subtle">
-					<div class="card-body">
-						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
-						<h3 class="h6 card-title">Acceso y usuarios</h3>
-						<p class="card-text small text-body-secondary mb-0">Inicio de sesión por perfil, usuarios y cambio de contraseña.</p>
-					</div>
-				</div>
+				<a class="card kpi kpi-peligro h-100" th:href="@{/alertas(tab='stock', f='agotados')}">
+					<span class="kpi-valor" th:text="${p.agotados}">1</span>
+					<span class="kpi-titulo">⛔ Agotados</span>
+					<span class="small text-body-secondary">Productos sin existencia</span>
+				</a>
 			</div>
 			<div class="col">
-				<div class="card h-100 border-success-subtle">
-					<div class="card-body">
-						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
-						<h3 class="h6 card-title">Categorías y proveedores</h3>
-						<p class="card-text small text-body-secondary mb-0">Catálogo base que el administrador gestiona para los productos.</p>
-					</div>
-				</div>
+				<a class="card kpi kpi-alerta h-100" th:href="@{/alertas(tab='stock', f='bajo')}">
+					<span class="kpi-valor" th:text="${p.bajoMinimo}">2</span>
+					<span class="kpi-titulo">⚠️ Bajo mínimo</span>
+					<span class="small text-body-secondary">Por debajo del stock mínimo</span>
+				</a>
 			</div>
 			<div class="col">
-				<div class="card h-100 border-success-subtle">
-					<div class="card-body">
-						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
-						<h3 class="h6 card-title"><a th:href="@{/productos}">Productos y lotes</a></h3>
-						<p class="card-text small text-body-secondary mb-0">Productos con búsqueda y sus lotes en orden FEFO.</p>
-					</div>
-				</div>
+				<a class="card kpi kpi-alerta h-100" th:href="@{/alertas(tab='vencimiento', f='proximos')}">
+					<span class="kpi-valor" th:text="${p.proximos}">3</span>
+					<span class="kpi-titulo" th:text="|⏳ Vencen en ${p.diasUmbral} días o menos|">⏳ Vencen en 7 días o menos</span>
+					<span class="small text-body-secondary">Lotes con existencia</span>
+				</a>
 			</div>
 			<div class="col">
+				<a class="card kpi kpi-peligro h-100" th:href="@{/alertas(tab='vencimiento', f='vencidos')}">
+					<span class="kpi-valor" th:text="${p.vencidos}">1</span>
+					<span class="kpi-titulo">🗑️ Vencidos con existencia</span>
+					<span class="small text-body-secondary">Pendientes de baja</span>
+				</a>
+			</div>
+		</div>
+
+		<div class="accesos-rapidos mb-3">
+			<a class="btn btn-app btn-lg" th:href="@{/movimientos/venta}">🛒 Registrar venta</a>
+			<a class="btn btn-outline-secondary btn-lg" th:href="@{/movimientos/entrada}">📦 Registrar entrada</a>
+			<a class="btn btn-outline-secondary btn-lg" th:href="@{/movimientos/baja}">🗑️ Registrar baja</a>
+		</div>
+
+		<div class="row g-3">
+			<div class="col-12 col-lg-6">
 				<div class="card h-100">
-					<div class="card-body">
-						<span class="insignia insignia-alerta mb-2">Entradas ✅ · Ventas y bajas: Sprint 3</span>
-						<h3 class="h6 card-title"><a th:href="@{/movimientos/entrada}">Entradas, ventas y bajas</a></h3>
-						<p class="card-text small text-body-secondary mb-0">Ventas descontadas por FEFO: primero sale el lote que vence antes.</p>
+					<div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
+						<h2 class="h6 fw-semibold mb-0">Lotes que vencen esta semana</h2>
+						<a class="small" th:href="@{/alertas(tab='vencimiento')}">Ver alertas</a>
 					</div>
+					<div th:if="${#lists.isEmpty(p.vencenPronto)}" class="estado-vacio">
+						<div class="fs-1" aria-hidden="true">🎉</div>
+						<p class="fw-semibold mb-0">No hay lotes por vencer esta semana</p>
+					</div>
+					<ul th:unless="${#lists.isEmpty(p.vencenPronto)}" class="list-group list-group-flush">
+						<li class="list-group-item d-flex justify-content-between align-items-start gap-2 py-3" th:each="l : ${p.vencenPronto}">
+							<div>
+								<b th:text="${l.producto}">Leche entera 1 L</b>
+								<div class="small text-body-secondary"
+									 th:text="|Lote ${@fmt.codigoLote(l.codigoLote, l.loteId)} · ${@fmt.cantidad(l.cantidad, l.unidad)} · vence ${@fmt.fecha(l.fechaVencimiento)}|">Lote L-0311 · 5 und · vence 30/11/2026</div>
+							</div>
+							<span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span>
+						</li>
+					</ul>
 				</div>
 			</div>
-			<div class="col">
-				<div class="card h-100 border-success-subtle">
-					<div class="card-body">
-						<span class="insignia insignia-ok mb-2">✅ Disponible</span>
-						<h3 class="h6 card-title"><a th:href="@{/existencias}">Existencias</a></h3>
-						<p class="card-text small text-body-secondary mb-0">Existencia en tiempo real por producto y por lote, con estado frente al stock mínimo.</p>
-					</div>
-				</div>
-			</div>
-			<div class="col">
+			<div class="col-12 col-lg-6">
 				<div class="card h-100">
-					<div class="card-body">
-						<span class="insignia insignia-gris mb-2">Sprint 3</span>
-						<h3 class="h6 card-title">Alertas</h3>
-						<p class="card-text small text-body-secondary mb-0">Productos bajo el mínimo o agotados y lotes próximos a vencer.</p>
+					<div class="card-header bg-body d-flex justify-content-between align-items-center py-3">
+						<h2 class="h6 fw-semibold mb-0">Últimos movimientos</h2>
+						<a class="small" th:href="@{/movimientos}">Ver historial</a>
 					</div>
-				</div>
-			</div>
-			<div class="col">
-				<div class="card h-100">
-					<div class="card-body">
-						<span class="insignia insignia-gris mb-2">Sprint 4</span>
-						<h3 class="h6 card-title">Reportes e indicadores</h3>
-						<p class="card-text small text-body-secondary mb-0">Existencias, próximos a vencer, bajas e indicadores del piloto, con exportación CSV.</p>
+					<div th:if="${#lists.isEmpty(p.ultimosMovimientos)}" class="estado-vacio">
+						<div class="fs-1" aria-hidden="true">🗒️</div>
+						<p class="fw-semibold mb-0">Aún no hay movimientos</p>
 					</div>
-				</div>
-			</div>
-			<div class="col">
-				<div class="card h-100">
-					<div class="card-body">
-						<span class="insignia insignia-gris mb-2">Sprint 4</span>
-						<h3 class="h6 card-title">Carga inicial</h3>
-						<p class="card-text small text-body-secondary mb-0">Importar el inventario inicial desde una plantilla CSV.</p>
-					</div>
+					<ul th:unless="${#lists.isEmpty(p.ultimosMovimientos)}" class="list-group list-group-flush">
+						<li class="list-group-item d-flex justify-content-between align-items-start gap-2 py-3" th:each="m : ${p.ultimosMovimientos}">
+							<div>
+								<b th:text="${m.producto}">Leche entera 1 L</b>
+								<div class="small text-body-secondary" th:text="|${@fmt.fechaHora(m.fechaHora)} · ${m.usuario}|">29/11/2026 08:12 · Ana Gómez</div>
+							</div>
+							<div class="text-end">
+								<span class="insignia" th:classappend="${@fmt.claseTipo(m.tipo)}" th:text="${@fmt.textoTipo(m.tipo)}">🛒 Venta</span>
+								<div class="small" th:text="${@fmt.cantidad(m.cantidad, m.unidad)}">2 und</div>
+							</div>
+						</li>
+					</ul>
 				</div>
 			</div>
 		</div>

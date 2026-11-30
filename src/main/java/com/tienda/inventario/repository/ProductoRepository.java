@@ -47,6 +47,28 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 	Page<ExistenciaProductoDto> buscarExistencias(@Param("patron") String patron, @Param("categoriaId") Long categoriaId,
 			@Param("incluirInactivos") boolean incluirInactivos, @Param("hoy") LocalDate hoy, Pageable pagina);
 
+	/** Existencia vendible de todos los productos activos, para las alertas de stock (RF-19). */
+	@Query("""
+			select new com.tienda.inventario.dto.vista.ExistenciaProductoDto(p.id, p.codigo, p.nombre, c.nombre,
+				p.unidadMedida, p.stockMinimo, p.altaRotacion, p.activo, sum(l.cantidadActual))
+			from Producto p join p.categoria c
+				left join Lote l on l.producto = p
+					and l.estado = com.tienda.inventario.model.EstadoLote.VIGENTE
+					and (l.fechaVencimiento is null or l.fechaVencimiento >= :hoy)
+			where p.activo = true
+			group by p.id, p.codigo, p.nombre, c.nombre, p.unidadMedida, p.stockMinimo, p.altaRotacion, p.activo""")
+	List<ExistenciaProductoDto> existenciasDeActivos(@Param("hoy") LocalDate hoy);
+
+	/** Productos activos con al menos un lote con existencia: los que se pueden dar de baja (RF-14). */
+	@Query("""
+			select p from Producto p
+			where p.activo = true
+				and exists (select 1 from Lote l where l.producto = p and l.cantidadActual > 0)
+			order by p.nombre""")
+	List<Producto> productosConExistencia();
+
+	List<Producto> findAllByOrderByNombreAsc();
+
 	@Query("""
 			select new com.tienda.inventario.dto.vista.OpcionProductoDto(p.id, p.nombre, p.codigo, p.unidadMedida,
 				p.perecedero, pr.id)

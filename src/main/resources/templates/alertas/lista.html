@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertas')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('alertas')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="a=${alertas}">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Alertas</h1>
+				<p th:text="|Stock mínimo y vencimientos (umbral: ${a.diasUmbral} días).|">Stock mínimo y vencimientos (umbral: 7 días).</p>
+			</div>
+		</div>
+
+		<ul class="nav nav-tabs mb-3">
+			<li class="nav-item">
+				<a class="nav-link" th:classappend="${a.pestana == 'stock'} ? 'active'" th:href="@{/alertas(tab='stock')}">📦 Stock
+					<span class="insignia ms-1" th:classappend="${a.totalStock > 0} ? 'insignia-peligro' : 'insignia-gris'" th:text="${a.totalStock}">2</span></a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" th:classappend="${a.pestana == 'vencimiento'} ? 'active'" th:href="@{/alertas(tab='vencimiento')}">⏳ Vencimiento
+					<span class="insignia ms-1" th:classappend="${a.totalVencimiento > 0} ? 'insignia-peligro' : 'insignia-gris'" th:text="${a.totalVencimiento}">3</span></a>
+			</li>
+		</ul>
+
+		<div th:if="${a.textoFiltro}" class="alert alert-info d-flex align-items-center gap-2" role="status">
+			<span class="flex-grow-1">🔎 Filtrado: <b th:text="${a.textoFiltro}">Agotados</b></span>
+			<a class="btn btn-outline-secondary btn-sm" th:href="@{/alertas(tab=${a.pestana})}">Quitar filtro</a>
+		</div>
+
+		<div class="card" th:if="${a.pestana == 'stock'}">
+			<div th:if="${#lists.isEmpty(a.stock)}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">✅</div>
+				<p class="fw-semibold mb-1">No hay alertas por ahora</p>
+				<p class="small mb-0">Todos los productos están por encima de su stock mínimo.</p>
+			</div>
+			<div th:unless="${#lists.isEmpty(a.stock)}" class="table-responsive">
+				<table class="table align-middle mb-0">
+					<thead><tr><th>Estado</th><th>Producto</th><th class="num">Existencia</th><th class="num">Stock mínimo</th><th></th></tr></thead>
+					<tbody>
+						<tr th:each="s : ${a.stock}">
+							<td><span class="insignia" th:classappend="${s.estado.clase}" th:text="${s.estado.texto}">⛔ Agotado</span></td>
+							<td><b th:text="${s.producto}">Pan tajado</b> <span th:if="${s.altaRotacion}" class="insignia insignia-primaria">★ Alta rotación</span></td>
+							<td class="num fw-semibold" th:text="${@fmt.cantidad(s.existencia, s.unidad)}">0 und</td>
+							<td class="num" th:text="${@fmt.cantidad(s.stockMinimo, s.unidad)}">6 und</td>
+							<td class="text-end"><a class="btn btn-app btn-sm text-nowrap" th:href="@{/movimientos/entrada(producto=${s.productoId})}">📦 Registrar entrada</a></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="card" th:if="${a.pestana == 'vencimiento'}">
+			<div th:if="${#lists.isEmpty(a.vencimiento)}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">✅</div>
+				<p class="fw-semibold mb-1">No hay alertas por ahora</p>
+				<p class="small mb-0" th:text="|Ningún lote vence en los próximos ${a.diasUmbral} días.|">Ningún lote vence en los próximos 7 días.</p>
+			</div>
+			<div th:unless="${#lists.isEmpty(a.vencimiento)}" class="table-responsive">
+				<table class="table align-middle mb-0">
+					<thead><tr><th>Estado</th><th>Producto</th><th>Lote</th><th>Vencimiento</th><th>Días</th><th class="num">Cantidad</th><th></th></tr></thead>
+					<tbody>
+						<tr th:each="l : ${a.vencimiento}">
+							<td><span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⛔ Vencido</span></td>
+							<td><b th:text="${l.producto}">Queso campesino</b></td>
+							<td th:text="${@fmt.codigoLote(l.codigoLote, l.loteId)}">L-1020</td>
+							<td th:text="${@fmt.fecha(l.fechaVencimiento)}">08/11/2026</td>
+							<td th:text="${l.textoDias}">Venció hace 1 día</td>
+							<td class="num" th:text="${@fmt.cantidad(l.cantidad, l.unidad)}">1 und</td>
+							<td class="text-end">
+								<a th:if="${l.vencido}" class="btn btn-danger btn-sm text-nowrap" th:href="@{/movimientos/baja(lote=${l.loteId})}">🗑️ Registrar baja</a>
+								<a th:unless="${l.vencido}" class="btn btn-outline-secondary btn-sm text-nowrap" th:href="@{/productos/{id}(id=${l.productoId})}">Ver lotes</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('alertas')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

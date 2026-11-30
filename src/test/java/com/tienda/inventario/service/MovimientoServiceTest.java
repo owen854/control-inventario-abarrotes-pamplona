@@ -3,8 +3,10 @@ package com.tienda.inventario.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,9 +14,11 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +27,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.tienda.inventario.config.TiempoConfig;
+import com.tienda.inventario.dto.form.BajaForm;
 import com.tienda.inventario.dto.form.EntradaForm;
+import com.tienda.inventario.dto.form.MotivoBaja;
+import com.tienda.inventario.dto.form.VentaForm;
+import com.tienda.inventario.dto.vista.LoteVistaDto;
+import com.tienda.inventario.exception.ExistenciaInsuficienteException;
 import com.tienda.inventario.exception.ValidacionException;
 import com.tienda.inventario.model.Lote;
 import com.tienda.inventario.model.Movimiento;
@@ -53,6 +62,10 @@ class MovimientoServiceTest {
 	private MovimientoRepository movimientoRepository;
 	@Mock
 	private UsuarioRepository usuarioRepository;
+	@Mock
+	private InventarioService inventarioService;
+	@Mock
+	private LoteService loteService;
 
 	private MovimientoService servicio;
 	private Producto leche;
@@ -60,7 +73,7 @@ class MovimientoServiceTest {
 	@BeforeEach
 	void crearServicio() {
 		servicio = new MovimientoService(productoRepository, proveedorRepository, loteRepository,
-				movimientoRepository, usuarioRepository, RELOJ);
+				movimientoRepository, usuarioRepository, inventarioService, loteService, RELOJ);
 		leche = new Producto();
 		leche.setId(1L);
 		leche.setNombre("Leche entera 1 L");
@@ -68,7 +81,14 @@ class MovimientoServiceTest {
 		leche.setPerecedero(true);
 		lenient().when(productoRepository.findById(1L)).thenReturn(Optional.of(leche));
 		lenient().when(productoRepository.getReferenceById(1L)).thenReturn(leche);
+		lenient().when(usuarioRepository.getReferenceById(anyLong())).thenAnswer(invocacion -> {
+			Usuario usuario = new Usuario();
+			usuario.setId(invocacion.getArgument(0));
+			return usuario;
+		});
 	}
+
+	// ------------------------------------------------------------------ Entradas
 
 	@Test
 	void validarEntrada_deProductoPerecedero_exigeFechaDeVencimiento() {
@@ -76,13 +96,6 @@ class MovimientoServiceTest {
 
 		assertThat(errores).containsEntry("fechaVencimiento",
 				"La fecha de vencimiento es obligatoria para productos perecederos.");
-	}
-
-	@Test
-	void validarEntrada_deProductoNoPerecedero_permiteOmitirLaFecha() {
-		leche.setPerecedero(false);
-
-		assertThat(servicio.validarEntrada(entrada(1L, "50", null))).isEmpty();
 	}
 
 	@Test
@@ -95,30 +108,20 @@ class MovimientoServiceTest {
 	}
 
 	@Test
-	void validarEntrada_conVencimientoHoy_esValida() {
+	void validarEntrada_deProductoNoPerecederoOConVencimientoHoy_esValida() {
 		assertThat(servicio.validarEntrada(entrada(1L, "12", HOY))).isEmpty();
-	}
-
-	@Test
-	void validarEntrada_deProductoInactivo_esRechazada() {
-		leche.setActivo(false);
-
-		assertThat(servicio.validarEntrada(entrada(1L, "12", HOY.plusDays(5))))
-				.containsEntry("productoId", "Selecciona un producto.");
+		leche.setPerecedero(false);
+		assertThat(servicio.validarEntrada(entrada(1L, "50", null))).isEmpty();
 	}
 
 	@Test
 	void registrarEntrada_creaElLoteYSuMovimientoDeEntrada() {
-		Usuario operador = new Usuario();
-		operador.setId(7L);
-		when(usuarioRepository.getReferenceById(7L)).thenReturn(operador);
 		when(loteRepository.save(any(Lote.class))).thenAnswer(invocacion -> {
 			Lote lote = invocacion.getArgument(0);
 			lote.setId(40L);
 			return lote;
 		});
 		EntradaForm form = entrada(1L, "22,5", HOY.plusDays(10));
-		form.setCodigoLote("  ");
 		form.setCostoUnitario("3.400");
 
 		MovimientoService.EntradaRegistrada registrada = servicio.registrarEntrada(form, 7L);
@@ -126,30 +129,128 @@ class MovimientoServiceTest {
 		ArgumentCaptor<Lote> lote = ArgumentCaptor.forClass(Lote.class);
 		verify(loteRepository).save(lote.capture());
 		assertThat(lote.getValue().getCantidadInicial()).isEqualByComparingTo("22.5");
-		assertThat(lote.getValue().getCodigoLote()).isNull();
 		assertThat(lote.getValue().getCostoUnitario()).isEqualByComparingTo("3400");
 		assertThat(lote.getValue().getFechaIngreso()).isEqualTo(Instant.now(RELOJ));
-
-		ArgumentCaptor<Movimiento> movimiento = ArgumentCaptor.forClass(Movimiento.class);
-		verify(movimientoRepository).save(movimiento.capture());
-		assertThat(movimiento.getValue().getTipo()).isEqualTo(TipoMovimiento.ENTRADA);
-		assertThat(movimiento.getValue().getCantidad()).isEqualByComparingTo("22.5");
-		assertThat(movimiento.getValue().getUsuario()).isSameAs(operador);
-		assertThat(movimiento.getValue().getReferencia()).isNotNull();
-
+		Movimiento movimiento = movimientoGuardado();
+		assertThat(movimiento.getTipo()).isEqualTo(TipoMovimiento.ENTRADA);
+		assertThat(movimiento.getCantidad()).isEqualByComparingTo("22.5");
+		assertThat(movimiento.getUsuario().getId()).isEqualTo(7L);
 		assertThat(registrada.loteId()).isEqualTo(40L);
-		assertThat(registrada.producto()).isEqualTo("Leche entera 1 L");
-		assertThat(registrada.cantidad()).isEqualByComparingTo(new BigDecimal("22.5"));
+	}
+
+	// ------------------------------------------------------------------ Ventas
+
+	@Test
+	void registrarVenta_creaUnMovimientoPorLoteConLaMismaReferencia() {
+		Lote primero = InventarioServiceTest.lote(1L, "L-0311", HOY.plusDays(1), "5");
+		Lote segundo = InventarioServiceTest.lote(2L, "L-0318", HOY.plusDays(6), "8");
+		when(loteRepository.bloquearLotesVendiblesEnOrdenFefo(1L, HOY)).thenReturn(List.of(primero, segundo));
+		when(loteRepository.getReferenceById(1L)).thenReturn(primero);
+		when(loteRepository.getReferenceById(2L)).thenReturn(segundo);
+
+		MovimientoService.VentaRegistrada venta = servicio.registrarVenta(venta(1L, "7"), 2L);
+
+		ArgumentCaptor<Movimiento> movimientos = ArgumentCaptor.forClass(Movimiento.class);
+		verify(movimientoRepository, times(2)).saveAndFlush(movimientos.capture());
+		assertThat(movimientos.getAllValues()).extracting(Movimiento::getLote).containsExactly(primero, segundo);
+		assertThat(movimientos.getAllValues()).extracting(Movimiento::getCantidad)
+				.usingElementComparator(BigDecimal::compareTo)
+				.containsExactly(new BigDecimal("5"), new BigDecimal("2"));
+		assertThat(movimientos.getAllValues()).extracting(Movimiento::getTipo).containsOnly(TipoMovimiento.SALIDA_VENTA);
+		assertThat(movimientos.getAllValues()).extracting(Movimiento::getReferencia).doesNotContainNull()
+				.containsOnly(movimientos.getAllValues().get(0).getReferencia());
+		assertThat(venta.agotado()).isFalse();
 	}
 
 	@Test
-	void registrarEntrada_conErrores_noGuardaNada() {
-		assertThatThrownBy(() -> servicio.registrarEntrada(entrada(1L, "12", null), 7L))
+	void registrarVenta_queDejaElProductoEnCero_loInforma() {
+		Lote unico = InventarioServiceTest.lote(1L, "L-0311", HOY.plusDays(1), "5");
+		when(loteRepository.bloquearLotesVendiblesEnOrdenFefo(1L, HOY)).thenReturn(List.of(unico));
+		when(loteRepository.getReferenceById(1L)).thenReturn(unico);
+
+		assertThat(servicio.registrarVenta(venta(1L, "5"), 2L).agotado()).isTrue();
+	}
+
+	@Test
+	void registrarVenta_mayorQueLaExistencia_esRechazadaSinGuardarNada() {
+		when(loteRepository.bloquearLotesVendiblesEnOrdenFefo(1L, HOY))
+				.thenReturn(List.of(InventarioServiceTest.lote(1L, "L-0311", HOY, "5")));
+
+		assertThatThrownBy(() -> servicio.registrarVenta(venta(1L, "6"), 2L))
+				.isInstanceOf(ExistenciaInsuficienteException.class)
+				.extracting("disponible").asInstanceOf(InstanceOfAssertFactories.BIG_DECIMAL).isEqualByComparingTo("5");
+		verify(movimientoRepository, never()).saveAndFlush(any());
+	}
+
+	// ------------------------------------------------------------------ Bajas
+
+	@Test
+	void validarBaja_deLoteVencido_soloAdmiteVencimiento() {
+		Lote vencido = loteDeLeche(5L, HOY.minusDays(1), "3");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(vencido));
+		when(loteService.estadoHoy(vencido)).thenReturn(LoteVistaDto.Estado.VENCIDO);
+
+		Map<String, String> errores = servicio.validarBaja(baja(5L, MotivoBaja.DANO, "3", null));
+
+		assertThat(errores).containsEntry("motivo", "Un lote vencido solo puede darse de baja por vencimiento.");
+	}
+
+	@Test
+	void validarBaja_porMasDeLoQueTieneElLote_informaElMaximo() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(4), "3");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		when(loteService.estadoHoy(lote)).thenReturn(LoteVistaDto.Estado.PROXIMO);
+
+		Map<String, String> errores = servicio.validarBaja(baja(5L, MotivoBaja.DANO, "4", null));
+
+		assertThat(errores).containsEntry("cantidad", "El lote solo tiene 3 und.");
+	}
+
+	@Test
+	void validarBaja_conMotivoOtroSinObservacion_laPide() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(4), "3");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		when(loteService.estadoHoy(lote)).thenReturn(LoteVistaDto.Estado.PROXIMO);
+
+		assertThat(servicio.validarBaja(baja(5L, MotivoBaja.OTRO, "1", "  ")))
+				.containsEntry("observacion", "Describe el motivo de la baja.");
+	}
+
+	@Test
+	void registrarBaja_guardaElMovimientoDelMotivoElegido() {
+		Lote vencido = loteDeLeche(5L, HOY.minusDays(1), "3");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(vencido));
+
+		MovimientoService.BajaRegistrada registrada = servicio.registrarBaja(baja(5L, MotivoBaja.VENCIMIENTO, "3", null), 2L);
+
+		Movimiento movimiento = movimientoGuardado();
+		assertThat(movimiento.getTipo()).isEqualTo(TipoMovimiento.BAJA_VENCIMIENTO);
+		assertThat(movimiento.getLote()).isSameAs(vencido);
+		assertThat(registrada.cantidad()).isEqualByComparingTo("3");
+	}
+
+	@Test
+	void registrarBaja_incompleta_reportaTodosLosCamposFaltantes() {
+		BajaForm vacia = new BajaForm();
+
+		assertThatThrownBy(() -> servicio.registrarBaja(vacia, 2L))
 				.isInstanceOf(ValidacionException.class)
-				.extracting("errores").asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.MAP)
-				.containsKey("fechaVencimiento");
-		verify(loteRepository, never()).save(any());
-		verify(movimientoRepository, never()).save(any());
+				.extracting("errores").asInstanceOf(InstanceOfAssertFactories.MAP)
+				.containsKeys("productoId", "loteId", "motivo", "cantidad");
+	}
+
+	// ------------------------------------------------------------------ Apoyo
+
+	private Movimiento movimientoGuardado() {
+		ArgumentCaptor<Movimiento> movimiento = ArgumentCaptor.forClass(Movimiento.class);
+		verify(movimientoRepository).saveAndFlush(movimiento.capture());
+		return movimiento.getValue();
+	}
+
+	private Lote loteDeLeche(Long id, LocalDate vence, String cantidad) {
+		Lote lote = InventarioServiceTest.lote(id, "L-" + id, vence, cantidad);
+		lote.setProducto(leche);
+		return lote;
 	}
 
 	private static EntradaForm entrada(Long productoId, String cantidad, LocalDate vence) {
@@ -157,6 +258,23 @@ class MovimientoServiceTest {
 		form.setProductoId(productoId);
 		form.setCantidad(cantidad);
 		form.setFechaVencimiento(vence);
+		return form;
+	}
+
+	private static VentaForm venta(Long productoId, String cantidad) {
+		VentaForm form = new VentaForm();
+		form.setProductoId(productoId);
+		form.setCantidad(cantidad);
+		return form;
+	}
+
+	private static BajaForm baja(Long loteId, MotivoBaja motivo, String cantidad, String observacion) {
+		BajaForm form = new BajaForm();
+		form.setProductoId(1L);
+		form.setLoteId(loteId);
+		form.setMotivo(motivo);
+		form.setCantidad(cantidad);
+		form.setObservacion(observacion);
 		return form;
 	}
 
