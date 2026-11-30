@@ -3,13 +3,13 @@
 <body>
 
 <!-- Tarjetas para elegir el reporte. Bajas e indicadores solo las ve el administrador. -->
-<div th:fragment="tarjetas(activo)" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-3">
+<div th:fragment="tarjetas(activo)" class="row row-cols-2 row-cols-lg-4 g-2 g-sm-3 mb-3">
 	<div class="col">
 		<a class="card kpi tarjeta-reporte h-100" th:classappend="${activo == 'existencias'} ? 'activa'"
 		   th:attr="aria-current=${activo == 'existencias'} ? 'page'" th:href="@{/reportes/existencias}">
 			<span class="fs-3" aria-hidden="true">📊</span>
 			<span class="kpi-titulo">Existencias</span>
-			<span class="small text-body-secondary">Por categoría, con valor estimado.</span>
+			<span class="small text-body-secondary d-none d-sm-block">Por categoría, con valor estimado.</span>
 		</a>
 	</div>
 	<div class="col">
@@ -17,7 +17,7 @@
 		   th:attr="aria-current=${activo == 'vencer'} ? 'page'" th:href="@{/reportes/proximos-a-vencer}">
 			<span class="fs-3" aria-hidden="true">⏳</span>
 			<span class="kpi-titulo">Próximos a vencer</span>
-			<span class="small text-body-secondary">Lotes que vencen en un rango de días.</span>
+			<span class="small text-body-secondary d-none d-sm-block">Lotes que vencen en un rango de días.</span>
 		</a>
 	</div>
 	<div class="col" th:if="${esAdmin}">
@@ -25,7 +25,7 @@
 		   th:attr="aria-current=${activo == 'bajas'} ? 'page'" th:href="@{/reportes/bajas}">
 			<span class="fs-3" aria-hidden="true">🗑️</span>
 			<span class="kpi-titulo">Bajas</span>
-			<span class="small text-body-secondary">Por periodo y motivo.</span>
+			<span class="small text-body-secondary d-none d-sm-block">Por periodo y motivo.</span>
 		</a>
 	</div>
 	<div class="col" th:if="${esAdmin}">
@@ -33,7 +33,7 @@
 		   th:attr="aria-current=${activo == 'indicadores'} ? 'page'" th:href="@{/reportes/indicadores}">
 			<span class="fs-3" aria-hidden="true">📈</span>
 			<span class="kpi-titulo">Indicadores del piloto</span>
-			<span class="small text-body-secondary">PV y AG por semana.</span>
+			<span class="small text-body-secondary d-none d-sm-block">PV y AG por semana.</span>
 		</a>
 	</div>
 </div>

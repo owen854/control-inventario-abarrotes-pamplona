@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.tienda.inventario.config.FormatoVista;
 import com.tienda.inventario.config.TiempoConfig;
+import com.tienda.inventario.dto.form.AjusteForm;
 import com.tienda.inventario.dto.form.BajaForm;
 import com.tienda.inventario.dto.form.EntradaForm;
 import com.tienda.inventario.dto.form.MotivoBaja;
@@ -98,6 +99,17 @@ public class MovimientoService {
 
 	public record BajaRegistrada(String producto, UnidadMedida unidad, BigDecimal cantidad, Long loteId,
 			String codigoLote) {
+	}
+
+	public record OpcionesAjuste(List<OpcionProductoDto> productos, List<LoteVistaDto> lotes, UnidadMedida unidad) {
+	}
+
+	/** Formulario de ajuste; origen es el movimiento que se corrige, si se llegó desde el historial. */
+	public record VistaAjuste(AjusteForm form, OpcionesAjuste opciones, MovimientoVistaDto origen) {
+	}
+
+	public record AjusteRegistrado(String producto, UnidadMedida unidad, TipoMovimiento tipo, BigDecimal cantidad,
+			Long loteId, String codigoLote, BigDecimal existenciaLote) {
 	}
 
 	public record FiltroMovimientos(LocalDate desde, LocalDate hasta, Long productoId, TipoMovimiento tipo,
@@ -321,6 +333,132 @@ public class MovimientoService {
 				form.cantidadDecimal(), lote.getId(), lote.getCodigoLote());
 	}
 
+	// ------------------------------------------------------------------ Ajustes por conteo físico (RF-18)
+
+	@Transactional(readOnly = true)
+	public OpcionesAjuste opcionesAjuste(Long productoId) {
+		List<OpcionProductoDto> productos = productoRepository.listarOpcionesActivas();
+		UnidadMedida unidad = productos.stream()
+				.filter(producto -> producto.id().equals(productoId))
+				.map(OpcionProductoDto::unidad)
+				.findFirst()
+				.orElse(null);
+		return new OpcionesAjuste(productos, unidad == null ? List.of() : loteService.lotesParaAjuste(productoId), unidad);
+	}
+
+	/** Formulario de ajuste: desde el historial llega con el movimiento a corregir (RN-06) y su lote elegidos. */
+	@Transactional(readOnly = true)
+	public VistaAjuste prepararAjuste(Long productoId, Long loteId, Long movimientoId) {
+		AjusteForm form = new AjusteForm();
+		form.setProductoId(productoId);
+		MovimientoVistaDto origen = origenAjuste(movimientoId);
+		Long loteElegido = loteId;
+		if (origen != null) {
+			form.setProductoId(origen.productoId());
+			form.setMovimientoOrigenId(origen.id());
+			loteElegido = origen.loteId();
+		}
+		Optional.ofNullable(loteElegido)
+				.flatMap(loteRepository::buscarConProducto)
+				.filter(lote -> lote.getProducto().getId().equals(form.getProductoId()))
+				.ifPresent(lote -> {
+					form.setLoteId(lote.getId());
+					form.setCantidadSistema(lote.getCantidadActual().toPlainString());
+				});
+		return new VistaAjuste(form, opcionesAjuste(form.getProductoId()), origen);
+	}
+
+	@Transactional(readOnly = true)
+	public MovimientoVistaDto origenAjuste(Long movimientoId) {
+		return Optional.ofNullable(movimientoId)
+				.flatMap(movimientoRepository::buscarConLote)
+				.map(movimiento -> {
+					Lote lote = movimiento.getLote();
+					Producto producto = lote.getProducto();
+					return new MovimientoVistaDto(movimiento.getId(), movimiento.getFechaHora(), movimiento.getTipo(),
+							producto.getId(), producto.getNombre(), producto.getUnidadMedida(), lote.getId(),
+							lote.getCodigoLote(), movimiento.getCantidad(), null, movimiento.getObservacion());
+				})
+				.orElse(null);
+	}
+
+	/** Reglas del ajuste que dependen del lote. Devuelve campo → mensaje. */
+	@Transactional(readOnly = true)
+	public Map<String, String> validarAjuste(AjusteForm form) {
+		Map<String, String> errores = new LinkedHashMap<>();
+		if (form.getProductoId() != null
+				&& productoRepository.findById(form.getProductoId()).filter(Producto::isActivo).isEmpty()) {
+			errores.put("productoId", "Selecciona un producto.");
+		}
+		Optional<Lote> lote = Optional.ofNullable(form.getLoteId())
+				.flatMap(loteRepository::buscarConProducto)
+				.filter(l -> l.getProducto().getId().equals(form.getProductoId()));
+		if (form.getLoteId() != null && lote.isEmpty()) {
+			errores.put("loteId", "Selecciona el lote.");
+		}
+		if (lote.isEmpty()) {
+			return errores;
+		}
+		Lote elegido = lote.get();
+		if (form.getMovimientoOrigenId() != null && movimientoRepository.buscarConLote(form.getMovimientoOrigenId())
+				.filter(origen -> origen.getLote().getId().equals(elegido.getId())).isEmpty()) {
+			errores.put("loteId", "Elige el lote del movimiento que corriges.");
+		}
+		BigDecimal contada = form.cantidadContadaDecimal();
+		if (contada == null) {
+			return errores;
+		}
+		BigDecimal actual = elegido.getCantidadActual();
+		BigDecimal vista = form.cantidadSistemaDecimal();
+		BigDecimal diferencia = contada.subtract(actual);
+		if (vista == null || vista.compareTo(actual) != 0) {
+			errores.put("cantidadContada", "La existencia del lote cambió mientras contabas: ahora tiene "
+					+ FormatoVista.textoCantidad(actual, elegido.getProducto().getUnidadMedida()) + ". Revisa el conteo.");
+		} else if (diferencia.signum() == 0) {
+			errores.put("cantidadContada", "La cantidad contada es igual a la del sistema: no hay nada que ajustar.");
+		} else if (diferencia.signum() < 0 && loteService.estadoHoy(elegido) == LoteVistaDto.Estado.VENCIDO) {
+			errores.put("cantidadContada",
+					"El lote está vencido: las unidades que faltan se registran como baja por vencimiento.");
+		}
+		return errores;
+	}
+
+	/**
+	 * Registra la diferencia entre lo contado y el sistema como AJUSTE_POSITIVO o AJUSTE_NEGATIVO, con el lote
+	 * bloqueado para que una venta simultánea no cambie la existencia a mitad del ajuste.
+	 */
+	public AjusteRegistrado registrarAjuste(AjusteForm form, Long usuarioId) {
+		Optional.ofNullable(form.getLoteId()).ifPresent(loteRepository::bloquearConProducto);
+		Map<String, String> errores = validarAjuste(form);
+		if (form.getProductoId() == null) {
+			errores.put("productoId", "Selecciona un producto.");
+		}
+		if (form.getLoteId() == null) {
+			errores.putIfAbsent("loteId", "Selecciona el lote.");
+		}
+		if (form.cantidadContadaDecimal() == null) {
+			errores.putIfAbsent("cantidadContada", "Escribe la cantidad que contaste.");
+		}
+		if (form.getMotivo() == null || form.getMotivo().isBlank()) {
+			errores.putIfAbsent("motivo", "Escribe el motivo del ajuste.");
+		}
+		if (!errores.isEmpty()) {
+			throw new ValidacionException(errores);
+		}
+		Lote lote = loteRepository.buscarConProducto(form.getLoteId()).orElseThrow();
+		BigDecimal diferencia = form.cantidadContadaDecimal().subtract(lote.getCantidadActual());
+		TipoMovimiento tipo = diferencia.signum() > 0 ? TipoMovimiento.AJUSTE_POSITIVO : TipoMovimiento.AJUSTE_NEGATIVO;
+		Movimiento ajuste = movimiento(lote, tipo, diferencia.abs(), UUID.randomUUID(), form.getMotivo().trim(), usuarioId,
+				Instant.now(clock));
+		if (form.getMovimientoOrigenId() != null) {
+			ajuste.setMovimientoOrigen(movimientoRepository.getReferenceById(form.getMovimientoOrigenId()));
+		}
+		guardar(ajuste);
+		Producto producto = lote.getProducto();
+		return new AjusteRegistrado(producto.getNombre(), producto.getUnidadMedida(), tipo, diferencia.abs(), lote.getId(),
+				lote.getCodigoLote(), form.cantidadContadaDecimal());
+	}
+
 	// ------------------------------------------------------------------ Historial (RF-17)
 
 	@Transactional(readOnly = true)
@@ -373,6 +511,9 @@ public class MovimientoService {
 			}
 			if ("IN002".equals(estado)) {
 				throw new NegocioException("El lote ya no está disponible para esta operación.");
+			}
+			if ("IN006".equals(estado)) {
+				throw new NegocioException("Solo el administrador registra ajustes de inventario.");
 			}
 			throw error;
 		}

@@ -1,0 +1,7 @@
+# Al construir la imagen solo se envía lo que la compilación necesita.
+# Así nunca entran credenciales (.env), respaldos ni archivos locales.
+*
+!.mvn/
+!mvnw
+!pom.xml
+!src/

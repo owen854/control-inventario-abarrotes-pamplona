@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -25,6 +26,13 @@ public interface LoteRepository extends JpaRepository<Lote, Long> {
 
 	@Query("select count(l) from Lote l where l.producto.id = :productoId and l.cantidadActual = 0")
 	long contarLotesSinExistencia(@Param("productoId") Long productoId);
+
+	/** Lotes ya en cero, del ingreso más reciente al más antiguo: un conteo físico puede encontrar unidades (RF-18). */
+	@Query("""
+			select l from Lote l
+			where l.producto.id = :productoId and l.cantidadActual = 0
+			order by l.fechaIngreso desc, l.id desc""")
+	List<Lote> lotesSinExistenciaRecientes(@Param("productoId") Long productoId, Pageable pagina);
 
 	/** Lotes que se pueden vender hoy (RN-01, RN-03), en orden FEFO. Para la vista previa de la venta. */
 	@Query("""
@@ -55,6 +63,11 @@ public interface LoteRepository extends JpaRepository<Lote, Long> {
 
 	@Query("select l from Lote l join fetch l.producto where l.id = :id")
 	Optional<Lote> buscarConProducto(@Param("id") Long id);
+
+	/** Igual que {@link #buscarConProducto}, pero bloquea el lote hasta terminar el ajuste. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select l from Lote l join fetch l.producto where l.id = :id")
+	Optional<Lote> bloquearConProducto(@Param("id") Long id);
 
 	/** Tarea diaria (RF-22): función de V2__disparadores.sql. Devuelve cuántos lotes marcó como vencidos. */
 	@Query(value = "select marcar_lotes_vencidos(:hoy)", nativeQuery = true)

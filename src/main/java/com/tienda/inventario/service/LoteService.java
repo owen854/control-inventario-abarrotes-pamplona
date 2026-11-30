@@ -6,6 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,8 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class LoteService {
 
+	static final int LOTES_EN_CERO_PARA_AJUSTE = 10;
+
 	private final LoteRepository loteRepository;
 	private final ConfiguracionService configuracionService;
 	private final Clock clock;
@@ -32,15 +35,32 @@ public class LoteService {
 		List<LoteVistaDto> resultado = new ArrayList<>();
 		boolean primeroAsignado = false;
 		for (Lote lote : loteRepository.lotesConExistenciaEnOrdenFefo(productoId)) {
-			Long dias = lote.getFechaVencimiento() == null ? null
-					: ChronoUnit.DAYS.between(hoy, lote.getFechaVencimiento());
-			LoteVistaDto.Estado estado = estado(lote, dias, umbral);
-			boolean primeroFefo = !primeroAsignado && estado != LoteVistaDto.Estado.VENCIDO;
+			boolean primeroFefo = !primeroAsignado && estado(lote, dias(hoy, lote), umbral) != LoteVistaDto.Estado.VENCIDO;
 			primeroAsignado |= primeroFefo;
-			resultado.add(new LoteVistaDto(lote.getId(), lote.getCodigoLote(), lote.getFechaVencimiento(), dias,
-					lote.getCantidadActual(), estado, primeroFefo));
+			resultado.add(vista(lote, hoy, umbral, primeroFefo));
 		}
 		return resultado;
+	}
+
+	/** Lotes que un conteo físico puede ajustar (RF-18): los que tienen existencia y los más recientes ya en cero. */
+	public List<LoteVistaDto> lotesParaAjuste(Long productoId) {
+		LocalDate hoy = LocalDate.now(clock);
+		int umbral = configuracionService.diasAlertaVencimiento();
+		List<LoteVistaDto> resultado = new ArrayList<>(lotesConExistencia(productoId));
+		for (Lote lote : loteRepository.lotesSinExistenciaRecientes(productoId, PageRequest.of(0, LOTES_EN_CERO_PARA_AJUSTE))) {
+			resultado.add(vista(lote, hoy, umbral, false));
+		}
+		return resultado;
+	}
+
+	private static LoteVistaDto vista(Lote lote, LocalDate hoy, int umbral, boolean primeroFefo) {
+		Long dias = dias(hoy, lote);
+		return new LoteVistaDto(lote.getId(), lote.getCodigoLote(), lote.getFechaVencimiento(), dias,
+				lote.getCantidadActual(), estado(lote, dias, umbral), primeroFefo);
+	}
+
+	private static Long dias(LocalDate hoy, Lote lote) {
+		return lote.getFechaVencimiento() == null ? null : ChronoUnit.DAYS.between(hoy, lote.getFechaVencimiento());
 	}
 
 	public long lotesSinExistencia(Long productoId) {
@@ -55,9 +75,7 @@ public class LoteService {
 
 	/** Estado de un lote a la fecha de hoy, con el umbral configurado. */
 	public LoteVistaDto.Estado estadoHoy(Lote lote) {
-		LocalDate hoy = LocalDate.now(clock);
-		Long dias = lote.getFechaVencimiento() == null ? null : ChronoUnit.DAYS.between(hoy, lote.getFechaVencimiento());
-		return estado(lote, dias, configuracionService.diasAlertaVencimiento());
+		return estado(lote, dias(LocalDate.now(clock), lote), configuracionService.diasAlertaVencimiento());
 	}
 
 	/** Vencido si la tarea diaria ya lo marcó o si su fecha ya pasó; próximo si vence dentro del umbral (RN-05). */

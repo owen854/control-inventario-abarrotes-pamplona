@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.tienda.inventario.config.TiempoConfig;
 import com.tienda.inventario.dto.vista.LoteVistaDto;
@@ -85,6 +87,22 @@ class LoteServiceTest {
 
 		assertThat(lotes).extracting(LoteVistaDto::primeroFefo).containsExactly(false, true, false);
 		assertThat(lotes.get(1).getTextoEstado()).isEqualTo("⚠️ Vence mañana");
+	}
+
+	@Test
+	void lotesParaAjuste_agregaDespuesDeLosLotesConExistenciaLosRecientesEnCero() {
+		when(configuracionService.diasAlertaVencimiento()).thenReturn(7);
+		when(loteRepository.lotesConExistenciaEnOrdenFefo(1L)).thenReturn(List.of(lote(1L, HOY.plusDays(20), EstadoLote.VIGENTE)));
+		Lote agotado = lote(2L, HOY.plusDays(3), EstadoLote.AGOTADO);
+		ReflectionTestUtils.setField(agotado, "cantidadActual", BigDecimal.ZERO);
+		when(loteRepository.lotesSinExistenciaRecientes(1L, PageRequest.of(0, LoteService.LOTES_EN_CERO_PARA_AJUSTE)))
+				.thenReturn(List.of(agotado));
+
+		List<LoteVistaDto> lotes = servicio.lotesParaAjuste(1L);
+
+		assertThat(lotes).extracting(LoteVistaDto::id).containsExactly(1L, 2L);
+		assertThat(lotes).extracting(LoteVistaDto::primeroFefo).containsExactly(true, false);
+		assertThat(lotes.get(1).cantidad()).isEqualByComparingTo("0");
 	}
 
 	@Test

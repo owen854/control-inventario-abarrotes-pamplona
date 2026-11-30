@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +26,7 @@ public interface MovimientoRepository extends JpaRepository<Movimiento, Long> {
 	 */
 	@Query(value = """
 			select new com.tienda.inventario.dto.vista.MovimientoVistaDto(m.id, m.fechaHora, m.tipo, p.id, p.nombre,
-				p.unidadMedida, l.id, l.codigoLote, m.cantidad, u.nombreCompleto)
+				p.unidadMedida, l.id, l.codigoLote, m.cantidad, u.nombreCompleto, m.observacion)
 			from Movimiento m join m.lote l join l.producto p join m.usuario u
 			where m.fechaHora >= :desde and m.fechaHora < :hasta
 				and (:productoId = 0 or p.id = :productoId)
@@ -41,6 +42,9 @@ public interface MovimientoRepository extends JpaRepository<Movimiento, Long> {
 	Page<MovimientoVistaDto> historial(@Param("desde") Instant desde, @Param("hasta") Instant hasta,
 			@Param("productoId") long productoId, @Param("usuarioId") long usuarioId,
 			@Param("tipos") Collection<TipoMovimiento> tipos, Pageable pagina);
+
+	@Query("select m from Movimiento m join fetch m.lote l join fetch l.producto where m.id = :id")
+	Optional<Movimiento> buscarConLote(@Param("id") Long id);
 
 	/** Reporte de bajas (RF-26) en el rango [desde, hasta), del más reciente al más antiguo. */
 	@Query("""

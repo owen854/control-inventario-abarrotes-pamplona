@@ -127,7 +127,8 @@ control-inventario-abarrotes-pamplona/
 │   └── test/java/com/tienda/inventario/
 │       ├── service/  controller/  repository/  (+)
 ├── compose.yaml        (+) PostgreSQL para desarrollo
-├── Dockerfile          (+)
+├── Dockerfile          (+) imagen de producción en dos etapas (docs/OPERACION.md)
+├── scripts/            (+) respaldo.sh y restaurar.sh (RNF-10)
 ├── .env.example        (+)
 ├── .gitignore
 ├── pom.xml, mvnw, mvnw.cmd
@@ -150,9 +151,9 @@ control-inventario-abarrotes-pamplona/
 
 **Servicios del núcleo de inventario**
 
-- `MovimientoService`: `registrarEntrada`, `prepararVenta` (vista previa), `registrarVenta`, `prepararBaja`, `registrarBaja` e `historial`. `registrarAjuste` (RF-18, prioridad C) quedó fuera del Sprint 4 por el orden de recorte. Cada registro es una transacción. La venta vuelve a planificar con los lotes bloqueados (`PESSIMISTIC_WRITE`) y crea un movimiento por lote con una `referencia` común. Los rechazos de los disparadores (`IN001`, `IN002`) se traducen a mensajes claros.
+- `MovimientoService`: `registrarEntrada`, `prepararVenta` (vista previa), `registrarVenta`, `prepararBaja`, `registrarBaja`, `prepararAjuste`, `registrarAjuste` (RF-18) e `historial`. Cada registro es una transacción. La venta vuelve a planificar con los lotes bloqueados (`PESSIMISTIC_WRITE`) y crea un movimiento por lote con una `referencia` común; el ajuste también bloquea su lote. Los rechazos de los disparadores (`IN001`, `IN002`, `IN006`) se traducen a mensajes claros.
 - `InventarioService`: `existenciaProducto`, `existencias` (paginadas de 20 en 20), `buscarParaVenta`, `planificarSalidaFefo(productoId, cantidad) → PlanSalidaDto` (lotes afectados y faltante). La existencia vendible suma los lotes `VIGENTE` cuya fecha de vencimiento no ha pasado según el `Clock`, así un lote vencido no cuenta aunque la tarea diaria aún no lo haya marcado.
-- `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
+- `LoteService`: consultas de lotes en orden FEFO, `lotesParaAjuste` (los que tienen existencia y los 10 más recientes ya en cero) y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
 - Aplicar cada movimiento a su lote (cantidad y estado) y abrir o cerrar los `EventoAgotamiento` lo hacen los disparadores de la base de datos (§5.1), no los servicios.
 - `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `lotesQueVencenEn(dias)`, `contarAlertas()` (contador del menú, RF-23), `vistaAlertas(pestaña, filtro)` y `panelInicio()` (RF-30), todas por consulta. El umbral lo da `ConfiguracionService` (`parametro_sistema`).
 - `ReporteService`: `existencias(categoría)` con valor estimado (RF-24), `proximosAVencer(días)` (RF-25), `bajas(desde, hasta, motivo)` con resumen por motivo (RF-26), `indicadores(desde, hasta, líneaBasePv, líneaBaseAg)` (RF-29) y un `csv…` por cada reporte (RF-27). Los CSV llevan BOM UTF-8, punto y coma y decimales con coma para que Excel en español los abra bien (`Csv`).
@@ -218,6 +219,8 @@ Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` a
 
 **Registrar baja (RF-14):** el operador elige producto, lote, motivo y cantidad. Un lote vencido (por estado o por fecha) solo admite `BAJA_VENCIMIENTO`; el motivo "Otro" exige observación. Desde una alerta de lote vencido el formulario llega prellenado.
 
+**Ajuste de inventario (RF-18, solo administrador):** el administrador elige producto y lote (los que tienen existencia y los más recientes en cero), escribe la cantidad contada y el motivo. El formulario envía también la existencia que mostraba el lote; si cambió antes de guardar (por ejemplo, una venta), se pide revisar el conteo. `registrarAjuste` bloquea el lote y crea un `AJUSTE_POSITIVO` o `AJUSTE_NEGATIVO` por la diferencia, con el motivo en la observación. En un lote vencido las unidades faltantes no se ajustan: salen por baja por vencimiento (RN-03), para no restarle datos a PV. Desde el historial, **Corregir** abre el ajuste con el lote del movimiento y lo guarda en `movimiento_origen_id` (RN-06). El disparador rechaza ajustes de usuarios que no son administradores (`IN006`).
+
 **Alertas (RF-19, RF-20):** consultas sobre productos activos y lotes con existencia; el umbral se lee de `parametro_sistema`.
 
 **Reportes (RF-24 a RF-27):** `/reportes` muestra tarjetas para elegir el reporte. Existencias y próximos a vencer (7, 15, 30 o 60 días, incluye vencidos) son para todos; bajas e indicadores, solo para el administrador. Cada reporte calcula la lista completa (para el total y el CSV) y la pantalla la muestra de 20 en 20.
@@ -251,9 +254,10 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 - **Variables de entorno:** `DB_NAME`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (o `DB_URL` completa en producción), `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE` (por defecto `dev`). Plantilla en `.env.example`; `.env` en `.gitignore`. Docker Compose lee el mismo `.env`.
 - **Base de datos local:** con Docker (`docker compose up -d`, estándar del proyecto, puerto 5433) o con un PostgreSQL instalado en el equipo (puerto 5432). Nunca comparten puerto; `DB_PORT` en `.env` elige a cuál se conecta la aplicación. En los dos casos las tablas las crea Flyway al arrancar.
 - **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
-- **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta `./mvnw -B verify` con Java 17 en cada pull request hacia `main` y en cada push a `main`; las pruebas de integración usan Testcontainers con el Docker del ejecutor. Si fallan, guarda los reportes de `target/surefire-reports`. Para que la integración se bloquee, hay que marcar el chequeo como obligatorio en la protección de `main`.
-- **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1).
-- **Respaldo (RNF-10):** `pg_dump` diario durante el piloto, con prueba de restauración antes de iniciarlo.
+- **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta `./mvnw -B verify` con Java 17 en cada pull request hacia `main` y en cada push a `main`; las pruebas de integración usan Testcontainers con el Docker del ejecutor. Si fallan, guarda los reportes de `target/surefire-reports`. JaCoCo deja el reporte de cobertura en `target/site/jacoco` y `verify` falla si el paquete `service` baja del 70 % de líneas (RNF-08). Para que la integración se bloquee, hay que marcar el chequeo como obligatorio en la protección de `main`.
+- **Imagen Docker (RNF-09):** el `Dockerfile` compila con el Maven Wrapper y deja una imagen con el JRE 17, la aplicación en capas, un usuario sin privilegios y el perfil `prod`. Uso y variables en `docs/OPERACION.md`.
+- **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1). Pendiente del proveedor (§10).
+- **Respaldo (RNF-10):** `scripts/respaldo.sh` (diario, `pg_dump`, 30 días de retención) y `scripts/restaurar.sh` (restaura en una base aparte y verifica que cada lote cuadre con sus movimientos). Procedimiento en `docs/OPERACION.md`.
 
 ---
 
@@ -278,4 +282,4 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 |---|---|---|
 | Proveedor de alojamiento con HTTPS, Docker y PostgreSQL gestionado, dentro del presupuesto de $300.000/año | Jeison (calidad y despliegue) | Antes de la prueba de concepto (paquete 3.2.1) |
 | Puntos pendientes de `REQUISITOS.md` §9 | Cristian (Product Owner) | Hito H3 |
-| Denominador de PV en el reporte de indicadores (hoy provisional: unidades disponibles en la semana) | Cristian (Product Owner) | Antes del piloto (S13) |
+| Denominador de PV en el reporte de indicadores (hoy provisional: unidades disponibles en la semana). Hoy suma unidades de productos con distinta unidad de medida (und, kg, L): definir si PV se mide en unidades, en pesos o solo con productos por unidad | Cristian (Product Owner) | Antes del piloto (S13) |

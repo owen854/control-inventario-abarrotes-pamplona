@@ -27,6 +27,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.tienda.inventario.config.TiempoConfig;
+import com.tienda.inventario.dto.form.AjusteForm;
 import com.tienda.inventario.dto.form.BajaForm;
 import com.tienda.inventario.dto.form.EntradaForm;
 import com.tienda.inventario.dto.form.MotivoBaja;
@@ -239,7 +240,96 @@ class MovimientoServiceTest {
 				.containsKeys("productoId", "loteId", "motivo", "cantidad");
 	}
 
+	// ------------------------------------------------------------------ Ajustes (RF-18)
+
+	@Test
+	void registrarAjuste_conMenosDeLoQueDiceElSistema_registraUnAjusteNegativoPorLaDiferencia() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(10), "12");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		when(loteService.estadoHoy(lote)).thenReturn(LoteVistaDto.Estado.VIGENTE);
+
+		MovimientoService.AjusteRegistrado ajuste = servicio.registrarAjuste(ajuste(5L, "12.00", "10", " Conteo del sábado "), 2L);
+
+		verify(loteRepository).bloquearConProducto(5L);
+		Movimiento movimiento = movimientoGuardado();
+		assertThat(movimiento.getTipo()).isEqualTo(TipoMovimiento.AJUSTE_NEGATIVO);
+		assertThat(movimiento.getCantidad()).isEqualByComparingTo("2");
+		assertThat(movimiento.getObservacion()).isEqualTo("Conteo del sábado");
+		assertThat(movimiento.getMovimientoOrigen()).isNull();
+		assertThat(ajuste.existenciaLote()).isEqualByComparingTo("10");
+	}
+
+	@Test
+	void registrarAjuste_desdeElHistorial_referenciaElMovimientoQueCorrige() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(10), "0");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		Movimiento venta = new Movimiento();
+		venta.setId(40L);
+		venta.setLote(lote);
+		when(movimientoRepository.buscarConLote(40L)).thenReturn(Optional.of(venta));
+		when(movimientoRepository.getReferenceById(40L)).thenReturn(venta);
+		AjusteForm form = ajuste(5L, "0", "1,5", "La venta se registró de más");
+		form.setMovimientoOrigenId(40L);
+
+		MovimientoService.AjusteRegistrado ajuste = servicio.registrarAjuste(form, 2L);
+
+		Movimiento movimiento = movimientoGuardado();
+		assertThat(movimiento.getTipo()).isEqualTo(TipoMovimiento.AJUSTE_POSITIVO);
+		assertThat(movimiento.getCantidad()).isEqualByComparingTo("1.5");
+		assertThat(movimiento.getMovimientoOrigen()).isSameAs(venta);
+		assertThat(ajuste.tipo()).isEqualTo(TipoMovimiento.AJUSTE_POSITIVO);
+	}
+
+	@Test
+	void validarAjuste_rechazaConteosQueNoSonUnAjusteValido() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(10), "12");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		Lote vencido = loteDeLeche(6L, HOY.minusDays(1), "4");
+		when(loteRepository.buscarConProducto(6L)).thenReturn(Optional.of(vencido));
+		when(loteService.estadoHoy(vencido)).thenReturn(LoteVistaDto.Estado.VENCIDO);
+
+		assertThat(servicio.validarAjuste(ajuste(5L, "12", "12", "Conteo")))
+				.containsEntry("cantidadContada", "La cantidad contada es igual a la del sistema: no hay nada que ajustar.");
+		assertThat(servicio.validarAjuste(ajuste(5L, "13", "10", "Conteo")))
+				.containsEntry("cantidadContada", "La existencia del lote cambió mientras contabas: ahora tiene 12 und. Revisa el conteo.");
+		assertThat(servicio.validarAjuste(ajuste(6L, "4", "1", "Conteo")))
+				.containsEntry("cantidadContada", "El lote está vencido: las unidades que faltan se registran como baja por vencimiento.");
+		assertThat(servicio.validarAjuste(ajuste(6L, "4", "5", "Conteo"))).isEmpty();
+	}
+
+	@Test
+	void validarAjuste_conMovimientoDeOtroLote_pideElLoteCorrecto() {
+		Lote lote = loteDeLeche(5L, HOY.plusDays(10), "12");
+		when(loteRepository.buscarConProducto(5L)).thenReturn(Optional.of(lote));
+		Movimiento deOtroLote = new Movimiento();
+		deOtroLote.setLote(loteDeLeche(9L, HOY.plusDays(3), "1"));
+		when(movimientoRepository.buscarConLote(40L)).thenReturn(Optional.of(deOtroLote));
+		AjusteForm form = ajuste(5L, "12", "11", "Conteo");
+		form.setMovimientoOrigenId(40L);
+
+		assertThat(servicio.validarAjuste(form)).containsEntry("loteId", "Elige el lote del movimiento que corriges.");
+	}
+
+	@Test
+	void registrarAjuste_incompleto_reportaTodosLosCamposFaltantes() {
+		assertThatThrownBy(() -> servicio.registrarAjuste(new AjusteForm(), 2L))
+				.isInstanceOf(ValidacionException.class)
+				.extracting("errores").asInstanceOf(InstanceOfAssertFactories.MAP)
+				.containsKeys("productoId", "loteId", "cantidadContada", "motivo");
+		verify(movimientoRepository, never()).saveAndFlush(any());
+	}
+
 	// ------------------------------------------------------------------ Apoyo
+
+	private static AjusteForm ajuste(Long loteId, String sistema, String contada, String motivo) {
+		AjusteForm form = new AjusteForm();
+		form.setProductoId(1L);
+		form.setLoteId(loteId);
+		form.setCantidadSistema(sistema);
+		form.setCantidadContada(contada);
+		form.setMotivo(motivo);
+		return form;
+	}
 
 	private Movimiento movimientoGuardado() {
 		ArgumentCaptor<Movimiento> movimiento = ArgumentCaptor.forClass(Movimiento.class);

@@ -50,6 +50,8 @@
 					   th:attr="aria-current=${activo == 'proveedores'} ? 'page'" th:href="@{/proveedores}"><span class="ico" aria-hidden="true">🚚</span>Proveedores</a>
 					<a class="menu-enlace" th:classappend="${activo == 'configuracion'} ? 'active'"
 					   th:attr="aria-current=${activo == 'configuracion'} ? 'page'" th:href="@{/configuracion}"><span class="ico" aria-hidden="true">⚙️</span>Configuración</a>
+					<a class="menu-enlace" th:classappend="${activo == 'ajustes'} ? 'active'"
+					   th:attr="aria-current=${activo == 'ajustes'} ? 'page'" th:href="@{/movimientos/ajustes}"><span class="ico" aria-hidden="true">⚖️</span>Ajustes de inventario</a>
 					<a class="menu-enlace" th:classappend="${activo == 'carga'} ? 'active'"
 					   th:attr="aria-current=${activo == 'carga'} ? 'page'" th:href="@{/carga-inicial}"><span class="ico" aria-hidden="true">⬆️</span>Carga inicial</a>
 				</th:block>

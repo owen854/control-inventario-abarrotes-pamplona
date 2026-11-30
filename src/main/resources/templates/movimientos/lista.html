@@ -61,15 +61,21 @@
 			<th:block th:unless="${m.empty}">
 				<div class="table-responsive d-none d-md-block">
 					<table class="table align-middle mb-0">
-						<thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Lote</th><th class="num">Cantidad</th><th>Usuario</th></tr></thead>
+						<thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Lote</th><th class="num">Cantidad</th><th>Usuario</th>
+							<th th:if="${esAdmin}"><span class="visually-hidden">Acciones</span></th></tr></thead>
 						<tbody>
 							<tr th:each="mov : ${m}">
 								<td class="text-nowrap" th:text="${@fmt.fechaHora(mov.fechaHora)}">29/11/2026 08:12</td>
 								<td><span class="insignia" th:classappend="${@fmt.claseTipo(mov.tipo)}" th:text="${@fmt.textoTipo(mov.tipo)}">🛒 Venta</span></td>
-								<td><a th:href="@{/productos/{id}(id=${mov.productoId})}" th:text="${mov.producto}">Leche entera 1 L</a></td>
+								<td><a th:href="@{/productos/{id}(id=${mov.productoId})}" th:text="${mov.producto}">Leche entera 1 L</a>
+									<span th:if="${mov.observacion}" class="d-block small text-body-secondary" th:text="${mov.observacion}">Conteo del sábado</span></td>
 								<td th:text="${@fmt.codigoLote(mov.codigoLote, mov.loteId)}">L-0311</td>
 								<td class="num" th:text="${@fmt.cantidad(mov.cantidad, mov.unidad)}">2 und</td>
 								<td th:text="${mov.usuario}">Ana Gómez</td>
+								<td th:if="${esAdmin}" class="text-end">
+									<a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/movimientos/ajustes(movimiento=${mov.id})}"
+									   th:attr="aria-label=|Corregir el movimiento ${mov.id} con un ajuste|">Corregir</a>
+								</td>
 							</tr>
 						</tbody>
 					</table>
@@ -86,6 +92,8 @@
 							<b th:text="${@fmt.cantidad(mov.cantidad, mov.unidad)}">2 und</b>
 						</div>
 						<div class="small text-body-secondary" th:text="${mov.usuario}">Ana Gómez</div>
+						<div th:if="${mov.observacion}" class="small text-body-secondary fst-italic" th:text="${mov.observacion}">Conteo del sábado</div>
+						<a th:if="${esAdmin}" class="small" th:href="@{/movimientos/ajustes(movimiento=${mov.id})}">Corregir con un ajuste</a>
 					</div>
 				</div>
 				<nav class="card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Paginación">
