@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${proveedorId} ? 'Editar proveedor' : 'Nuevo proveedor')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('proveedores')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<a th:href="@{/proveedores}" class="small">← Volver a proveedores</a>
+		<div class="encabezado-pagina mt-2">
+			<div><h1 th:text="${proveedorId} ? 'Editar proveedor' : 'Nuevo proveedor'">Nuevo proveedor</h1></div>
+		</div>
+
+		<form class="card contenido-formulario" method="post" novalidate th:object="${form}"
+			  th:action="${proveedorId} ? @{/proveedores/{id}(id=${proveedorId})} : @{/proveedores}">
+			<div class="card-body">
+				<div class="mb-3">
+					<label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+					<input type="text" id="nombre" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid" autofocus>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:text="${#fields.errors('nombre')[0]}"></div>
+				</div>
+				<div class="row g-3 mb-3">
+					<div class="col-12 col-sm-6">
+						<label for="documento" class="form-label">NIT o documento</label>
+						<input type="text" id="documento" th:field="*{documento}" class="form-control" th:errorclass="is-invalid" aria-describedby="ayudaDocumento">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('documento')}" th:text="${#fields.errors('documento')[0]}"></div>
+						<div id="ayudaDocumento" class="form-text">Opcional.</div>
+					</div>
+					<div class="col-12 col-sm-6">
+						<label for="telefono" class="form-label">Teléfono</label>
+						<input type="text" id="telefono" th:field="*{telefono}" class="form-control" th:errorclass="is-invalid" inputmode="tel">
+						<div class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:text="${#fields.errors('telefono')[0]}"></div>
+					</div>
+				</div>
+				<div class="mb-4">
+					<label for="contacto" class="form-label">Persona de contacto</label>
+					<input type="text" id="contacto" th:field="*{contacto}" class="form-control" th:errorclass="is-invalid">
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('contacto')}" th:text="${#fields.errors('contacto')[0]}"></div>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar</button>
+					<a th:href="@{/proveedores}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

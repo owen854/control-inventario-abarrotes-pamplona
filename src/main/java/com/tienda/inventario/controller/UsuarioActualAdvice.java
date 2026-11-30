@@ -1,5 +1,10 @@
 package com.tienda.inventario.controller;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -7,12 +12,22 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.tienda.inventario.security.UsuarioAutenticado;
+
+import lombok.RequiredArgsConstructor;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class UsuarioActualAdvice {
+
+	private static final DateTimeFormatter FORMATO_HOY =
+			DateTimeFormatter.ofPattern("EEEE dd/MM/yyyy", Locale.forLanguageTag("es-CO"));
+
+	private final Clock clock;
 
 	@ModelAttribute
 	public void agregarUsuarioActual(Model model) {
+		model.addAttribute("hoy", LocalDate.now(clock).format(FORMATO_HOY));
 		Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
 		if (autenticacion == null || !autenticacion.isAuthenticated()
 				|| autenticacion instanceof AnonymousAuthenticationToken) {
@@ -20,7 +35,12 @@ public class UsuarioActualAdvice {
 		}
 		boolean esAdmin = autenticacion.getAuthorities().stream()
 				.anyMatch(permiso -> "ROLE_ADMIN".equals(permiso.getAuthority()));
-		model.addAttribute("usuarioActual", autenticacion.getName());
+		String nombre = autenticacion.getPrincipal() instanceof UsuarioAutenticado usuario
+				? usuario.getNombreCompleto()
+				: autenticacion.getName();
+		model.addAttribute("usuarioActual", nombre);
+		model.addAttribute("usuarioLogin", autenticacion.getName());
+		model.addAttribute("iniciales", UsuarioAutenticado.iniciales(nombre));
 		model.addAttribute("esAdmin", esAdmin);
 	}
 

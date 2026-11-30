@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cambiar contraseña')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Cambiar contraseña</h1>
+				<p>Usa al menos 8 caracteres y no la compartas.</p>
+			</div>
+		</div>
+
+		<div th:if="${obligatorio}" class="alert alert-warning contenido-formulario" role="alert">
+			🔑 Estás usando una contraseña temporal. Por seguridad, cámbiala antes de continuar.
+		</div>
+
+		<form class="card contenido-formulario" method="post" th:action="@{/cuenta/clave}" th:object="${form}" novalidate>
+			<div class="card-body">
+				<div class="mb-3">
+					<label for="actual" class="form-label">Contraseña actual <span class="text-danger">*</span></label>
+					<input type="password" id="actual" th:field="*{actual}" class="form-control" th:errorclass="is-invalid"
+						   autocomplete="current-password" autofocus>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('actual')}" th:text="${#fields.errors('actual')[0]}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="nueva" class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
+					<input type="password" id="nueva" th:field="*{nueva}" class="form-control" th:errorclass="is-invalid"
+						   autocomplete="new-password" aria-describedby="ayudaNueva">
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('nueva')}" th:text="${#fields.errors('nueva')[0]}"></div>
+					<div id="ayudaNueva" class="form-text">Mínimo 8 caracteres.</div>
+				</div>
+				<div class="mb-4">
+					<label for="confirmacion" class="form-label">Confirmar nueva contraseña <span class="text-danger">*</span></label>
+					<input type="password" id="confirmacion" th:field="*{confirmacion}" class="form-control" th:errorclass="is-invalid"
+						   autocomplete="new-password">
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('confirmacion')}" th:text="${#fields.errors('confirmacion')[0]}"></div>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar</button>
+					<a th:unless="${obligatorio}" th:href="@{/}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

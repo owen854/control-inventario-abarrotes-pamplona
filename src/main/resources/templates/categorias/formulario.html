@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${categoriaId} ? 'Editar categoría' : 'Nueva categoría')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('categorias')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<a th:href="@{/categorias}" class="small">← Volver a categorías</a>
+		<div class="encabezado-pagina mt-2">
+			<div><h1 th:text="${categoriaId} ? 'Editar categoría' : 'Nueva categoría'">Nueva categoría</h1></div>
+		</div>
+
+		<form class="card contenido-formulario" method="post" novalidate th:object="${form}"
+			  th:action="${categoriaId} ? @{/categorias/{id}(id=${categoriaId})} : @{/categorias}">
+			<div class="card-body">
+				<div class="mb-4">
+					<label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+					<input type="text" id="nombre" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid" autofocus>
+					<div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:text="${#fields.errors('nombre')[0]}"></div>
+				</div>
+				<div class="d-flex flex-wrap gap-2 acciones-formulario">
+					<button type="submit" class="btn btn-app">Guardar</button>
+					<a th:href="@{/categorias}" class="btn btn-outline-secondary">Cancelar</a>
+				</div>
+			</div>
+		</form>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Acciones de cada usuario: se usan en la tabla (escritorio) y en las tarjetas (teléfono). -->
+<th:block th:fragment="acciones(u)">
+	<a class="btn btn-outline-secondary btn-sm" th:href="@{/usuarios/{id}/editar(id=${u.id})}">Editar</a>
+	<form th:if="${u.id != idActual and u.activo}" class="d-inline" method="post"
+		  th:action="@{/usuarios/{id}/desactivar(id=${u.id})}"
+		  data-confirmar-titulo="Desactivar usuario" data-confirmar-boton="Desactivar"
+		  th:attr="data-confirmar-texto=|¿Desactivar a ${u.nombreCompleto}? No podrá iniciar sesión. Sus movimientos se conservan.|">
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Desactivar</button>
+	</form>
+	<form th:if="${u.id != idActual and !u.activo}" class="d-inline" method="post"
+		  th:action="@{/usuarios/{id}/activar(id=${u.id})}">
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Activar</button>
+	</form>
+	<form class="d-inline" method="post" th:action="@{/usuarios/{id}/restablecer-clave(id=${u.id})}"
+		  data-confirmar-titulo="Restablecer contraseña" data-confirmar-boton="Restablecer" data-confirmar-estilo="primario"
+		  th:attr="data-confirmar-texto=|Se generará una contraseña temporal para ${u.nombreCompleto}, que deberá cambiarla al ingresar.|">
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Restablecer contraseña</button>
+	</form>
+</th:block>
+
+<span th:fragment="perfil(u)" class="insignia" th:classappend="${u.rol.name() == 'ADMIN'} ? 'insignia-primaria' : 'insignia-info'"
+	  th:text="${u.rol.name() == 'ADMIN'} ? 'Administrador' : 'Operador'">Operador</span>
+
+<span th:fragment="estado(activo)" class="insignia" th:classappend="${activo} ? 'insignia-ok' : 'insignia-gris'"
+	  th:text="${activo} ? '✅ Activo' : 'Inactivo'">Activo</span>
+</body>
+</html>
