@@ -594,3 +594,20 @@ body {
 .fila-error td {
 	background: #fdf3f4;
 }
+
+/* En el teléfono las tarjetas de reportes van de a dos y sin descripción, para que el reporte se vea sin bajar. */
+@media (max-width: 575.98px) {
+	.tarjeta-reporte {
+		padding: .6rem .75rem;
+		flex-direction: row;
+		align-items: center;
+		gap: .5rem;
+	}
+	.tarjeta-reporte .fs-3 {
+		font-size: 1.25rem !important;
+	}
+	.tarjeta-reporte .kpi-titulo {
+		font-size: .875rem;
+		line-height: 1.2;
+	}
+}

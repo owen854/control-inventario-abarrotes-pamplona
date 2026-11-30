@@ -20,6 +20,8 @@ Sistema web para el **control de existencias y vencimientos** de una tienda de a
 | `docs/REQUISITOS.md` | Siempre que implementes una funcionalidad: RF, RNF, reglas de negocio (RN) y permisos. |
 | `docs/ARQUITECTURA.md` | Al crear clases, tablas, rutas o configuración: estructura, modelo de datos, flujos y seguridad. |
 | `docs/PLAN_DE_FASES.md` | Para saber qué sprint está en curso y qué entra en él. |
+| `docs/OPERACION.md` | Al construir la imagen Docker, desplegar, respaldar o restaurar la base de datos. |
+| `docs/MANUAL_DE_USUARIO.md` | Al cambiar una pantalla: el manual de la tienda debe seguir coincidiendo con ella. |
 
 El anteproyecto en Word no está en el repositorio y no lo necesitas. Si un requisito no está en `docs/`, no lo inventes: pregunta.
 
@@ -27,9 +29,9 @@ El anteproyecto en Word no está en el repositorio y no lo necesitas. Si un requ
 
 > Actualiza esta sección al inicio de cada sprint (responsable: Scrum Master).
 
-- **Fase:** F3 — Requisitos y diseño · **Sprint:** S0 (preparación del código) · **Semana del cronograma:** 8
-- **Objetivo del sprint:** esqueleto del proyecto, migración V1, CI y prueba de concepto de despliegue con HTTPS.
-- **Siguiente hito:** H3 — requisitos y diseño validados por el propietario (fin de la semana 8).
+- **Fase:** F4 — Construcción · **Sprint:** S4 (cierre) · **Semana del cronograma:** 12
+- **Objetivo del sprint:** sistema completo y probado: ajustes de inventario (RF-18), pruebas de sistema, imagen Docker, respaldo y restauración, y manual de usuario.
+- **Siguiente hito:** H4 — sistema integrado, probado y desplegado con el inventario inicial (falta elegir el proveedor de alojamiento).
 
 ## 4. Stack
 
@@ -109,6 +111,9 @@ docker compose up -d                                   # PostgreSQL de desarroll
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # arrancar en http://localhost:8080
 ./mvnw test                                            # pruebas unitarias
 ./mvnw verify                                          # pruebas + integración + cobertura (lo que corre CI)
+docker build -t inventario .                           # imagen de producción (docs/OPERACION.md)
+scripts/respaldo.sh                                    # respaldo de la base en ./respaldos (Git Bash en Windows)
+scripts/restaurar.sh respaldos/<archivo>.dump          # restaura en una base aparte y verifica
 ```
 
 En Windows usa `mvnw.cmd`. Las credenciales salen de `.env` (copia de `.env.example`); nunca las escribas en archivos versionados.

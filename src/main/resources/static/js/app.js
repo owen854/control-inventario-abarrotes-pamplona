@@ -58,6 +58,45 @@
 		actualizarBaja();
 	}
 
+	// Ajuste: al cambiar de producto se recargan sus lotes; muestra la diferencia entre lo contado y el sistema.
+	var productoAjuste = document.querySelector('[data-recargar-ajuste]');
+	if (productoAjuste) {
+		productoAjuste.addEventListener('change', function () {
+			window.location.href = productoAjuste.dataset.recargarAjuste
+				+ (productoAjuste.value ? '?producto=' + encodeURIComponent(productoAjuste.value) : '');
+		});
+		var contada = document.getElementById('cantidadContada');
+		var actualizarAjuste = function () {
+			document.querySelectorAll('[data-lote-ajuste]').forEach(function (radio) {
+				radio.closest('.opcion').classList.toggle('activa', radio.checked);
+			});
+			var lote = document.querySelector('[data-lote-ajuste]:checked');
+			var diferencia = document.getElementById('diferenciaAjuste');
+			if (!lote || !contada) {
+				return;
+			}
+			document.getElementById('cantidadSistema').value = lote.dataset.sistema;
+			var texto = String(contada.value).trim().replace(',', '.');
+			var valor = Number(texto);
+			if (texto === '' || isNaN(valor) || valor < 0) {
+				diferencia.textContent = 'En el sistema: ' + lote.dataset.sistemaTexto + '. Escribe cuántas hay físicamente.';
+				return;
+			}
+			var cambio = Math.round((valor - Number(lote.dataset.sistema)) * 100) / 100;
+			var cantidad = String(Math.abs(cambio)).replace('.', ',') + ' ' + contada.dataset.unidad;
+			diferencia.textContent = cambio === 0 ? 'Igual al sistema (' + lote.dataset.sistemaTexto + '): no hay nada que ajustar.'
+				: (cambio > 0 ? 'Se registrará un ajuste positivo de +' : 'Se registrará un ajuste negativo de −') + cantidad
+					+ ' (en el sistema: ' + lote.dataset.sistemaTexto + ').';
+		};
+		document.querySelectorAll('[data-lote-ajuste]').forEach(function (radio) {
+			radio.addEventListener('change', actualizarAjuste);
+		});
+		if (contada) {
+			contada.addEventListener('input', actualizarAjuste);
+		}
+		actualizarAjuste();
+	}
+
 	// Registrar entrada: unidad de la cantidad, fecha obligatoria si es perecedero y proveedor habitual.
 	var productoEntrada = document.querySelector('[data-entrada-producto]');
 	if (productoEntrada) {

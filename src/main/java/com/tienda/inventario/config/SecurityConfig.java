@@ -28,7 +28,7 @@ public class SecurityConfig {
 
 	private static final String[] RUTAS_ADMINISTRADOR = {
 			"/usuarios/**", "/categorias/**", "/proveedores/**", "/configuracion/**", "/carga-inicial/**",
-			"/reportes/bajas/**", "/reportes/indicadores/**"
+			"/movimientos/ajustes/**", "/reportes/bajas/**", "/reportes/indicadores/**"
 	};
 
 	@Bean

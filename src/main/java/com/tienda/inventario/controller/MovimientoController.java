@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.tienda.inventario.config.FormatoVista;
+import com.tienda.inventario.dto.form.AjusteForm;
 import com.tienda.inventario.dto.form.BajaForm;
 import com.tienda.inventario.dto.form.EntradaForm;
 import com.tienda.inventario.dto.form.MotivoBaja;
@@ -30,7 +31,7 @@ import com.tienda.inventario.service.MovimientoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-/** Entradas (RF-12), ventas FEFO (RF-13), bajas (RF-14) e historial de movimientos (RF-17). */
+/** Entradas (RF-12), ventas FEFO (RF-13), bajas (RF-14), ajustes (RF-18) e historial de movimientos (RF-17). */
 @Controller
 @RequestMapping("/movimientos")
 @RequiredArgsConstructor
@@ -173,6 +174,44 @@ public class MovimientoController {
 		model.addAttribute("prellenado", false);
 		agregarOpcionesBaja(model, movimientoService.opcionesBaja(form.getProductoId()));
 		return "movimientos/baja";
+	}
+
+	// ------------------------------------------------------------------ Ajustes (RF-18, solo administrador)
+
+	@GetMapping("/ajustes")
+	public String ajuste(@RequestParam(name = "producto", required = false) Long productoId,
+			@RequestParam(name = "lote", required = false) Long loteId,
+			@RequestParam(name = "movimiento", required = false) Long movimientoId, Model model) {
+		MovimientoService.VistaAjuste vista = movimientoService.prepararAjuste(productoId, loteId, movimientoId);
+		model.addAttribute("form", vista.form());
+		model.addAttribute("origen", vista.origen());
+		model.addAttribute("opciones", vista.opciones());
+		return "movimientos/ajuste";
+	}
+
+	@PostMapping("/ajustes")
+	public String registrarAjuste(@Valid @ModelAttribute("form") AjusteForm form, BindingResult resultado,
+			@AuthenticationPrincipal UsuarioAutenticado usuario, Model model, RedirectAttributes redireccion) {
+		movimientoService.validarAjuste(form).forEach((campo, mensaje) -> rechazar(resultado, campo, mensaje));
+		if (!resultado.hasErrors()) {
+			try {
+				MovimientoService.AjusteRegistrado ajuste = movimientoService.registrarAjuste(form, usuario.getId());
+				String signo = ajuste.tipo() == TipoMovimiento.AJUSTE_POSITIVO ? "+" : "−";
+				String resumen = "Ajuste registrado: " + signo + formato.cantidad(ajuste.cantidad(), ajuste.unidad())
+						+ " en " + ajuste.producto() + " (lote " + formato.codigoLote(ajuste.codigoLote(), ajuste.loteId())
+						+ "). El lote queda con " + formato.cantidad(ajuste.existenciaLote(), ajuste.unidad()) + ".";
+				redireccion.addFlashAttribute("mensajeExito", resumen);
+				redireccion.addFlashAttribute("ajusteRegistrado", resumen);
+				return "redirect:/movimientos/ajustes";
+			} catch (ValidacionException error) {
+				error.getErrores().forEach((campo, mensaje) -> rechazar(resultado, campo, mensaje));
+			} catch (NegocioException error) {
+				resultado.reject("negocio", error.getMessage());
+			}
+		}
+		model.addAttribute("origen", movimientoService.origenAjuste(form.getMovimientoOrigenId()));
+		model.addAttribute("opciones", movimientoService.opcionesAjuste(form.getProductoId()));
+		return "movimientos/ajuste";
 	}
 
 	private static void agregarOpcionesBaja(Model model, MovimientoService.OpcionesBaja opciones) {

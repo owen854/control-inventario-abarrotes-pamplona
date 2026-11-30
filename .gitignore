@@ -34,3 +34,6 @@ build/
 
 ### Variables de entorno (credenciales) ###
 .env
+
+### Respaldos de la base de datos (contienen datos de la tienda) ###
+respaldos/

@@ -4,9 +4,11 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -35,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.tienda.inventario.config.FormatoVista;
 import com.tienda.inventario.config.SecurityConfig;
 import com.tienda.inventario.config.TiempoConfig;
+import com.tienda.inventario.dto.form.AjusteForm;
 import com.tienda.inventario.dto.form.BajaForm;
 import com.tienda.inventario.dto.vista.AlertaStockDto;
 import com.tienda.inventario.dto.vista.AlertaVencimientoDto;
@@ -43,11 +46,15 @@ import com.tienda.inventario.dto.vista.EstadoExistencia;
 import com.tienda.inventario.dto.vista.ExistenciaProductoDto;
 import com.tienda.inventario.dto.vista.LoteVistaDto;
 import com.tienda.inventario.dto.vista.MovimientoVistaDto;
+import com.tienda.inventario.dto.vista.OpcionProductoDto;
 import com.tienda.inventario.dto.vista.PanelInicioDto;
 import com.tienda.inventario.dto.vista.PlanSalidaDto;
 import com.tienda.inventario.model.Producto;
+import com.tienda.inventario.model.Rol;
 import com.tienda.inventario.model.TipoMovimiento;
 import com.tienda.inventario.model.UnidadMedida;
+import com.tienda.inventario.model.Usuario;
+import com.tienda.inventario.security.UsuarioAutenticado;
 import com.tienda.inventario.service.AlertaService;
 import com.tienda.inventario.service.ConfiguracionService;
 import com.tienda.inventario.service.MovimientoService;
@@ -98,8 +105,21 @@ class AutorizacionOperacionTest {
 		when(movimientoService.opcionesBaja(any())).thenReturn(opcionesBaja);
 
 		MovimientoVistaDto venta = new MovimientoVistaDto(9L, Instant.parse("2026-11-09T13:12:00Z"), TipoMovimiento.SALIDA_VENTA,
-				1L, "Leche entera 1 L", UnidadMedida.UND, 3L, "L-0311", new BigDecimal("2"), "Ana Gómez");
+				1L, "Leche entera 1 L", UnidadMedida.UND, 3L, "L-0311", new BigDecimal("2"), "Ana Gómez", null);
 		when(movimientoService.historial(any(), anyInt())).thenReturn(new PageImpl<>(List.of(venta)));
+
+		MovimientoService.OpcionesAjuste opcionesAjuste = new MovimientoService.OpcionesAjuste(
+				List.of(new OpcionProductoDto(1L, "Leche entera 1 L", "7701", UnidadMedida.UND, true, null)),
+				List.of(new LoteVistaDto(3L, "L-0311", HOY.plusDays(4), 4L, new BigDecimal("12"), LoteVistaDto.Estado.PROXIMO, true),
+						new LoteVistaDto(4L, "L-0290", HOY.plusDays(2), 2L, BigDecimal.ZERO, LoteVistaDto.Estado.PROXIMO, false)),
+				UnidadMedida.UND);
+		AjusteForm ajuste = new AjusteForm();
+		ajuste.setProductoId(1L);
+		ajuste.setLoteId(3L);
+		ajuste.setMovimientoOrigenId(9L);
+		when(movimientoService.prepararAjuste(any(), any(), any()))
+				.thenReturn(new MovimientoService.VistaAjuste(ajuste, opcionesAjuste, venta));
+		when(movimientoService.opcionesAjuste(any())).thenReturn(opcionesAjuste);
 		when(movimientoService.opcionesHistorial()).thenReturn(new MovimientoService.OpcionesHistorial(List.of(producto),
 				List.of(), List.of(TipoMovimiento.values())));
 
@@ -161,6 +181,53 @@ class AutorizacionOperacionTest {
 
 	@Test
 	@WithMockUser(username = "agomez", roles = "OPERADOR")
+	void operador_noRegistraAjustesNiVeElEnlaceParaCorregir() throws Exception {
+		mockMvc.perform(get("/movimientos/ajustes")).andExpect(status().isForbidden());
+		mockMvc.perform(post("/movimientos/ajustes").with(csrf()).param("productoId", "1")).andExpect(status().isForbidden());
+		mockMvc.perform(get("/movimientos"))
+				.andExpect(content().string(not(containsString("/movimientos/ajustes"))));
+	}
+
+	@Test
+	@WithMockUser(username = "lperez", roles = "ADMIN")
+	void administrador_corrigeUnMovimientoDesdeElHistorial() throws Exception {
+		mockMvc.perform(get("/movimientos"))
+				.andExpect(content().string(containsString("/movimientos/ajustes?movimiento=9")));
+		mockMvc.perform(get("/movimientos/ajustes").param("movimiento", "9"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Corriges el movimiento")))
+				.andExpect(content().string(containsString("en el sistema <span>12 und</span>")))
+				.andExpect(content().string(containsString("Sin existencia")))
+				.andExpect(content().string(containsString("⚖️</span>Ajustes de inventario")));
+	}
+
+	@Test
+	@WithMockUser(username = "lperez", roles = "ADMIN")
+	void ajusteIncompleto_muestraLosErrores() throws Exception {
+		mockMvc.perform(post("/movimientos/ajustes").with(csrf()).param("productoId", "1").param("cantidadContada", "-2"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Selecciona el lote.")))
+				.andExpect(content().string(containsString("Escribe un número mayor o igual a 0, con máximo 2 decimales.")))
+				.andExpect(content().string(containsString("Escribe el motivo del ajuste.")));
+		verify(movimientoService, never()).registrarAjuste(any(), any());
+	}
+
+	@Test
+	void ajusteRegistrado_vuelveConElResumen() throws Exception {
+		when(movimientoService.registrarAjuste(any(), any())).thenReturn(new MovimientoService.AjusteRegistrado(
+				"Leche entera 1 L", UnidadMedida.UND, TipoMovimiento.AJUSTE_NEGATIVO, new BigDecimal("2"), 3L, "L-0311",
+				new BigDecimal("10")));
+
+		mockMvc.perform(post("/movimientos/ajustes").with(csrf()).with(user(administrador()))
+						.param("productoId", "1").param("loteId", "3").param("cantidadSistema", "12")
+						.param("cantidadContada", "10").param("motivo", "Conteo del sábado"))
+				.andExpect(redirectedUrl("/movimientos/ajustes"))
+				.andExpect(flash().attribute("ajusteRegistrado",
+						"Ajuste registrado: −2 und en Leche entera 1 L (lote L-0311). El lote queda con 10 und."));
+	}
+
+	@Test
+	@WithMockUser(username = "agomez", roles = "OPERADOR")
 	void operador_noEntraALaConfiguracion() throws Exception {
 		mockMvc.perform(get("/configuracion")).andExpect(status().isForbidden());
 		mockMvc.perform(post("/configuracion").with(csrf()).param("diasAlertaVencimiento", "10"))
@@ -185,6 +252,17 @@ class AutorizacionOperacionTest {
 		mockMvc.perform(post("/configuracion").with(csrf()).param("diasAlertaVencimiento", "0"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Escribe un número entero entre 1 y 60.")));
+	}
+
+	private static UsuarioAutenticado administrador() {
+		Usuario usuario = new Usuario();
+		usuario.setId(9L);
+		usuario.setUsername("lperez");
+		usuario.setNombreCompleto("Luis Pérez");
+		usuario.setPasswordHash("x");
+		usuario.setRol(Rol.ADMIN);
+		usuario.setDebeCambiarClave(false);
+		return new UsuarioAutenticado(usuario);
 	}
 
 }
