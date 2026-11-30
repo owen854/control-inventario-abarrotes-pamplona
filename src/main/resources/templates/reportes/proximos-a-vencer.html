@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de próximos a vencer')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('reportes')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="r=${reporte}">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Reportes</h1>
+				<p>Filtra, revisa y exporta a CSV.</p>
+			</div>
+		</div>
+
+		<div th:replace="~{reportes/fragmentos :: tarjetas('vencer')}"></div>
+
+		<div class="card">
+			<div th:replace="~{reportes/fragmentos :: encabezado('Próximos a vencer', @{/reportes/proximos-a-vencer/csv(dias=${r.dias})})}"></div>
+			<form class="card-body pb-2" method="get" th:action="@{/reportes/proximos-a-vencer}" aria-label="Filtro del reporte">
+				<label for="dias" class="form-label small mb-1">Rango</label>
+				<select id="dias" name="dias" class="form-select campo-filtro" data-enviar-al-cambiar>
+					<option th:each="d : ${r.rangos}" th:value="${d}" th:text="|Próximos ${d} días (incluye vencidos)|"
+							th:selected="${d == r.dias}">Próximos 15 días (incluye vencidos)</option>
+				</select>
+				<noscript><button type="submit" class="btn btn-outline-secondary btn-sm mt-2">Filtrar</button></noscript>
+			</form>
+
+			<div th:if="${lotes.empty}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">✅</div>
+				<p class="fw-semibold mb-0">No hay lotes por vencer en ese rango</p>
+			</div>
+
+			<th:block th:unless="${lotes.empty}">
+				<div class="table-responsive d-none d-md-block">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Producto</th><th>Lote</th><th>Vencimiento</th><th>Días</th><th class="num">Cantidad</th><th>Estado</th></tr></thead>
+						<tbody>
+							<tr th:each="l : ${lotes}">
+								<td><a th:href="@{/productos/{id}(id=${l.productoId})}" th:text="${l.producto}">Leche entera 1 L</a></td>
+								<td th:text="${@fmt.codigoLote(l.codigoLote, l.loteId)}">L-0311</td>
+								<td th:text="${@fmt.fecha(l.fechaVencimiento)}">10/11/2026</td>
+								<td th:text="${l.textoDias}">1 día</td>
+								<td class="num" th:text="${@fmt.cantidad(l.cantidad, l.unidad)}">5 und</td>
+								<td><span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none">
+					<a class="list-group-item list-group-item-action py-3" th:each="l : ${lotes}" th:href="@{/productos/{id}(id=${l.productoId})}">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<b th:text="${l.producto}">Leche entera 1 L</b>
+							<span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span>
+						</div>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary"
+								  th:text="|${@fmt.codigoLote(l.codigoLote, l.loteId)} · ${@fmt.fecha(l.fechaVencimiento)}|">L-0311 · 10/11/2026</span>
+							<b th:text="${@fmt.cantidad(l.cantidad, l.unidad)}">5 und</b>
+						</div>
+					</a>
+				</div>
+				<nav th:replace="~{reportes/fragmentos :: paginacion(${lotes},
+						@{/reportes/proximos-a-vencer(dias=${r.dias}, pagina=${lotes.number - 1})},
+						@{/reportes/proximos-a-vencer(dias=${r.dias}, pagina=${lotes.number + 1})}, 'lotes')}"></nav>
+			</th:block>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

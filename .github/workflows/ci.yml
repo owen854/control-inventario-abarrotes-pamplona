@@ -1,0 +1,41 @@
+# Integración continua: compila y ejecuta todas las pruebas en cada pull request a main.
+# Las pruebas de integración usan Testcontainers; los ejecutores de GitHub ya traen Docker.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Pruebas (./mvnw verify)
+        run: ./mvnw -B -ntp verify
+
+      - name: Guardar reportes de pruebas si fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-de-pruebas
+          path: target/surefire-reports/
+          retention-days: 7

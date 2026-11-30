@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('reportes')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Reportes</h1>
+				<p>Elige un reporte.</p>
+			</div>
+		</div>
+
+		<div th:replace="~{reportes/fragmentos :: tarjetas('')}"></div>
+
+		<div class="card">
+			<div class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">📈</div>
+				<p class="fw-semibold mb-0">Selecciona un reporte para ver sus resultados</p>
+			</div>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

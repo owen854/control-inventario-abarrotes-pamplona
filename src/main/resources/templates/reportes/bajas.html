@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de bajas')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('reportes')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="r=${reporte}, f=${reporte.filtro}">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Reportes</h1>
+				<p>Filtra, revisa y exporta a CSV.</p>
+			</div>
+		</div>
+
+		<div th:replace="~{reportes/fragmentos :: tarjetas('bajas')}"></div>
+
+		<div class="card">
+			<div th:replace="~{reportes/fragmentos :: encabezado('Bajas por periodo y motivo', @{/reportes/bajas/csv(desde=${f.desde}, hasta=${f.hasta}, motivo=${f.motivo})})}"></div>
+			<form class="card-body row g-2 pb-2" method="get" th:action="@{/reportes/bajas}" aria-label="Filtros del reporte">
+				<div class="col-6 col-md-4">
+					<label for="desde" class="form-label small mb-1">Desde</label>
+					<input type="date" id="desde" name="desde" th:value="${f.desde}" class="form-control" data-enviar-al-cambiar>
+				</div>
+				<div class="col-6 col-md-4">
+					<label for="hasta" class="form-label small mb-1">Hasta</label>
+					<input type="date" id="hasta" name="hasta" th:value="${f.hasta}" class="form-control" data-enviar-al-cambiar>
+				</div>
+				<div class="col-12 col-md-4">
+					<label for="motivo" class="form-label small mb-1">Motivo</label>
+					<select id="motivo" name="motivo" class="form-select" data-enviar-al-cambiar>
+						<option value="">Todos</option>
+						<option th:each="m : ${motivos}" th:value="${m}" th:text="${m.titulo}" th:selected="${m == f.motivo}">⛔ Vencimiento</option>
+					</select>
+				</div>
+				<noscript><div class="col-12"><button type="submit" class="btn btn-outline-secondary btn-sm">Filtrar</button></div></noscript>
+			</form>
+
+			<div class="card-body pt-0">
+				<div class="row row-cols-1 row-cols-sm-3 g-2">
+					<div class="col" th:each="s : ${r.resumen}">
+						<div class="resumen-motivo h-100">
+							<span class="insignia" th:classappend="${@fmt.claseTipo(s.motivo.tipo)}" th:text="${@fmt.textoTipo(s.motivo.tipo)}">⛔ Baja por vencimiento</span>
+							<div class="mt-2"><b th:text="${s.bajas}">3</b> <span th:text="${s.bajas == 1} ? 'baja' : 'bajas'">bajas</span>
+								· <span th:text="${@fmt.pesos(s.valor)}">$ 18.400</span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div th:if="${bajas.empty}" class="estado-vacio border-top">
+				<div class="fs-1" aria-hidden="true">✅</div>
+				<p class="fw-semibold mb-0">No hay bajas en ese periodo</p>
+			</div>
+
+			<th:block th:unless="${bajas.empty}">
+				<div class="table-responsive d-none d-md-block border-top">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Fecha</th><th>Motivo</th><th>Producto</th><th>Lote</th><th class="num">Cantidad</th><th class="num">Valor</th><th>Usuario</th></tr></thead>
+						<tbody>
+							<tr th:each="b : ${bajas}">
+								<td class="text-nowrap" th:text="${@fmt.fechaHora(b.fechaHora)}">08/11/2026 18:40</td>
+								<td><span class="insignia" th:classappend="${@fmt.claseTipo(b.tipo)}" th:text="${@fmt.textoTipo(b.tipo)}">⛔ Baja por vencimiento</span></td>
+								<td><a th:href="@{/productos/{id}(id=${b.productoId})}" th:text="${b.producto}">Queso campesino 500 g</a></td>
+								<td th:text="${@fmt.codigoLote(b.codigoLote, b.loteId)}">L-1020</td>
+								<td class="num" th:text="${@fmt.cantidad(b.cantidad, b.unidad)}">1 und</td>
+								<td class="num" th:text="${@fmt.pesos(b.valor)}">$ 9.200</td>
+								<td th:text="${b.usuario}">Luis Pérez</td>
+							</tr>
+							<tr class="fila-total">
+								<td colspan="5">Total<span th:if="${bajas.totalPages > 1}" class="fw-normal small text-body-secondary"> (todas las páginas)</span></td>
+								<td class="num" th:text="${@fmt.pesos(r.valorTotal)}">$ 18.400</td>
+								<td></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none border-top">
+					<div class="list-group-item py-3" th:each="b : ${bajas}">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<b th:text="${b.producto}">Queso campesino 500 g</b>
+							<span class="insignia" th:classappend="${@fmt.claseTipo(b.tipo)}" th:text="${@fmt.textoTipo(b.tipo)}">⛔ Baja por vencimiento</span>
+						</div>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary" th:text="${@fmt.fechaHora(b.fechaHora)}">08/11/2026 18:40</span>
+							<b th:text="${@fmt.cantidad(b.cantidad, b.unidad)}">1 und</b>
+						</div>
+						<div class="d-flex justify-content-between small">
+							<span class="text-body-secondary" th:text="${b.usuario}">Luis Pérez</span>
+							<span th:text="${@fmt.pesos(b.valor)}">$ 9.200</span>
+						</div>
+					</div>
+					<div class="list-group-item py-3 d-flex justify-content-between fw-semibold">
+						<span>Total</span><span th:text="${@fmt.pesos(r.valorTotal)}">$ 18.400</span>
+					</div>
+				</div>
+				<nav th:replace="~{reportes/fragmentos :: paginacion(${bajas},
+						@{/reportes/bajas(desde=${f.desde}, hasta=${f.hasta}, motivo=${f.motivo}, pagina=${bajas.number - 1})},
+						@{/reportes/bajas(desde=${f.desde}, hasta=${f.hasta}, motivo=${f.motivo}, pagina=${bajas.number + 1})}, 'bajas')}"></nav>
+				<p class="card-body border-top small text-body-secondary mb-0">
+					El valor es la cantidad dada de baja por el costo unitario del lote. Las bajas de lotes sin costo no suman valor.
+				</p>
+			</th:block>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

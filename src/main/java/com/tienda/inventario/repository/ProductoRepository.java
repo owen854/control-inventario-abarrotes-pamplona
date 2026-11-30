@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.tienda.inventario.dto.vista.ExistenciaProductoDto;
+import com.tienda.inventario.dto.vista.ExistenciaValorizadaDto;
 import com.tienda.inventario.dto.vista.OpcionProductoDto;
 import com.tienda.inventario.model.Producto;
 
@@ -68,6 +69,25 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 	List<Producto> productosConExistencia();
 
 	List<Producto> findAllByOrderByNombreAsc();
+
+	Optional<Producto> findByCodigo(String codigo);
+
+	/**
+	 * Reporte de existencias (RF-24): productos activos por categoría con su existencia vendible y su valor
+	 * según el costo de cada lote. Categoría en 0 significa "todas".
+	 */
+	@Query("""
+			select new com.tienda.inventario.dto.vista.ExistenciaValorizadaDto(p.id, p.codigo, p.nombre, c.nombre,
+				p.unidadMedida, p.stockMinimo, sum(l.cantidadActual), sum(l.cantidadActual * l.costoUnitario))
+			from Producto p join p.categoria c
+				left join Lote l on l.producto = p
+					and l.estado = com.tienda.inventario.model.EstadoLote.VIGENTE
+					and (l.fechaVencimiento is null or l.fechaVencimiento >= :hoy)
+			where p.activo = true and (:categoriaId = 0 or c.id = :categoriaId)
+			group by p.id, p.codigo, p.nombre, c.nombre, p.unidadMedida, p.stockMinimo
+			order by lower(c.nombre), lower(p.nombre), p.id""")
+	List<ExistenciaValorizadaDto> existenciasValorizadas(@Param("hoy") LocalDate hoy,
+			@Param("categoriaId") long categoriaId);
 
 	@Query("""
 			select new com.tienda.inventario.dto.vista.OpcionProductoDto(p.id, p.nombre, p.codigo, p.unidadMedida,
