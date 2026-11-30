@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Movimientos')}"></head>
+<body>
+<div th:replace="~{fragments/menu :: barraLateral('movimientos')}"></div>
+<div class="app-principal">
+	<header th:replace="~{fragments/menu :: barraSuperior}"></header>
+	<main class="contenido" th:with="f=${filtro}, m=${movimientos}">
+		<div class="encabezado-pagina">
+			<div>
+				<h1>Movimientos</h1>
+				<p>Historial de entradas, ventas, bajas y ajustes. Los movimientos no se editan ni se eliminan.</p>
+			</div>
+		</div>
+
+		<div class="card">
+			<form class="card-body row g-2 pb-2" method="get" th:action="@{/movimientos}" aria-label="Filtros del historial">
+				<div class="col-6 col-lg-2">
+					<label for="desde" class="form-label small mb-1">Desde</label>
+					<input type="date" id="desde" name="desde" th:value="${f.desde}" class="form-control" data-enviar-al-cambiar>
+				</div>
+				<div class="col-6 col-lg-2">
+					<label for="hasta" class="form-label small mb-1">Hasta</label>
+					<input type="date" id="hasta" name="hasta" th:value="${f.hasta}" class="form-control" data-enviar-al-cambiar>
+				</div>
+				<div class="col-12 col-md-4 col-lg-3">
+					<label for="producto" class="form-label small mb-1">Producto</label>
+					<select id="producto" name="producto" class="form-select" data-enviar-al-cambiar>
+						<option value="">Todos los productos</option>
+						<option th:each="p : ${opciones.productos}" th:value="${p.id}" th:text="${p.nombre}"
+								th:selected="${p.id == f.productoId}">Leche entera 1 L</option>
+					</select>
+				</div>
+				<div class="col-6 col-md-4 col-lg-2">
+					<label for="tipo" class="form-label small mb-1">Tipo</label>
+					<select id="tipo" name="tipo" class="form-select" data-enviar-al-cambiar>
+						<option value="">Todos los tipos</option>
+						<option th:each="t : ${opciones.tipos}" th:value="${t}" th:text="${@fmt.textoTipo(t)}"
+								th:selected="${t == f.tipo}">🛒 Venta</option>
+					</select>
+				</div>
+				<div class="col-6 col-md-4 col-lg-3">
+					<label for="usuario" class="form-label small mb-1">Usuario</label>
+					<select id="usuario" name="usuario" class="form-select" data-enviar-al-cambiar>
+						<option value="">Todos los usuarios</option>
+						<option th:each="u : ${opciones.usuarios}" th:value="${u.id}" th:text="${u.nombreCompleto}"
+								th:selected="${u.id == f.usuarioId}">Ana Gómez</option>
+					</select>
+				</div>
+				<div class="col-12 d-flex gap-2 justify-content-end">
+					<a class="btn btn-outline-secondary btn-sm" th:href="@{/movimientos}">Limpiar filtros</a>
+					<button type="submit" class="btn btn-outline-secondary btn-sm">Filtrar</button>
+				</div>
+			</form>
+
+			<div th:if="${m.empty}" class="estado-vacio">
+				<div class="fs-1" aria-hidden="true">🗒️</div>
+				<p class="fw-semibold mb-0">No hay movimientos con esos filtros</p>
+			</div>
+
+			<th:block th:unless="${m.empty}">
+				<div class="table-responsive d-none d-md-block">
+					<table class="table align-middle mb-0">
+						<thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Lote</th><th class="num">Cantidad</th><th>Usuario</th></tr></thead>
+						<tbody>
+							<tr th:each="mov : ${m}">
+								<td class="text-nowrap" th:text="${@fmt.fechaHora(mov.fechaHora)}">29/11/2026 08:12</td>
+								<td><span class="insignia" th:classappend="${@fmt.claseTipo(mov.tipo)}" th:text="${@fmt.textoTipo(mov.tipo)}">🛒 Venta</span></td>
+								<td><a th:href="@{/productos/{id}(id=${mov.productoId})}" th:text="${mov.producto}">Leche entera 1 L</a></td>
+								<td th:text="${@fmt.codigoLote(mov.codigoLote, mov.loteId)}">L-0311</td>
+								<td class="num" th:text="${@fmt.cantidad(mov.cantidad, mov.unidad)}">2 und</td>
+								<td th:text="${mov.usuario}">Ana Gómez</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="list-group list-group-flush d-md-none">
+					<div class="list-group-item py-3" th:each="mov : ${m}">
+						<div class="d-flex justify-content-between align-items-start gap-2">
+							<b th:text="${mov.producto}">Leche entera 1 L</b>
+							<span class="insignia" th:classappend="${@fmt.claseTipo(mov.tipo)}" th:text="${@fmt.textoTipo(mov.tipo)}">🛒 Venta</span>
+						</div>
+						<div class="d-flex justify-content-between small mt-1">
+							<span class="text-body-secondary"
+								  th:text="|${@fmt.fechaHora(mov.fechaHora)} · ${@fmt.codigoLote(mov.codigoLote, mov.loteId)}|">29/11/2026 08:12 · L-0311</span>
+							<b th:text="${@fmt.cantidad(mov.cantidad, mov.unidad)}">2 und</b>
+						</div>
+						<div class="small text-body-secondary" th:text="${mov.usuario}">Ana Gómez</div>
+					</div>
+				</div>
+				<nav class="card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Paginación">
+					<span class="small text-body-secondary"
+						  th:text="|${m.totalElements} movimientos · página ${m.number + 1} de ${m.totalPages}|">27 movimientos · página 1 de 2</span>
+					<ul class="pagination pagination-sm mb-0" th:if="${m.totalPages > 1}">
+						<li class="page-item" th:classappend="${m.first} ? 'disabled'">
+							<a class="page-link" th:href="@{/movimientos(desde=${f.desde}, hasta=${f.hasta}, producto=${f.productoId}, tipo=${f.tipo}, usuario=${f.usuarioId}, pagina=${m.number - 1})}">‹ Anterior</a>
+						</li>
+						<li class="page-item" th:classappend="${m.last} ? 'disabled'">
+							<a class="page-link" th:href="@{/movimientos(desde=${f.desde}, hasta=${f.hasta}, producto=${f.productoId}, tipo=${f.tipo}, usuario=${f.usuarioId}, pagina=${m.number + 1})}">Siguiente ›</a>
+						</li>
+					</ul>
+				</nav>
+			</th:block>
+		</div>
+	</main>
+</div>
+<nav th:replace="~{fragments/menu :: navInferior('')}"></nav>
+<div th:replace="~{fragments/alertas-flash :: alertas}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

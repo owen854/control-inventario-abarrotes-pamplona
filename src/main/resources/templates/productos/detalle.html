@@ -16,7 +16,7 @@
 				<p th:text="|Código ${p.codigo} · ${p.categoria}|">Código 7701 · Lácteos</p>
 			</div>
 			<div class="d-flex flex-wrap gap-2" th:if="${p.activo}">
-				<button type="button" class="btn btn-app" disabled title="Disponible en el Sprint 3">🛒 Vender</button>
+				<a class="btn btn-app" th:href="@{/movimientos/venta(producto=${p.id})}">🛒 Vender</a>
 				<a class="btn btn-outline-secondary" th:href="@{/movimientos/entrada(producto=${p.id})}">📦 Registrar entrada</a>
 			</div>
 		</div>
@@ -59,7 +59,7 @@
 			<th:block th:unless="${#lists.isEmpty(p.lotes)}">
 				<div class="table-responsive d-none d-md-block">
 					<table class="table align-middle mb-0">
-						<thead><tr><th>Lote</th><th>Vencimiento</th><th>Días restantes</th><th class="num">Cantidad</th><th>Estado</th></tr></thead>
+						<thead><tr><th>Lote</th><th>Vencimiento</th><th>Días restantes</th><th class="num">Cantidad</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
 						<tbody>
 							<tr th:each="l : ${p.lotes}" th:classappend="${l.primeroFefo} ? 'fila-fefo'">
 								<td>
@@ -70,6 +70,9 @@
 								<td th:text="${l.textoDias}">1 día</td>
 								<td class="num" th:text="${@fmt.cantidad(l.cantidad, p.unidad)}">5 und</td>
 								<td><span class="insignia" th:classappend="${l.claseEstado}" th:text="${l.textoEstado}">⚠️ Vence mañana</span></td>
+								<td class="text-end">
+									<a th:if="${l.vencido}" class="btn btn-danger btn-sm text-nowrap" th:href="@{/movimientos/baja(lote=${l.id})}">Registrar baja</a>
+								</td>
 							</tr>
 						</tbody>
 					</table>
@@ -89,6 +92,7 @@
 							<span class="text-body-secondary">Cantidad</span>
 							<b th:text="${@fmt.cantidad(l.cantidad, p.unidad)}">5 und</b>
 						</div>
+						<a th:if="${l.vencido}" class="btn btn-danger btn-sm w-100 mt-2" th:href="@{/movimientos/baja(lote=${l.id})}">Registrar baja</a>
 					</div>
 				</div>
 			</th:block>

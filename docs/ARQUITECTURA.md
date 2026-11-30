@@ -150,11 +150,11 @@ control-inventario-abarrotes-pamplona/
 
 **Servicios del núcleo de inventario**
 
-- `MovimientoService`: `registrarEntrada`, `previsualizarVenta`, `registrarVenta`, `registrarBaja`, `registrarAjuste`. Cada uno es una transacción.
-- `InventarioService`: `existenciaProducto`, `existencias` (paginadas de 20 en 20), `planificarSalidaFefo(productoId, cantidad) → List<AsignacionFefoDto>` (Sprint 3). La existencia vendible suma los lotes `VIGENTE` cuya fecha de vencimiento no ha pasado según el `Clock`, así un lote vencido no cuenta aunque la tarea diaria aún no lo haya marcado.
+- `MovimientoService`: `registrarEntrada`, `prepararVenta` (vista previa), `registrarVenta`, `prepararBaja`, `registrarBaja`, `historial` y, en el Sprint 4, `registrarAjuste`. Cada registro es una transacción. La venta vuelve a planificar con los lotes bloqueados (`PESSIMISTIC_WRITE`) y crea un movimiento por lote con una `referencia` común. Los rechazos de los disparadores (`IN001`, `IN002`) se traducen a mensajes claros.
+- `InventarioService`: `existenciaProducto`, `existencias` (paginadas de 20 en 20), `buscarParaVenta`, `planificarSalidaFefo(productoId, cantidad) → PlanSalidaDto` (lotes afectados y faltante). La existencia vendible suma los lotes `VIGENTE` cuya fecha de vencimiento no ha pasado según el `Clock`, así un lote vencido no cuenta aunque la tarea diaria aún no lo haya marcado.
 - `LoteService`: consultas de lotes en orden FEFO y `marcarVencidos(hoy)` (usado por el job; llama la función `marcar_lotes_vencidos`).
 - Aplicar cada movimiento a su lote (cantidad y estado) y abrir o cerrar los `EventoAgotamiento` lo hacen los disparadores de la base de datos (§5.1), no los servicios.
-- `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()`, todas por consulta.
+- `AlertaService`: `alertasStock()`, `alertasVencimiento()`, `contarAlertas()` (contador del menú, RF-23), `vistaAlertas(pestaña, filtro)` y `panelInicio()` (RF-30), todas por consulta. El umbral lo da `ConfiguracionService` (`parametro_sistema`).
 
 ---
 
@@ -212,7 +212,9 @@ Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` a
 
 **Registrar entrada (RF-12):** crea el `Lote` (con existencia 0) y su `Movimiento` `ENTRADA` por la cantidad inicial. El disparador suma la cantidad y, si había un `EventoAgotamiento` abierto del producto, lo cierra.
 
-**Tarea diaria (RF-22):** a las 00:05 (America/Bogota), `LoteVencimientoJob` llama `LoteService.marcarVencidos(LocalDate.now(clock))`, que ejecuta `marcar_lotes_vencidos`.
+**Tarea diaria (RF-22):** a las 00:05 (America/Bogota), `LoteVencimientoJob` llama `LoteService.marcarVencidos(LocalDate.now(clock))`, que ejecuta `marcar_lotes_vencidos`. También corre al arrancar la aplicación, por si estaba apagada a esa hora.
+
+**Registrar baja (RF-14):** el operador elige producto, lote, motivo y cantidad. Un lote vencido (por estado o por fecha) solo admite `BAJA_VENCIMIENTO`; el motivo "Otro" exige observación. Desde una alerta de lote vencido el formulario llega prellenado.
 
 **Alertas (RF-19, RF-20):** consultas sobre productos activos y lotes con existencia; el umbral se lee de `parametro_sistema`.
 

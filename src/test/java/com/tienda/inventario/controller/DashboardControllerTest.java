@@ -2,6 +2,7 @@ package com.tienda.inventario.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -10,7 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -22,11 +25,14 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.tienda.inventario.config.FormatoVista;
 import com.tienda.inventario.config.SecurityConfig;
 import com.tienda.inventario.config.TiempoConfig;
+import com.tienda.inventario.dto.vista.PanelInicioDto;
+import com.tienda.inventario.service.AlertaService;
 
 @WebMvcTest(DashboardController.class)
-@Import({ SecurityConfig.class, DashboardControllerTest.RelojFijo.class })
+@Import({ SecurityConfig.class, FormatoVista.class, DashboardControllerTest.RelojFijo.class })
 class DashboardControllerTest {
 
 	@TestConfiguration
@@ -45,6 +51,14 @@ class DashboardControllerTest {
 
 	@MockitoBean
 	private UserDetailsService userDetailsService;
+
+	@MockitoBean
+	private AlertaService alertaService;
+
+	@BeforeEach
+	void panelVacio() {
+		when(alertaService.panelInicio()).thenReturn(new PanelInicioDto(0, 0, 0, 0, 7, List.of(), List.of()));
+	}
 
 	@Test
 	void inicio_sinSesion_redirigeAlLogin() throws Exception {
