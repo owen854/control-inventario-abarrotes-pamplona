@@ -1,0 +1,56 @@
+# Producción en un servidor con Docker: aplicación, PostgreSQL y Caddy (HTTPS automático con Let's Encrypt).
+#   Levantar o actualizar:  docker compose -f compose.produccion.yaml up -d --build
+#   Ver el registro:        docker compose -f compose.produccion.yaml logs -f app
+#   Detener:                docker compose -f compose.produccion.yaml down     (los datos se conservan)
+# Las variables salen del archivo .env (copia de .env.example). Guía completa: docs/PUESTA_EN_MARCHA.md.
+# Usa un nombre de proyecto y volúmenes propios: no comparte datos con compose.yaml (desarrollo).
+name: inventario-produccion
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-inventario}
+      POSTGRES_USER: ${DB_USER:-inventario}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el archivo .env}
+      TZ: America/Bogota
+    # Sin puertos publicados: la base solo se alcanza desde la aplicación y desde scripts/respaldo.sh.
+    volumes:
+      - datos-postgres-produccion:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-inventario}
+      DB_USER: ${DB_USER:-inventario}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_USER_INICIAL: ${ADMIN_USER_INICIAL:-}
+      ADMIN_PASSWORD_INICIAL: ${ADMIN_PASSWORD_INICIAL:-}
+
+  # Recibe el tráfico en 80 y 443, obtiene y renueva el certificado del dominio y lo pasa a la aplicación.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: caddy reverse-proxy --from ${DOMINIO:?Defina DOMINIO en el archivo .env} --to app:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificados-caddy:/data
+
+volumes:
+  datos-postgres-produccion:
+  certificados-caddy:
