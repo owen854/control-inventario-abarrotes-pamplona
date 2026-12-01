@@ -21,20 +21,20 @@ docker run -d --name inventario --env-file .env \
 | `DB_URL` | Conexión JDBC completa. En producción reemplaza a `DB_PORT` y `DB_NAME`. |
 | `DB_USER`, `DB_PASSWORD` | Usuario y clave de PostgreSQL. |
 | `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL` | Primer administrador, solo si la base no tiene ninguno. Debe cambiar la clave en su primer ingreso. |
-| `SPRING_PROFILES_ACTIVE` | La imagen trae `prod`: HTTPS lo termina el proxy del proveedor y la aplicación respeta `X-Forwarded-Proto`. |
+| `SPRING_PROFILES_ACTIVE` | La imagen trae `prod`: HTTPS lo termina el proxy del proveedor y la aplicación respeta `X-Forwarded-Proto`. Con `prod`, la cookie de sesión solo viaja por HTTPS (`Secure`), así que el sistema debe usarse con `https://`. |
 
-**Comprobado (30/11/2026):** con el perfil `prod`, la imagen arranca en unos 8 s; Flyway crea el esquema en una base vacía o valida uno existente. Detrás de un proxy HTTPS redirige a `https://…/login` y envía la cabecera HSTS.
+**Comprobado (30/11/2026):**
+- Con el perfil `prod`, la imagen arranca en unos 8 s; Flyway crea el esquema en una base vacía o valida uno existente.
+- Detrás de un proxy HTTPS, redirige a `https://…/login`, envía la cabecera HSTS y marca la cookie de sesión como `Secure`.
 
 ## 2. Despliegue (5.2.1)
 
-Sigue pendiente elegir el proveedor de alojamiento (`docs/ARQUITECTURA.md` §10). Cuando esté elegido:
+Hay dos caminos, paso a paso, en `docs/PUESTA_EN_MARCHA.md` §3:
 
-1. Crear la base PostgreSQL 16 y el servicio de contenedor desde este repositorio (rama `main`).
-2. Definir las variables del punto 1 en el panel del proveedor, nunca en archivos versionados.
-3. Desplegar y entrar con el administrador inicial; cambiar su contraseña.
-4. Crear categorías y productos, y luego hacer la **Carga inicial** desde un CSV (menú Administración).
-5. Hacer el primer respaldo y la prueba de restauración (secciones 3 y 4) antes de empezar el piloto.
-6. Etiquetar el *release* `v1.0.0` en GitHub (hito H4).
+- **Servidor propio con Docker:** `compose.produccion.yaml` levanta tres servicios: la aplicación, PostgreSQL 16 sin puertos publicados y Caddy. Caddy recibe el tráfico en 80 y 443, obtiene y renueva el certificado de Let's Encrypt para `DOMINIO` y pasa las peticiones a la aplicación. Probado de punta a punta en local con `DOMINIO=localhost`.
+- **Plataforma con PostgreSQL gestionado:** el proveedor construye el `Dockerfile` y las variables del punto 1 se definen en su panel.
+
+Falta elegir el alojamiento (`docs/ARQUITECTURA.md` §10). Después siguen la carga inicial, el primer respaldo con su prueba de restauración y la etiqueta `v1.0.0` (hito H4).
 
 ## 3. Respaldo diario (RNF-10)
 
@@ -47,7 +47,9 @@ RETENCION_DIAS=45 scripts/respaldo.sh
 ```
 
 - **Conexión:** usa `DB_URL` (o `DB_HOST`, `DB_PORT`, `DB_NAME`), `DB_USER` y `DB_PASSWORD`, del entorno o del archivo `.env`.
-- **Herramientas:** por defecto usa `pg_dump` de la imagen `postgres:16-alpine` (Docker), que coincide con la versión del servidor. Con `PG_HERRAMIENTAS=local` usa las instaladas en el equipo, que deben ser versión 16 o superior.
+- **Herramientas:** por defecto usa `pg_dump` de la imagen `postgres:16-alpine` (Docker), que coincide con la versión del servidor. Hay dos alternativas:
+  - `PG_HERRAMIENTAS=compose` ejecuta las herramientas dentro del contenedor `db` de `compose.produccion.yaml`. Es la opción para el servidor propio, donde la base no publica puertos.
+  - `PG_HERRAMIENTAS=local` usa las herramientas instaladas en el equipo, que deben ser versión 16 o superior.
 - **En Windows**, se ejecuta desde Git Bash.
 - **Copia fuera del equipo:** los respaldos contienen los datos de la tienda. Durante el piloto, copia la carpeta a un segundo lugar (memoria USB o la unidad en la nube del equipo) al menos una vez por semana.
 

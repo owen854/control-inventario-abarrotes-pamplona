@@ -20,6 +20,7 @@ Sistema web para el **control de existencias y vencimientos** de una tienda de a
 | `docs/REQUISITOS.md` | Siempre que implementes una funcionalidad: RF, RNF, reglas de negocio (RN) y permisos. |
 | `docs/ARQUITECTURA.md` | Al crear clases, tablas, rutas o configuración: estructura, modelo de datos, flujos y seguridad. |
 | `docs/PLAN_DE_FASES.md` | Para saber qué sprint está en curso y qué entra en él. |
+| `docs/PUESTA_EN_MARCHA.md` | Para poner a correr el sistema: en tu computador, en un ensayo de producción o en el servidor del piloto. |
 | `docs/OPERACION.md` | Al construir la imagen Docker, desplegar, respaldar o restaurar la base de datos. |
 | `docs/MANUAL_DE_USUARIO.md` | Al cambiar una pantalla: el manual de la tienda debe seguir coincidiendo con ella. |
 
@@ -112,6 +113,7 @@ docker compose up -d                                   # PostgreSQL de desarroll
 ./mvnw test                                            # pruebas unitarias
 ./mvnw verify                                          # pruebas + integración + cobertura (lo que corre CI)
 docker build -t inventario .                           # imagen de producción (docs/OPERACION.md)
+docker compose -f compose.produccion.yaml up -d --build # producción: app + PostgreSQL + HTTPS (docs/PUESTA_EN_MARCHA.md)
 scripts/respaldo.sh                                    # respaldo de la base en ./respaldos (Git Bash en Windows)
 scripts/restaurar.sh respaldos/<archivo>.dump          # restaura en una base aparte y verifica
 ```

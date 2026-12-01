@@ -127,6 +127,7 @@ control-inventario-abarrotes-pamplona/
 │   └── test/java/com/tienda/inventario/
 │       ├── service/  controller/  repository/  (+)
 ├── compose.yaml        (+) PostgreSQL para desarrollo
+├── compose.produccion.yaml (+) aplicación + PostgreSQL + Caddy (HTTPS) en un servidor propio
 ├── Dockerfile          (+) imagen de producción en dos etapas (docs/OPERACION.md)
 ├── scripts/            (+) respaldo.sh y restaurar.sh (RNF-10)
 ├── .env.example        (+)
@@ -256,7 +257,8 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 - **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
 - **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta `./mvnw -B verify` con Java 17 en cada pull request hacia `main` y en cada push a `main`; las pruebas de integración usan Testcontainers con el Docker del ejecutor. Si fallan, guarda los reportes de `target/surefire-reports`. JaCoCo deja el reporte de cobertura en `target/site/jacoco` y `verify` falla si el paquete `service` baja del 70 % de líneas (RNF-08). Para que la integración se bloquee, hay que marcar el chequeo como obligatorio en la protección de `main`.
 - **Imagen Docker (RNF-09):** el `Dockerfile` compila con el Maven Wrapper y deja una imagen con el JRE 17, la aplicación en capas, un usuario sin privilegios y el perfil `prod`. Uso y variables en `docs/OPERACION.md`.
-- **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1). Pendiente del proveedor (§10).
+- **Producción en servidor propio:** `compose.produccion.yaml` reúne la aplicación, PostgreSQL 16 sin puertos publicados y Caddy, que da HTTPS automático con Let's Encrypt para `DOMINIO`. El perfil `prod` marca la cookie de sesión como `Secure` (RNF-05). Pasos en `docs/PUESTA_EN_MARCHA.md`.
+- **CD:** al integrar en `main`, el proveedor construye la imagen Docker y despliega (cumple "primer despliegue automático" del paquete 4.1.1). En un servidor propio, el despliegue es `git pull` más `docker compose -f compose.produccion.yaml up -d --build`. Pendiente de elegir el alojamiento (§10).
 - **Respaldo (RNF-10):** `scripts/respaldo.sh` (diario, `pg_dump`, 30 días de retención) y `scripts/restaurar.sh` (restaura en una base aparte y verifica que cada lote cuadre con sus movimientos). Procedimiento en `docs/OPERACION.md`.
 
 ---
