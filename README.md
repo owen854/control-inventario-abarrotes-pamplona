@@ -108,8 +108,9 @@ Cada tarea corresponde a un issue de GitHub que cita sus RF.
 ## 11. Comandos
 
 ```bash
+powershell -ExecutionPolicy Bypass -File scripts\iniciar-local.ps1   # todo el entorno local en un paso (Windows)
 docker compose up -d                                   # PostgreSQL de desarrollo
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # arrancar en http://localhost:8080
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # arrancar en http://localhost:8080 (con datos de demostración)
 ./mvnw test                                            # pruebas unitarias
 ./mvnw verify                                          # pruebas + integración + cobertura (lo que corre CI)
 docker build -t inventario .                           # imagen de producción (docs/OPERACION.md)
@@ -118,7 +119,7 @@ scripts/respaldo.sh                                    # respaldo de la base en 
 scripts/restaurar.sh respaldos/<archivo>.dump          # restaura en una base aparte y verifica
 ```
 
-En Windows usa `mvnw.cmd`. Las credenciales salen de `.env` (copia de `.env.example`); nunca las escribas en archivos versionados.
+En Windows usa `mvnw.cmd`. Las credenciales salen de `.env` (copia de `.env.example`); nunca las escribas en archivos versionados. Con el perfil `dev` la base se carga además con los datos de demostración de `src/main/resources/db/demo` (usuarios `lperez`, `dmorales` y `cruiz`; detalle en `docs/PUESTA_EN_MARCHA.md` §1.3). El script SQL completo de la base está en `base-de-datos/inventario_completo.sql`.
 
 ## 12. Nunca
 

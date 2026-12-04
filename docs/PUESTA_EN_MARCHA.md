@@ -10,32 +10,120 @@ Cómo poner a correr el sistema, desde el computador de un integrante hasta el s
 
 ---
 
-## 1. En tu computador, para desarrollo o demostración
+## 1. En tu computador (entorno local)
 
-**Requisitos:** Git, JDK 17 o superior (por ejemplo, Eclipse Temurin) y Docker Desktop abierto.
+**Requisitos:** Git, JDK 17 o superior (por ejemplo, Eclipse Temurin) y Docker Desktop.
 
-1. Clona el repositorio y entra en la carpeta:
-   ```powershell
-   git clone https://github.com/owen854/control-inventario-abarrotes-pamplona.git
-   cd control-inventario-abarrotes-pamplona
-   ```
-2. Crea tu archivo de configuración a partir de la plantilla. Luego ábrelo y cambia las claves: `ADMIN_PASSWORD_INICIAL` es la contraseña del primer administrador y `DB_PASSWORD` la de la base de datos.
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-3. Levanta PostgreSQL. Queda en el puerto 5433 y conserva los datos entre reinicios.
-   ```powershell
-   docker compose up -d
-   ```
-4. Arranca la aplicación (perfil `dev`). La primera vez descarga Maven y las dependencias, así que tarda unos minutos.
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-5. Abre <http://localhost:8080> y entra con `ADMIN_USER_INICIAL` y `ADMIN_PASSWORD_INICIAL`. El sistema pide cambiar esa contraseña en el primer ingreso.
+### 1.1 Arrancar en un paso
 
-Para detener la aplicación, presiona `Ctrl + C`. `docker compose down` detiene la base y conserva los datos; `docker compose down -v` **borra** todos los datos.
+Desde la carpeta del proyecto, en PowerShell:
 
-**Para revisar un cambio:** ejecuta `.\mvnw.cmd verify`. Corre las 203 pruebas y la regla de cobertura, lo mismo que el CI en cada PR.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\iniciar-local.ps1
+```
+
+El script hace todo en orden:
+
+1. Crea `.env` a partir de `.env.example` si no existe.
+2. Abre Docker Desktop si está cerrado y levanta PostgreSQL. Espera a que la base responda.
+3. Arranca la aplicación en <http://localhost:8080>. La primera vez descarga Maven y las dependencias, así que tarda unos minutos.
+
+Para detenerla, presiona `Ctrl + C`.
+
+**Paso a paso a mano** (lo mismo que hace el script): abre Docker Desktop y espera a que diga *Engine running*. Luego ejecuta:
+
+```powershell
+docker compose up -d
+```
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Si te sale `Connection to localhost:5433 refused`, es que la base no está corriendo: Docker Desktop está cerrado o faltó `docker compose up -d` (sección 6).
+
+### 1.2 Dónde van las credenciales: el archivo `.env`
+
+Todo se configura en **un solo archivo: `.env`**, en la raíz del proyecto. Lo leen dos programas:
+
+- **Docker Compose** (`compose.yaml`) lo lee para crear la base, el usuario y la clave de PostgreSQL.
+- **La aplicación** lo lee al arrancar (`spring.config.import=optional:file:.env` en `application.properties`) para conectarse con esos mismos datos.
+
+`.env.example` es **solo la plantilla** que está en git: nada lo lee. `.env` no se sube a git (está en `.gitignore`), así que cada integrante tiene el suyo.
+
+| Variable | Para qué | Valor típico en local |
+|---|---|---|
+| `DB_NAME` | Nombre de la base | `inventario` |
+| `DB_USER` | Usuario de PostgreSQL | `inventario` |
+| `DB_PASSWORD` | Clave de ese usuario | la que quieras |
+| `DB_PORT` | Puerto de la base en tu equipo | `5433` (Docker) o `5432` (PostgreSQL de Windows, sección 1.5) |
+| `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL` | Primer administrador, solo si la base no tiene ninguno | `admin` y una clave |
+| `DOMINIO` | Solo para la versión de producción (secciones 2 y 3) | `localhost` |
+
+No escribas credenciales en `application.properties` ni en otro archivo versionado: ese archivo solo trae valores por defecto (`${DB_PORT:5433}`…) que se reemplazan con los de `.env`.
+
+Ten en cuenta tres cosas:
+
+- **Arranca desde la carpeta del proyecto.** La aplicación busca `.env` en la carpeta desde la que se arranca. Si la ejecutas desde un IDE, configura esa carpeta como directorio de trabajo.
+- **Cambiar `DB_PASSWORD` cuando la base ya existe no cambia la clave real.** PostgreSQL toma la clave solo al crear la base por primera vez. Para cambiarla, haz una de estas dos cosas:
+  - entra a la base y ejecuta `ALTER USER inventario PASSWORD 'nueva';`, o
+  - borra y recrea la base con `docker compose down -v` (pierdes los datos; los de demostración se vuelven a cargar solos).
+- **`.env` también tiene variables de producción.** `DOMINIO` solo la usa la versión de producción.
+
+### 1.3 Usuarios y datos de demostración
+
+En local (perfil `dev`), al arrancar por primera vez, la aplicación crea la base sola y además carga datos de demostración:
+
+- **Esquema:** Flyway ejecuta las migraciones de `src/main/resources/db/migration`: tablas, índices, funciones, disparadores y parámetros.
+- **Datos de demostración:** después ejecuta `src/main/resources/db/demo/R__datos_de_demostracion.sql`. Son 7 categorías, 5 proveedores y 20 productos, con un mes de entradas, ventas, bajas y ajustes. Dejan alertas de cada tipo e historial para los indicadores PV y AG.
+
+Los datos de demostración se cargan **una sola vez por base**. En producción y en las pruebas **nunca se cargan**.
+
+| Usuario | Perfil | Contraseña |
+|---|---|---|
+| `lperez` (Luis Pérez) | Administrador | `Tienda2026` |
+| `dmorales` (Diana Morales) | Operador | `Tienda2026` |
+| `cruiz` (Carlos Ruiz) | Operador | `Tienda2026` |
+| `mtorres` (Marta Torres) | Operador desactivado: no puede ingresar | `Tienda2026` |
+
+Estas claves son solo para tu computador. El administrador de `ADMIN_USER_INICIAL` solo se crea si la base no tiene ningún administrador; con los datos de demostración ya existe `lperez`, así que en una base nueva entras con él.
+
+Para **volver a empezar desde cero**, ejecuta lo siguiente y vuelve a arrancar la aplicación: se recrea la base y se vuelven a cargar los datos de demostración, con fechas al día.
+
+```powershell
+docker compose down -v
+```
+
+### 1.4 Ver la base en pgAdmin
+
+La base del proyecto **vive dentro de Docker**, no en el PostgreSQL instalado en Windows. Para verla en pgAdmin, registra un servidor nuevo:
+
+- **General → Nombre:** `Inventario (Docker)`
+- **Conexión → Host:** `localhost` · **Puerto:** `5433` · **Base de mantenimiento:** el valor de `DB_NAME` · **Usuario** y **Contraseña:** los de `DB_USER` y `DB_PASSWORD` en `.env`
+
+Docker Desktop debe estar abierto. El servidor que pgAdmin trae registrado (puerto 5432) es el PostgreSQL de Windows: es otro servidor distinto.
+
+### 1.5 Usar el PostgreSQL instalado en Windows en lugar de Docker
+
+Si prefieres no depender de Docker, la aplicación funciona igual con tu PostgreSQL de Windows (16 o superior):
+
+1. En `.env`, pon `DB_PORT=5432`, y en `DB_USER` y `DB_PASSWORD` el usuario y la clave de esa instalación (por ejemplo, `postgres`).
+2. Arranca con `scripts\iniciar-local.ps1`. Con `DB_PORT=5432` no usa Docker: crea la base `DB_NAME` si no existe y arranca la aplicación. Sin el script, crea primero la base vacía en pgAdmin y luego ejecuta `.\mvnw.cmd spring-boot:run`.
+
+Las tablas y los datos de demostración los crea la aplicación, igual que con Docker.
+
+### 1.6 El script completo de la base
+
+`base-de-datos/inventario_completo.sql` es la base entera en un solo archivo:
+
+- tablas, índices, funciones y disparadores;
+- los datos de demostración;
+- el historial de Flyway.
+
+Sirve para revisarla o para cargarla a mano en una base **vacía**, con psql o con la herramienta de consultas de pgAdmin. La aplicación no lo necesita, porque crea la base sola.
+
+Si cambian las migraciones o los datos de demostración, regéneralo con `scripts/exportar-base.sh`, que trae las instrucciones en su encabezado.
+
+**Para revisar un cambio:** ejecuta `.\mvnw.cmd verify`. Corre todas las pruebas y la regla de cobertura, lo mismo que el CI en cada PR.
 
 ## 2. Ensayar la versión de producción en tu computador
 
@@ -173,7 +261,11 @@ Los contenedores se reinician solos si el servidor se reinicia (`restart: unless
 | `Defina DB_PASSWORD` o `Defina DOMINIO` al levantar | Falta esa variable en `.env`. |
 | El sitio no abre por HTTPS o Caddy reporta errores de certificado | El dominio todavía no apunta a la IP del servidor, o los puertos 80 y 443 están cerrados. Revisa con `docker compose -f compose.produccion.yaml logs caddy`. |
 | Se puede ingresar, pero la sesión se pierde enseguida | Se está entrando por HTTP. En producción la cookie de sesión solo viaja por HTTPS; usa siempre `https://`. |
-| Error de conexión a la base en desarrollo | Docker Desktop no está abierto, o `DB_PORT` en `.env` no coincide con el puerto de la base. |
+| `Connection to localhost:5433 refused` al arrancar en local | La base no está corriendo: Docker Desktop está cerrado o faltó `docker compose up -d`. Usa `scripts\iniciar-local.ps1`, que hace las dos cosas. Si usas el PostgreSQL de Windows, revisa que `DB_PORT` sea `5432`. |
+| Docker Desktop está abierto pero el motor no arranca y su registro dice `initializing Secrets Engine … engine.sock` | Quedó dañado un archivo de una sesión anterior. Sigue estos pasos: (1) cierra Docker Desktop desde el ícono de la bandeja (*Quit*); (2) renombra la carpeta `%LOCALAPPDATA%\docker-secrets-engine`, por ejemplo a `docker-secrets-engine.viejo`; (3) vuelve a abrir Docker Desktop. **No uses *Reset to factory defaults*: borra la base de datos.** |
+| `password authentication failed for user` | La clave de `.env` no es la de la base: se cambió `DB_PASSWORD` después de crearla (sección 1.2), o `DB_PORT` apunta a otro PostgreSQL. |
+| La aplicación arranca pero no encuentra `.env` (usuario o clave vacíos) | Se arrancó desde otra carpeta. Arranca desde la raíz del proyecto, o configúrala como directorio de trabajo en el IDE. |
+| En pgAdmin no aparece la base `inventario` | Estás mirando el PostgreSQL de Windows (puerto 5432). La base del proyecto está en Docker, en el puerto 5433 (sección 1.4). |
 | El puerto 8080 está ocupado en desarrollo | Otra aplicación lo usa. Ciérrala o arranca con `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"`. |
 
 ## 7. Lo que falta y no depende del código
