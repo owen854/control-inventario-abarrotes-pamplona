@@ -113,6 +113,7 @@ control-inventario-abarrotes-pamplona/
 │   │   │       └── ExistenciaInsuficienteException.java
 │   │   └── resources/
 │   │       ├── db/migration/                  (+) V1__esquema_inicial.sql, V2__disparadores.sql, V3__datos_iniciales.sql, …
+│   │       ├── db/demo/                       (+) R__datos_de_demostracion.sql (solo perfil dev)
 │   │       ├── templates/
 │   │       │   ├── fragments/  (layout, menú, alertas flash, paginación)
 │   │       │   ├── auth/  dashboard/  usuarios/(+)  categorias/(+)  proveedores/(+)
@@ -129,7 +130,8 @@ control-inventario-abarrotes-pamplona/
 ├── compose.yaml        (+) PostgreSQL para desarrollo
 ├── compose.produccion.yaml (+) aplicación + PostgreSQL + Caddy (HTTPS) en un servidor propio
 ├── Dockerfile          (+) imagen de producción en dos etapas (docs/OPERACION.md)
-├── scripts/            (+) respaldo.sh y restaurar.sh (RNF-10)
+├── scripts/            (+) iniciar-local.ps1, respaldo.sh y restaurar.sh (RNF-10), exportar-base.sh
+├── base-de-datos/      (+) inventario_completo.sql: la base completa en un script (esquema + datos de demostración)
 ├── .env.example        (+)
 ├── .gitignore
 ├── pom.xml, mvnw, mvnw.cmd
@@ -254,6 +256,8 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 - **Perfiles:** `dev` (PostgreSQL de `compose.yaml`, logs SQL) y `prod` (HTTPS detrás del proxy del proveedor, sin logs SQL).
 - **Variables de entorno:** `DB_NAME`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (o `DB_URL` completa en producción), `ADMIN_USER_INICIAL`, `ADMIN_PASSWORD_INICIAL`, `SPRING_PROFILES_ACTIVE` (por defecto `dev`). Plantilla en `.env.example`; `.env` en `.gitignore`. Docker Compose lee el mismo `.env`.
 - **Base de datos local:** con Docker (`docker compose up -d`, estándar del proyecto, puerto 5433) o con un PostgreSQL instalado en el equipo (puerto 5432). Nunca comparten puerto; `DB_PORT` en `.env` elige a cuál se conecta la aplicación. En los dos casos las tablas las crea Flyway al arrancar.
+- **Datos de demostración (solo `dev`):** `application-dev.properties` agrega `classpath:db/demo` a Flyway. `R__datos_de_demostracion.sql` crea usuarios, catálogo y un mes de movimientos con los mismos disparadores de V2. Se carga una sola vez por base: lo marca el parámetro `datos_demostracion`. Producción no lo carga, y las pruebas tampoco: `PostgresDePruebaConfig` deja solo `db/migration`. `DatosDemostracionTest` verifica que carga completo y que cuadra. `base-de-datos/inventario_completo.sql` es la exportación de una base recién creada con el perfil `dev` (`scripts/exportar-base.sh`).
+- **Arranque local:** `scripts/iniciar-local.ps1` crea `.env` si falta, abre Docker Desktop y levanta `compose.yaml` (o, con `DB_PORT=5432`, crea la base en el PostgreSQL de Windows), y arranca la aplicación.
 - **Zona horaria:** `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` en base de datos y presentación en `America/Bogota` mediante el `Clock` y formateadores.
 - **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta `./mvnw -B verify` con Java 17 en cada pull request hacia `main` y en cada push a `main`; las pruebas de integración usan Testcontainers con el Docker del ejecutor. Si fallan, guarda los reportes de `target/surefire-reports`. JaCoCo deja el reporte de cobertura en `target/site/jacoco` y `verify` falla si el paquete `service` baja del 70 % de líneas (RNF-08). Para que la integración se bloquee, hay que marcar el chequeo como obligatorio en la protección de `main`.
 - **Imagen Docker (RNF-09):** el `Dockerfile` compila con el Maven Wrapper y deja una imagen con el JRE 17, la aplicación en capas, un usuario sin privilegios y el perfil `prod`. Uso y variables en `docs/OPERACION.md`.
