@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="870" viewBox="0 0 1540 870">
+<title>BPMN del proceso actual de control de existencias y vencimientos</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1540" height="870" fill="#ffffff"/>
+<rect x="20" y="20" width="1500" height="60" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.5" />
+<text x="770.0" y="55.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#222222" text-anchor="middle">Proveedor</text>
+<rect x="20" y="110" width="1500" height="650" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.5" />
+<rect x="20" y="110" width="30" height="650" rx="0" ry="0" fill="#f3f3f3" stroke="#333333" stroke-width="1.5" />
+<text x="40" y="435.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#222222" text-anchor="middle" transform="rotate(-90 40 435.0)">Tienda de abarrotes</text>
+<rect x="20" y="790" width="1500" height="60" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.5" />
+<text x="770.0" y="825.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#222222" text-anchor="middle">Cliente</text>
+<rect x="50" y="110" width="1470" height="330" rx="0" ry="0" fill="none" stroke="#333333" stroke-width="1.2" />
+<rect x="50" y="110" width="30" height="330" rx="0" ry="0" fill="#fafafa" stroke="#333333" stroke-width="1.2" />
+<text x="70" y="275.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle" transform="rotate(-90 70 275.0)">Propietario</text>
+<rect x="50" y="440" width="1470" height="320" rx="0" ry="0" fill="none" stroke="#333333" stroke-width="1.2" />
+<rect x="50" y="440" width="30" height="320" rx="0" ry="0" fill="#fafafa" stroke="#333333" stroke-width="1.2" />
+<text x="70" y="600.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222222" text-anchor="middle" transform="rotate(-90 70 600.0)">Empleado</text>
+<polyline points="330,184 352,340" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="245" y="140" width="250" height="44" rx="0" ry="0" fill="#fffdf5" stroke="none" stroke-width="0" />
+<polyline points="255,140 245,140 245,184 255,184" fill="none" stroke="#777777" stroke-width="1.3"/>
+<text x="253" y="159.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">Los registros manuales no coinciden con lo</text>
+<text x="253" y="172.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">que hay en estantes y bodega</text>
+<polyline points="170,249 215,340" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="90" y="205" width="230" height="44" rx="0" ry="0" fill="#fffdf5" stroke="none" stroke-width="0" />
+<polyline points="100,205 90,205 90,249 100,249" fill="none" stroke="#777777" stroke-width="1.3"/>
+<text x="98" y="224.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">Consultar una existencia obliga a ir al</text>
+<text x="98" y="237.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">estante o a la bodega</text>
+<polyline points="1000,585 1050,550" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="800" y="585" width="250" height="44" rx="0" ry="0" fill="#fffdf5" stroke="none" stroke-width="0" />
+<polyline points="810,585 800,585 800,629 810,629" fill="none" stroke="#777777" stroke-width="1.3"/>
+<text x="808" y="604.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">Las entradas no registran el lote ni la fecha de</text>
+<text x="808" y="617.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">vencimiento</text>
+<polyline points="600,680 549,680" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="600" y="658" width="240" height="44" rx="0" ry="0" fill="#fffdf5" stroke="none" stroke-width="0" />
+<polyline points="610,658 600,658 600,702 610,702" fill="none" stroke="#777777" stroke-width="1.3"/>
+<text x="608" y="677.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">El agotamiento no se registra: no queda</text>
+<text x="608" y="690.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">evidencia de la demanda no atendida</text>
+<polyline points="920,255 920,205" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="830" y="255" width="160" height="58" rx="0" ry="0" fill="#fffdf5" stroke="none" stroke-width="0" />
+<polyline points="840,255 830,255 830,313 840,313" fill="none" stroke="#777777" stroke-width="1.3"/>
+<text x="838" y="274.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">Revisión manual: algunos</text>
+<text x="838" y="287.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">vencidos pasan</text>
+<text x="838" y="301.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#444444" text-anchor="start" font-style="italic">desapercibidos</text>
+<polyline points="140,370 175,370" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="275,370 310,370" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="410,370 440,370" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="460,350 460,299" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="456.7" y="313.6" width="18.6" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="466" y="324" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">No</text>
+<polyline points="480,370 515,370" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="488.9" y="351.6" width="16.2" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="497" y="362" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Sí</text>
+<polyline points="565,400 565,520 685,520" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="715,520 745,520" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="845,520 880,520" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="980,520 1015,520" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1115,520 1200,520 1200,400" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1250,370 1286,370" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="140,680 175,680" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="275,680 310,680" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="330,660 330,600 380,600" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="333.9" y="621.5" width="16.2" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="342" y="632" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Sí</text>
+<polyline points="350,680 380,680" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="355.7" y="661.5" width="18.6" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="365" y="672" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">No</text>
+<polyline points="480,600 521,600" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="480,680 521,680" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="835,175 870,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="970,175 1020,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1060,175 1110,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="1059.4" y="155.6" width="51.2" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="1085" y="166" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Vencidos</text>
+<polyline points="1040,195 1040,265 1110,265" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="1043" y="215.6" width="97.2" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="1046" y="226" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">Próximos a vencer</text>
+<polyline points="1040,155 1040,128 1400,128 1400,155" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<rect x="1054.3" y="113.5" width="45.4" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="1077" y="124" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Ninguno</text>
+<polyline points="1210,175 1245,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1345,175 1380,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1210,265 1400,265 1400,195" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="1420,175 1451,175" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#flecha)"/>
+<polyline points="565,340 565,80" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-start="url(#mensaje_inicio)" marker-end="url(#mensaje_fin)"/>
+<rect x="569" y="85.5" width="39.5" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="572" y="96" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">Pedido</text>
+<polyline points="700,80 700,505" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-start="url(#mensaje_inicio)" marker-end="url(#mensaje_fin)"/>
+<rect x="704" y="85.5" width="103.0" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="707" y="96" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">Mercancía y factura</text>
+<polyline points="125,790 125,695" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-start="url(#mensaje_inicio)" marker-end="url(#mensaje_fin)"/>
+<rect x="129" y="766.5" width="49.8" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="132" y="777" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">Solicitud</text>
+<polyline points="430,710 430,790" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-start="url(#mensaje_inicio)" marker-end="url(#mensaje_fin)"/>
+<rect x="434" y="766.5" width="97.4" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="437" y="777" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">No hay el producto</text>
+<circle cx="125.0" cy="370.0" r="15.0" fill="#ffffff" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="125.0" cy="370.0" r="9" fill="#ffffff" stroke="#333333" stroke-width="1.1"/>
+<polyline points="132.0,370.0 133.6,370.0" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="131.06217782649108,373.5 132.44781847254617,374.3" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="128.5,376.06217782649105 129.3,377.44781847254615" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="125.0,377.0 125.0,378.6" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="121.5,376.06217782649105 120.7,377.44781847254615" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="118.93782217350893,373.5 117.55218152745383,374.3" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="118.0,370.0 116.4,370.0" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="118.93782217350893,366.5 117.55218152745383,365.7" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="121.5,363.93782217350895 120.7,362.55218152745385" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="125.0,363.0 125.0,361.4" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="128.5,363.93782217350895 129.3,362.55218152745385" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="131.06217782649108,366.5 132.44781847254617,365.7" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="125.0,370.0 125.0,364.0" fill="none" stroke="#333333" stroke-width="1.1"/>
+<polyline points="125.0,370.0 129.5,371.5" fill="none" stroke="#333333" stroke-width="1.1"/>
+<text x="125.0" y="408.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Día de pedido</text>
+<rect x="175" y="340" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="225.0" y="367.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Revisar estantes</text>
+<text x="225.0" y="381.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">y bodega</text>
+<rect x="310" y="340" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="360.0" y="360.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Consultar</text>
+<text x="360.0" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">cuaderno y hoja</text>
+<text x="360.0" y="388.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">de cálculo</text>
+<polygon points="460.0,350 480,370.0 460.0,390 440,370.0" fill="#FFF4CC" stroke="#9A7500" stroke-width="1.5"/>
+<polyline points="453.0,363.0 467.0,377.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<polyline points="453.0,377.0 467.0,363.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<text x="460.0" y="406.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">¿Hay productos por</text>
+<text x="460.0" y="419.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">reponer?</text>
+<circle cx="460.0" cy="285.0" r="14.0" fill="#ffffff" stroke="#B71C1C" stroke-width="3.4"/>
+<text x="515.0" y="289.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Sin pedido</text>
+<rect x="515" y="340" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="565.0" y="367.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Hacer el pedido</text>
+<text x="565.0" y="381.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">al proveedor</text>
+<circle cx="700.0" cy="520.0" r="15.0" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<circle cx="700.0" cy="520.0" r="12.0" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<rect x="692.0" y="514.5" width="16" height="11" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.1" />
+<polyline points="692.0,514.5 700.0,521.0 708.0,514.5" fill="none" stroke="#333333" stroke-width="1.1"/>
+<text x="686.0" y="552.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Llega la mercancía</text>
+<rect x="745" y="490" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="795.0" y="510.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Recibir y</text>
+<text x="795.0" y="524.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">verificar la</text>
+<text x="795.0" y="538.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">mercancía</text>
+<rect x="880" y="490" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="930.0" y="503.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Ubicar la</text>
+<text x="930.0" y="517.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">mercancía en</text>
+<text x="930.0" y="531.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">estantes y</text>
+<text x="930.0" y="545.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">bodega</text>
+<rect x="1015" y="490" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="1065.0" y="517.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Anotar la entrada</text>
+<text x="1065.0" y="531.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">en el cuaderno</text>
+<rect x="1150" y="340" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="1200.0" y="360.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Pasar las</text>
+<text x="1200.0" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">entradas a la</text>
+<text x="1200.0" y="388.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">hoja de cálculo</text>
+<circle cx="1300.0" cy="370.0" r="14.0" fill="#ffffff" stroke="#B71C1C" stroke-width="3.4"/>
+<text x="1300.0" y="407.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Mercancía registrada</text>
+<circle cx="125.0" cy="680.0" r="15.0" fill="#ffffff" stroke="#2E7D32" stroke-width="1.8"/>
+<rect x="117.0" y="674.5" width="16" height="11" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.1" />
+<polyline points="117.0,674.5 125.0,681.0 133.0,674.5" fill="none" stroke="#333333" stroke-width="1.1"/>
+<text x="125.0" y="638.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">El cliente pide un</text>
+<text x="125.0" y="651.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">producto</text>
+<rect x="175" y="650" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="225.0" y="670.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Buscar el</text>
+<text x="225.0" y="684.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">producto en</text>
+<text x="225.0" y="698.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">estantes</text>
+<polygon points="330.0,660 350,680.0 330.0,700 310,680.0" fill="#FFF4CC" stroke="#9A7500" stroke-width="1.5"/>
+<polyline points="323.0,673.0 337.0,687.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<polyline points="323.0,687.0 337.0,673.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<text x="330.0" y="723.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">¿Hay existencia?</text>
+<rect x="380" y="570" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="430.0" y="590.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Entregar el</text>
+<text x="430.0" y="604.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">producto y</text>
+<text x="430.0" y="618.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">cobrar</text>
+<circle cx="535.0" cy="600.0" r="14.0" fill="#ffffff" stroke="#B71C1C" stroke-width="3.4"/>
+<text x="535.0" y="630.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Venta realizada</text>
+<rect x="380" y="650" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="430.0" y="677.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Informar que no</text>
+<text x="430.0" y="691.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">hay el producto</text>
+<circle cx="535.0" cy="680.0" r="14.0" fill="#ffffff" stroke="#B71C1C" stroke-width="3.4"/>
+<text x="535.0" y="710.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Venta perdida</text>
+<circle cx="820.0" cy="175.0" r="15.0" fill="#ffffff" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="820.0" cy="175.0" r="9" fill="#ffffff" stroke="#333333" stroke-width="1.1"/>
+<polyline points="827.0,175.0 828.6,175.0" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="826.062177826491,178.5 827.4478184725461,179.3" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="823.5,181.06217782649108 824.3,182.44781847254617" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="820.0,182.0 820.0,183.6" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="816.5,181.06217782649108 815.7,182.44781847254617" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="813.937822173509,178.5 812.5521815274539,179.3" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="813.0,175.0 811.4,175.0" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="813.937822173509,171.5 812.5521815274539,170.7" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="816.5,168.93782217350892 815.7,167.55218152745383" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="820.0,168.0 820.0,166.4" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="823.5,168.93782217350892 824.3,167.55218152745383" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="826.062177826491,171.5 827.4478184725461,170.7" fill="none" stroke="#333333" stroke-width="0.8"/>
+<polyline points="820.0,175.0 820.0,169.0" fill="none" stroke="#333333" stroke-width="1.1"/>
+<polyline points="820.0,175.0 824.5,176.5" fill="none" stroke="#333333" stroke-width="1.1"/>
+<text x="820.0" y="207.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Revisión semanal</text>
+<rect x="870" y="145" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="920.0" y="172.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Revisar fechas</text>
+<text x="920.0" y="186.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">de vencimiento</text>
+<polygon points="1040.0,155 1060,175.0 1040.0,195 1020,175.0" fill="#FFF4CC" stroke="#9A7500" stroke-width="1.5"/>
+<polyline points="1033.0,168.0 1047.0,182.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<polyline points="1033.0,182.0 1047.0,168.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<text x="1004.0" y="140.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">¿Qué se</text>
+<text x="1004.0" y="153.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">encontró?</text>
+<rect x="1110" y="145" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="1160.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Retirar y</text>
+<text x="1160.0" y="179.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">desechar los</text>
+<text x="1160.0" y="193.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">vencidos</text>
+<rect x="1245" y="145" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="1295.0" y="172.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Anotar la baja en</text>
+<text x="1295.0" y="186.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">el cuaderno</text>
+<rect x="1110" y="235" width="100" height="60" rx="9" ry="9" fill="#E8F1FB" stroke="#1F4E79" stroke-width="1.5" />
+<text x="1160.0" y="255.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Ubicar al frente</text>
+<text x="1160.0" y="269.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">los próximos a</text>
+<text x="1160.0" y="283.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">vencer</text>
+<polygon points="1400.0,155 1420,175.0 1400.0,195 1380,175.0" fill="#FFF4CC" stroke="#9A7500" stroke-width="1.5"/>
+<polyline points="1393.0,168.0 1407.0,182.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<polyline points="1393.0,182.0 1407.0,168.0" fill="none" stroke="#9A7500" stroke-width="2.4"/>
+<circle cx="1465.0" cy="175.0" r="14.0" fill="#ffffff" stroke="#B71C1C" stroke-width="3.4"/>
+<text x="1466.0" y="207.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">Revisión terminada</text>
+</svg>

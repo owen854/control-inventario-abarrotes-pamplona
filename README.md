@@ -23,6 +23,7 @@ Sistema web para el **control de existencias y vencimientos** de una tienda de a
 | `docs/PUESTA_EN_MARCHA.md` | Para poner a correr el sistema: en tu computador, en un ensayo de producción o en el servidor del piloto. |
 | `docs/OPERACION.md` | Al construir la imagen Docker, desplegar, respaldar o restaurar la base de datos. |
 | `docs/MANUAL_DE_USUARIO.md` | Al cambiar una pantalla: el manual de la tienda debe seguir coincidiendo con ella. |
+| `docs/documentacion-tecnica/` | Para el documento del trabajo de grado: caracterización y BPMN, casos de uso, flujo de datos, diseño, modelo de datos, construcción y pruebas, con sus figuras. Si cambias el modelo, una ruta o un flujo, actualiza la figura en `diagramas/generar_diagramas.py`. |
 
 El anteproyecto en Word no está en el repositorio y no lo necesitas. Si un requisito no está en `docs/`, no lo inventes: pregunta.
 
