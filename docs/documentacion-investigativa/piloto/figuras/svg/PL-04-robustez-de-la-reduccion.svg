@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430">
+<title>Reducción de PV y AG en 1 000 repeticiones de la simulación</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1000" height="430" fill="#ffffff"/>
+<text x="20" y="30" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="start">Reducción de PV (%)</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#191919" text-anchor="start">Cumple la meta (≥ 30 %) en el 78 % de las repeticiones</text>
+<polyline points="60,320.0 450,320.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="54" y="324.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">0</text>
+<polyline points="60,262.5 450,262.5" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="54" y="266.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">50</text>
+<polyline points="60,205.0 450,205.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="54" y="209.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">100</text>
+<polyline points="60,147.5 450,147.5" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="54" y="151.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">150</text>
+<polyline points="60,90.0 450,90.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="54" y="94.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">200</text>
+<path d="M61.0,320 V317.25 Q61.0,314.25 64.0,314.25 H75.5 Q78.5,314.25 78.5,317.25 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M80.5,320 V320.0 Q80.5,318.85 81.65,318.85 H96.85 Q98.0,318.85 98.0,320.0 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M100.0,320 V319.55 Q100.0,316.55 103.0,316.55 H114.5 Q117.5,316.55 117.5,319.55 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M119.5,320 V319.55 Q119.5,316.55 122.5,316.55 H134.0 Q137.0,316.55 137.0,319.55 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M139.0,320 V316.1 Q139.0,313.1 142.0,313.1 H153.5 Q156.5,313.1 156.5,316.1 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M158.5,320 V317.25 Q158.5,314.25 161.5,314.25 H173.0 Q176.0,314.25 176.0,317.25 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M178.0,320 V312.65 Q178.0,309.65 181.0,309.65 H192.5 Q195.5,309.65 195.5,312.65 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M197.5,320 V317.25 Q197.5,314.25 200.5,314.25 H212.0 Q215.0,314.25 215.0,317.25 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M217.0,320 V305.75 Q217.0,302.75 220.0,302.75 H231.5 Q234.5,302.75 234.5,305.75 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M236.5,320 V303.45 Q236.5,300.45 239.5,300.45 H251.0 Q254.0,300.45 254.0,303.45 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M256.0,320 V285.05 Q256.0,282.05 259.0,282.05 H270.5 Q273.5,282.05 273.5,285.05 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M275.5,320 V268.95 Q275.5,265.95 278.5,265.95 H290.0 Q293.0,265.95 293.0,268.95 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M295.0,320 V235.6 Q295.0,232.6 298.0,232.6 H309.5 Q312.5,232.6 312.5,235.6 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M314.5,320 V191.9 Q314.5,188.9 317.5,188.9 H329.0 Q332.0,188.9 332.0,191.9 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M334.0,320 V170.05 Q334.0,167.05 337.0,167.05 H348.5 Q351.5,167.05 351.5,170.05 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M353.5,320 V122.9 Q353.5,119.9 356.5,119.9 H368.0 Q371.0,119.9 371.0,122.9 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M373.0,320 V121.75 Q373.0,118.75 376.0,118.75 H387.5 Q390.5,118.75 390.5,121.75 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M392.5,320 V176.95 Q392.5,173.95 395.5,173.95 H407.0 Q410.0,173.95 410.0,176.95 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M412.0,320 V274.7 Q412.0,271.7 415.0,271.7 H426.5 Q429.5,271.7 429.5,274.7 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M431.5,320 V311.5 Q431.5,308.5 434.5,308.5 H446.0 Q449.0,308.5 449.0,311.5 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="60.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">≤ −100 %</text>
+<text x="157.5" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">−50 %</text>
+<text x="255.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">0 %</text>
+<text x="352.5" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">50 %</text>
+<text x="450.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">100 %</text>
+<text x="255.0" y="360" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">Reducción respecto a la línea base de la misma repetición</text>
+<polyline points="313.5,68 313.5,320" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="307.5" y="64" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#191919" text-anchor="end">meta</text>
+<polyline points="336.31499999999994,82 336.31499999999994,320" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="342.31499999999994" y="78" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="start">medido: 41,7 %</text>
+<polyline points="60,320 450,320" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+<text x="26" y="205.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="middle" transform="rotate(-90 26 205.0)">Repeticiones</text>
+<text x="470" y="30" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="start">Reducción de AG (%)</text>
+<text x="470" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#191919" text-anchor="start">Cumple la meta (≥ 40 %) en el 74 % de las repeticiones</text>
+<polyline points="510,320.0 900,320.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="324.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">0</text>
+<polyline points="510,274.0 900,274.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="278.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">50</text>
+<polyline points="510,228.0 900,228.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="232.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">100</text>
+<polyline points="510,182.0 900,182.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="186.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">150</text>
+<polyline points="510,136.0 900,136.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="140.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">200</text>
+<polyline points="510,90.0 900,90.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="504" y="94.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">250</text>
+<path d="M511.0,320 V317.48 Q511.0,314.48 514.0,314.48 H525.5 Q528.5,314.48 528.5,317.48 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<polyline points="530.5,320 548.0,320" fill="none" stroke="#b4b4b4" stroke-width="2"/>
+<path d="M550.0,320 V320.0 Q550.0,318.16 551.84,318.16 H565.66 Q567.5,318.16 567.5,320.0 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M569.5,320 V320.0 Q569.5,318.16 571.34,318.16 H585.16 Q587.0,318.16 587.0,320.0 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M589.0,320 V320.0 Q589.0,319.08 589.92,319.08 H605.58 Q606.5,319.08 606.5,320.0 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M608.5,320 V318.4 Q608.5,315.4 611.5,315.4 H623.0 Q626.0,315.4 626.0,318.4 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M628.0,320 V314.72 Q628.0,311.72 631.0,311.72 H642.5 Q645.5,311.72 645.5,314.72 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M647.5,320 V320.0 Q647.5,318.16 649.34,318.16 H663.16 Q665.0,318.16 665.0,320.0 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M667.0,320 V317.48 Q667.0,314.48 670.0,314.48 H681.5 Q684.5,314.48 684.5,317.48 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<polyline points="686.5,320 704.0,320" fill="none" stroke="#b4b4b4" stroke-width="2"/>
+<path d="M706.0,320 V280.68 Q706.0,277.68 709.0,277.68 H720.5 Q723.5,277.68 723.5,280.68 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M725.5,320 V281.6 Q725.5,278.6 728.5,278.6 H740.0 Q743.0,278.6 743.0,281.6 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M745.0,320 V261.36 Q745.0,258.36 748.0,258.36 H759.5 Q762.5,258.36 762.5,261.36 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M764.5,320 V259.52 Q764.5,256.52 767.5,256.52 H779.0 Q782.0,256.52 782.0,259.52 V320 Z" fill="#b4b4b4" stroke="none" stroke-width="0"/>
+<path d="M784.0,320 V237.44 Q784.0,234.44 787.0,234.44 H798.5 Q801.5,234.44 801.5,237.44 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M803.5,320 V126.12 Q803.5,123.12 806.5,123.12 H818.0 Q821.0,123.12 821.0,126.12 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M823.0,320 V170.28 Q823.0,167.28 826.0,167.28 H837.5 Q840.5,167.28 840.5,170.28 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M842.5,320 V204.32 Q842.5,201.32 845.5,201.32 H857.0 Q860.0,201.32 860.0,204.32 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M862.0,320 V230.07999999999998 Q862.0,227.07999999999998 865.0,227.07999999999998 H876.5 Q879.5,227.07999999999998 879.5,230.07999999999998 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<path d="M881.5,320 V288.96 Q881.5,285.96 884.5,285.96 H896.0 Q899.0,285.96 899.0,288.96 V320 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="510.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">≤ −100 %</text>
+<text x="607.5" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">−50 %</text>
+<text x="705.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">0 %</text>
+<text x="802.5" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">50 %</text>
+<text x="900.0" y="338" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">100 %</text>
+<text x="705.0" y="360" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">Reducción respecto a la línea base de la misma repetición</text>
+<polyline points="783.0,68 783.0,320" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="789.0" y="64" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#191919" text-anchor="start">meta</text>
+<polyline points="769.9350000000001,82 769.9350000000001,320" fill="none" stroke="#191919" stroke-width="2"/>
+<text x="763.9350000000001" y="78" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="end">medido: 33,3 %</text>
+<polyline points="510,320 900,320" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+<text x="476" y="205.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="middle" transform="rotate(-90 476 205.0)">Repeticiones</text>
+<text x="20" y="410" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">Cada repetición simula la línea base y el piloto con semillas nuevas (mismo modelo y supuestos). Barras azules: repeticiones que cumplen la meta.</text>
+</svg>

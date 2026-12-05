@@ -1,0 +1,4 @@
+﻿periodo;desde;hasta;vendible_inicial_perecederos;entradas_perecederos;unidades_disponibles;unidades_dadas_de_baja_por_vencimiento;pv_pct;episodios_de_agotamiento_con_demanda_no_atendida;ag_por_semana
+Semana 1;21/09/2026;27/09/2026;130;622;752;47;6,3;5;5
+Semana 2;28/09/2026;04/10/2026;165;576;741;17;2,3;1;1
+Línea base (14 días);21/09/2026;04/10/2026;130;1198;1328;64;4,8;6;3,0

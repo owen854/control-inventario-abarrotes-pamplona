@@ -1,0 +1,16 @@
+﻿n;fecha;hora;usuario;repeticion;tarea;producto;donde_se_consulta;tiempo_s;primera_cantidad_informada;cantidad_verificada;primera_respuesta_correcta;intentos
+1;22/09/2026;10:33;Propietario;1;T5;Tomate chonto;Canasta del exhibidor (se pesa);86;15;15;sí;1
+2;22/09/2026;12:07;Empleado 1;1;T5;Tomate chonto;Canasta del exhibidor (se pesa);110;15;15;sí;1
+3;22/09/2026;15:19;Empleado 2;1;T3;Huevos AA x 30;Estante;37;27;27;sí;1
+4;24/09/2026;09:07;Propietario;2;T2;Arroz blanco;Estante y bulto de la bodega (se pesa);74;72;72;sí;1
+5;24/09/2026;12:32;Empleado 1;2;T2;Arroz blanco;Estante y bulto de la bodega (se pesa);243;86;69;no;2
+6;24/09/2026;14:36;Empleado 2;2;T4;Café molido 250 g;Estante, bodega y cuaderno;113;1;1;sí;1
+7;28/09/2026;09:52;Empleado 2;3;T2;Arroz blanco;Estante y bulto de la bodega (se pesa);158;120;120;sí;1
+8;28/09/2026;14:53;Propietario;3;T3;Huevos AA x 30;Estante;55;8;8;sí;1
+9;28/09/2026;15:57;Empleado 1;3;T3;Huevos AA x 30;Estante;47;8;8;sí;1
+10;30/09/2026;15:23;Empleado 1;4;T1;Leche entera 1 L;Nevera y canastas de la bodega;71;91;91;sí;1
+11;30/09/2026;15:26;Empleado 2;4;T1;Leche entera 1 L;Nevera y canastas de la bodega;120;91;91;sí;1
+12;30/09/2026;17:05;Propietario;4;T1;Leche entera 1 L;Nevera y canastas de la bodega;45;87;87;sí;1
+13;02/10/2026;12:07;Empleado 2;5;T5;Tomate chonto;Canasta del exhibidor (se pesa);186;25;19;no;2
+14;02/10/2026;13:24;Empleado 1;5;T4;Café molido 250 g;Estante, bodega y cuaderno;50;15;15;sí;1
+15;02/10/2026;15:13;Propietario;5;T4;Café molido 250 g;Estante, bodega y cuaderno;119;21;15;no;2

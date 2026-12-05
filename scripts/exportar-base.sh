@@ -21,7 +21,7 @@ trap 'rm -f "$parcial"' EXIT
 -- Generada el $(date +%d/%m/%Y) con scripts/exportar-base.sh a partir de la base '$BASE'.
 --
 -- Contiene: las tablas, índices, funciones y disparadores de las migraciones
--- V1 a V3 (src/main/resources/db/migration), los datos de demostración
+-- V1 a V4 (src/main/resources/db/migration), los datos de demostración
 -- (src/main/resources/db/demo) y el historial de Flyway.
 --
 -- La aplicación NO necesita este archivo: crea y actualiza la base sola con

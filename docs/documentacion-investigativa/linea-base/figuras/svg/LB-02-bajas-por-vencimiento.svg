@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="502" viewBox="0 0 1000 502">
+<title>Unidades dadas de baja por vencimiento por producto y semana</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1000" height="502" fill="#ffffff"/>
+<rect x="20" y="15" width="12" height="12" rx="3" ry="3" fill="#257de0" stroke="none" stroke-width="0" />
+<text x="38" y="25" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="start">Semana 1 (21/09 a 27/09): PV = 6,3 %</text>
+<rect x="292.4999999999999" y="15" width="12" height="12" rx="3" ry="3" fill="#f47230" stroke="none" stroke-width="0" />
+<text x="310.4999999999999" y="25" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="start">Semana 2 (28/09 a 04/10): PV = 2,3 %</text>
+<polyline points="250.0,64 250.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="250.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">0</text>
+<polyline points="380.0,64 380.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="380.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">5</text>
+<polyline points="510.0,64 510.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="510.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">10</text>
+<polyline points="640.0,64 640.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="640.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">15</text>
+<polyline points="770.0,64 770.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="770.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">20</text>
+<polyline points="900.0,64 900.0,438" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="900.0" y="456" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="middle">25</text>
+<text x="575.0" y="480" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#666666" text-anchor="middle">Unidades dadas de baja por vencimiento (unidad de venta de cada producto)</text>
+<text x="238" y="94" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Leche entera 1 L (und)</text>
+<path d="M250,76 H870.0 Q874.0,76 874.0,80 V88 Q874.0,92 870.0,92 H250 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="880.0" y="88.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">24</text>
+<text x="256.0" y="106.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<text x="238" y="140" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Salchichón 450 g (und)</text>
+<path d="M250,122 H610.0 Q614.0,122 614.0,126 V134 Q614.0,138 610.0,138 H250 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="620.0" y="134.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">14</text>
+<text x="256.0" y="152.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<text x="238" y="186" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Arepas de maíz x 10 (und)</text>
+<path d="M250,168 H272.0 Q276.0,168 276.0,172 V180 Q276.0,184 272.0,184 H250 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="282.0" y="180.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">1</text>
+<path d="M250,186 H376.0 Q380.0,186 380.0,190 V198 Q380.0,202 376.0,202 H250 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="386.0" y="198.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">5</text>
+<text x="238" y="232" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Pan tajado 500 g (und)</text>
+<text x="256.0" y="226.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<path d="M250,232 H402.0 Q406.0,232 406.0,236 V244 Q406.0,248 402.0,248 H250 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="412.0" y="244.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">6</text>
+<text x="238" y="278" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Tomate chonto (lb)</text>
+<path d="M250,260 H376.0 Q380.0,260 380.0,264 V272 Q380.0,276 376.0,276 H250 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="386.0" y="272.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">5</text>
+<text x="256.0" y="290.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<text x="238" y="324" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Cebolla cabezona (lb)</text>
+<text x="256.0" y="318.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<path d="M250,324 H350.0 Q354.0,324 354.0,328 V336 Q354.0,340 350.0,340 H250 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="360.0" y="336.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">4</text>
+<text x="238" y="370" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Huevos AA x 30 (und)</text>
+<path d="M250,352 H324.0 Q328.0,352 328.0,356 V364 Q328.0,368 324.0,368 H250 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="334.0" y="364.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">3</text>
+<text x="256.0" y="382.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<text x="238" y="416" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="end">Yogur de fresa 1 L (und)</text>
+<text x="256.0" y="410.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">0</text>
+<path d="M250,416 H298.0 Q302.0,416 302.0,420 V428 Q302.0,432 298.0,432 H250 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="308.0" y="428.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">2</text>
+<polyline points="250,64 250,438" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

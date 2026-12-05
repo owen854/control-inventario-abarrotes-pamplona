@@ -228,7 +228,11 @@ Los errores usan SQLSTATE propios (`IN001` existencia insuficiente … `IN006` a
 
 **Reportes (RF-24 a RF-27):** `/reportes` muestra tarjetas para elegir el reporte. Existencias y próximos a vencer (7, 15, 30 o 60 días, incluye vencidos) son para todos; bajas e indicadores, solo para el administrador. Cada reporte calcula la lista completa (para el total y el CSV) y la pantalla la muestra de 20 en 20.
 
-**Indicadores del piloto (RF-29):** semanas de lunes a domingo en hora de Colombia (por defecto las últimas 4, máximo 26). AG = agotamientos (`evento_agotamiento`) que empiezan en la semana para productos de alta rotación. PV = unidades dadas de baja por vencimiento ÷ unidades disponibles en la semana (existencia al iniciar, calculada con la suma de movimientos, más entradas) × 100. **Esta fórmula de PV es provisional** hasta validarla con el instrumento 2.2.1 (`REQUISITOS.md` §7); está en `ReporteService.porcentajePv`. Si el administrador escribe la línea base, el reporte muestra la reducción frente a las metas (−30 % PV, −40 % AG).
+**Indicadores del piloto (RF-29, RF-32):** semanas de lunes a domingo en hora de Colombia (por defecto las últimas 4, máximo 26) y el periodo completo; la última semana llega hasta hoy. Las fórmulas son las del instrumento 2.2.1 (`REQUISITOS.md` §7):
+
+- **PV** = unidades de productos perecederos dadas de baja por vencimiento ÷ (existencia vendible al iniciar + entradas) × 100. La existencia vendible suma los movimientos anteriores al inicio, solo de lotes que no habían vencido ese día (`MovimientoRepository.existenciaVendiblePerecederosAl`). El PV del periodo se consolida con los totales.
+- **AG** = agotamientos (`evento_agotamiento`) de productos de alta rotación con al menos una solicitud no atendida que empezaron en el periodo ÷ semanas observadas. El operador registra cada solicitud en *Alertas → Un cliente lo pidió* (`AgotamientoService`), que suma 1 a `solicitudes_no_atendidas` del evento abierto (V4). Si el producto no tiene existencia vendible ni un evento abierto (producto que nunca tuvo lotes, o lotes vencidos que la tarea diaria aún no marca), la primera solicitud abre el evento. La entidad sigue siendo de solo lectura para Hibernate: el contador se actualiza con SQL nativo.
+- Si el administrador escribe la línea base, el reporte muestra Δ % = (base − piloto) ÷ base × 100 frente a las metas (−30 % PV, −40 % AG).
 
 **Carga inicial (RF-31):** el administrador descarga la plantilla (`codigo;cantidad;fecha_vencimiento;lote;costo`), sube el CSV y ve la vista previa con el resultado de cada fila; la vista previa queda en la sesión. Se aceptan punto y coma o coma, UTF-8 o Windows-1252, y fechas `aaaa-mm-dd` o `dd/mm/aaaa`. Al confirmar se vuelven a validar las filas y cada fila válida crea su lote con una entrada (observación «Carga inicial: fila N de archivo»). Si alguna entrada falla, no se carga ninguna.
 
@@ -276,7 +280,7 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 | 3. Lotes y fechas de vencimiento | 4.2.2 | RF-10, RF-11 | S2 |
 | 4. Entradas y salidas | 4.2.3 | RF-12 a RF-14, RF-18 | S2–S4 |
 | 5. Existencias y FEFO | 4.2.3 | RF-15, RF-16, RF-17, RF-28 | S2–S3 |
-| 6. Alertas | 4.2.4 | RF-19 a RF-23 | S3 |
+| 6. Alertas | 4.2.4 | RF-19 a RF-23, RF-32 | S3–S4 |
 | 7. Reportes y consultas | 4.2.5 | RF-24 a RF-27, RF-29, RF-30 | S4 |
 | Carga inicial | 5.2.1 | RF-31 | S4 |
 
@@ -288,4 +292,4 @@ Además: CSRF activo (Thymeleaf lo incluye en `th:action`), sesión de 30 min, B
 |---|---|---|
 | Proveedor de alojamiento con HTTPS, Docker y PostgreSQL gestionado, dentro del presupuesto de $300.000/año | Jeison (calidad y despliegue) | Antes de la prueba de concepto (paquete 3.2.1) |
 | Puntos pendientes de `REQUISITOS.md` §9 | Cristian (Product Owner) | Hito H3 |
-| Denominador de PV en el reporte de indicadores (hoy provisional: unidades disponibles en la semana). Hoy suma unidades de productos con distinta unidad de medida (und, kg, L): definir si PV se mide en unidades, en pesos o solo con productos por unidad | Cristian (Product Owner) | Antes del piloto (S13) |
+| ~~Denominador de PV en el reporte de indicadores~~ **Resuelto el 04/12/2026:** se usa la fórmula del instrumento 2.2.1 (solo perecederos, existencia vendible al iniciar + entradas) en unidades de venta, igual que los formatos manuales. Sumar und, kg y L en una cifra es una limitación conocida del instrumento; se declara en el análisis comparativo | Cristian (Product Owner) | — |

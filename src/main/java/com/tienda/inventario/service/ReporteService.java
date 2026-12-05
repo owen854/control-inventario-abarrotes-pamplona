@@ -11,10 +11,8 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -32,7 +30,6 @@ import com.tienda.inventario.dto.vista.AlertaVencimientoDto;
 import com.tienda.inventario.dto.vista.BajaReporteDto;
 import com.tienda.inventario.dto.vista.ExistenciaValorizadaDto;
 import com.tienda.inventario.dto.vista.IndicadorSemanaDto;
-import com.tienda.inventario.dto.vista.TotalPorTipoDto;
 import com.tienda.inventario.model.Categoria;
 import com.tienda.inventario.model.TipoMovimiento;
 import com.tienda.inventario.repository.CategoriaRepository;
@@ -55,10 +52,10 @@ public class ReporteService {
 	public static final BigDecimal META_PV = new BigDecimal("30");
 	public static final BigDecimal META_AG = new BigDecimal("40");
 
-	private static final Set<TipoMovimiento> ENTRAN = EnumSet.of(TipoMovimiento.ENTRADA, TipoMovimiento.AJUSTE_POSITIVO);
 	private static final Set<TipoMovimiento> BAJAS = EnumSet.of(TipoMovimiento.BAJA_VENCIMIENTO, TipoMovimiento.BAJA_DANO,
 			TipoMovimiento.BAJA_OTRO);
 	private static final BigDecimal CIEN = BigDecimal.valueOf(100);
+	private static final BigDecimal SIETE = BigDecimal.valueOf(7);
 
 	private final ProductoRepository productoRepository;
 	private final CategoriaRepository categoriaRepository;
@@ -84,10 +81,30 @@ public class ReporteService {
 			BigDecimal valorTotal) {
 	}
 
-	/** Indicadores por semana y, si se escribió la línea base, la reducción frente a las metas (−30 % PV, −40 % AG). */
+	/**
+	 * Indicadores por semana y del periodo completo. PV del periodo se consolida (no es el promedio de las semanas) y AG
+	 * es episodios ÷ semanas observadas. Si se escribió la línea base: Δ % = (base − piloto) ÷ base × 100, positivo si el
+	 * indicador bajó, frente a las metas (−30 % PV, −40 % AG). Con línea base 0 no hay Δ %: se informa la diferencia.
+	 */
 	public record ReporteIndicadores(LocalDate desde, LocalDate hasta, List<IndicadorSemanaDto> semanas,
-			BigDecimal promedioPv, BigDecimal promedioAg, BigDecimal basePv, BigDecimal baseAg, BigDecimal reduccionPv,
-			BigDecimal reduccionAg) {
+			IndicadorSemanaDto periodo, BigDecimal semanasObservadas, BigDecimal ag, BigDecimal basePv,
+			BigDecimal baseAg, BigDecimal reduccionPv, BigDecimal reduccionAg) {
+
+		public BigDecimal pv() {
+			return periodo.pv();
+		}
+
+		public long episodios() {
+			return periodo.ag();
+		}
+
+		public BigDecimal diferenciaPv() {
+			return diferencia(pv(), basePv);
+		}
+
+		public BigDecimal diferenciaAg() {
+			return diferencia(ag, baseAg);
+		}
 
 		public boolean isCumpleMetaPv() {
 			return reduccionPv != null && reduccionPv.compareTo(META_PV) >= 0;
@@ -95,6 +112,10 @@ public class ReporteService {
 
 		public boolean isCumpleMetaAg() {
 			return reduccionAg != null && reduccionAg.compareTo(META_AG) >= 0;
+		}
+
+		private static BigDecimal diferencia(BigDecimal piloto, BigDecimal base) {
+			return piloto == null || base == null || base.signum() != 0 ? null : piloto.subtract(base);
 		}
 
 	}
@@ -171,8 +192,9 @@ public class ReporteService {
 	// ------------------------------------------------------------------ Indicadores del piloto (RF-29)
 
 	/**
-	 * PV y AG por semana, de lunes a domingo en hora de Colombia. Sin fechas, muestra las últimas 4 semanas; como
-	 * máximo 26. Las semanas futuras no se incluyen.
+	 * PV y AG por semana (de lunes a domingo en hora de Colombia) y del periodo completo, con las fórmulas del instrumento
+	 * de medición (Tabla 7.1 del anteproyecto, REQUISITOS §7). Sin fechas, muestra las últimas 4 semanas; como máximo
+	 * 26. Los días futuros no se incluyen: la última semana llega hasta hoy.
 	 */
 	public ReporteIndicadores indicadores(LocalDate desde, LocalDate hasta, BigDecimal basePv, BigDecimal baseAg) {
 		LocalDate hoy = LocalDate.now(clock);
@@ -187,64 +209,66 @@ public class ReporteService {
 			primerLunes = ultimoLunes.minusWeeks(SEMANAS_MAXIMAS - 1L);
 		}
 
-		Instant inicio = inicioDelDia(primerLunes);
-		List<Instant> agotamientos = eventoAgotamientoRepository.iniciosDeAltaRotacion(inicio,
-				inicioDelDia(ultimoLunes.plusWeeks(1)));
-		BigDecimal existencia = valor(movimientoRepository.existenciaAl(inicio));
-
+		List<Instant> episodios = eventoAgotamientoRepository.iniciosQueCuentanParaAg(inicioDelDia(primerLunes),
+				inicioDelDia(fin.plusDays(1)));
 		List<IndicadorSemanaDto> semanas = new ArrayList<>();
 		for (LocalDate lunes = primerLunes; !lunes.isAfter(ultimoLunes); lunes = lunes.plusWeeks(1)) {
-			Instant desdeSemana = inicioDelDia(lunes);
-			Instant hastaSemana = inicioDelDia(lunes.plusWeeks(1));
-			Map<TipoMovimiento, BigDecimal> totales = new EnumMap<>(TipoMovimiento.class);
-			for (TotalPorTipoDto total : movimientoRepository.totalesPorTipo(desdeSemana, hastaSemana)) {
-				totales.put(total.tipo(), valor(total.cantidad()));
-			}
-			BigDecimal entradas = sumarTipos(totales, true);
-			BigDecimal salidas = sumarTipos(totales, false);
-			BigDecimal disponibles = existencia.add(entradas);
-			BigDecimal vencidas = totales.getOrDefault(TipoMovimiento.BAJA_VENCIMIENTO, BigDecimal.ZERO);
-			long ag = agotamientos.stream().filter(i -> !i.isBefore(desdeSemana) && i.isBefore(hastaSemana)).count();
-			semanas.add(new IndicadorSemanaDto(lunes, lunes.plusDays(6), vencidas, disponibles,
-					porcentajePv(vencidas, disponibles), ag, 0, 0));
-			existencia = disponibles.subtract(salidas);
+			LocalDate domingo = lunes.plusDays(6);
+			semanas.add(indicadoresDe(lunes, domingo.isAfter(fin) ? fin : domingo, episodios));
 		}
+		IndicadorSemanaDto periodo = indicadoresDe(primerLunes, fin, episodios);
 
-		BigDecimal promedioPv = promedio(semanas.stream().map(IndicadorSemanaDto::pv));
-		BigDecimal promedioAg = promedio(semanas.stream().map(semana -> BigDecimal.valueOf(semana.ag())));
-		return new ReporteIndicadores(primerLunes, fin, conAlturas(semanas), promedioPv, promedioAg, basePv, baseAg,
-				reduccion(promedioPv, basePv), reduccion(promedioAg, baseAg));
+		long dias = ChronoUnit.DAYS.between(primerLunes, fin) + 1;
+		BigDecimal semanasObservadas = BigDecimal.valueOf(dias).divide(SIETE, 2, RoundingMode.HALF_UP);
+		BigDecimal ag = BigDecimal.valueOf(periodo.ag()).multiply(SIETE).divide(BigDecimal.valueOf(dias), 1,
+				RoundingMode.HALF_UP);
+		return new ReporteIndicadores(primerLunes, fin, conAlturas(semanas), periodo, semanasObservadas, ag, basePv,
+				baseAg, reduccion(periodo.pv(), basePv), reduccion(ag, baseAg));
 	}
 
 	public Csv.Archivo csvIndicadores(LocalDate desde, LocalDate hasta, BigDecimal basePv, BigDecimal baseAg) {
 		ReporteIndicadores reporte = indicadores(desde, hasta, basePv, baseAg);
-		Csv csv = new Csv().fila("Semana desde", "Semana hasta", "Unidades dadas de baja por vencimiento",
-				"Unidades disponibles", "PV (%)", "AG");
-		reporte.semanas().forEach(semana -> csv.fila(semana.inicio(), semana.fin(), semana.unidadesVencidas(),
-				semana.unidadesDisponibles(), semana.pv(), semana.ag()));
-		csv.fila("Promedio", "", "", "", reporte.promedioPv(), reporte.promedioAg());
+		Csv csv = new Csv().fila("Periodo", "Desde", "Hasta", "Vendible al iniciar (perecederos)",
+				"Entradas (perecederos)", "Unidades disponibles", "Unidades dadas de baja por vencimiento", "PV (%)",
+				"Agotamientos de alta rotación con solicitudes no atendidas", "AG (episodios por semana)");
+		reporte.semanas().forEach(semana -> csv.fila("Semana", semana.inicio(), semana.fin(), semana.vendibleInicial(),
+				semana.entradas(), semana.unidadesDisponibles(), semana.unidadesVencidas(), semana.pv(), semana.ag(), ""));
+		IndicadorSemanaDto periodo = reporte.periodo();
+		csv.fila("Periodo completo", periodo.inicio(), periodo.fin(), periodo.vendibleInicial(), periodo.entradas(),
+				periodo.unidadesDisponibles(), periodo.unidadesVencidas(), periodo.pv(), periodo.ag(), reporte.ag());
 		if (basePv != null || baseAg != null) {
-			csv.fila("Línea base", "", "", "", basePv, baseAg);
-			csv.fila("Reducción (%)", "", "", "", reporte.reduccionPv(), reporte.reduccionAg());
+			csv.fila("Línea base", "", "", "", "", "", "", basePv, "", baseAg);
+			csv.fila("Reducción Δ (%)", "", "", "", "", "", "", reporte.reduccionPv(), "", reporte.reduccionAg());
 		}
 		return csv.archivo(nombreArchivo("indicadores_piloto"));
 	}
 
+	/** PV y episodios de AG en los días [desde, hasta]. */
+	private IndicadorSemanaDto indicadoresDe(LocalDate desde, LocalDate hasta, List<Instant> episodios) {
+		Instant inicio = inicioDelDia(desde);
+		Instant fin = inicioDelDia(hasta.plusDays(1));
+		BigDecimal vendible = valor(movimientoRepository.existenciaVendiblePerecederosAl(inicio, desde));
+		BigDecimal entradas = valor(movimientoRepository.totalPerecederos(TipoMovimiento.ENTRADA, inicio, fin));
+		BigDecimal vencidas = valor(movimientoRepository.totalPerecederos(TipoMovimiento.BAJA_VENCIMIENTO, inicio, fin));
+		long ag = episodios.stream().filter(momento -> !momento.isBefore(inicio) && momento.isBefore(fin)).count();
+		return new IndicadorSemanaDto(desde, hasta, vendible, entradas, vencidas,
+				porcentajePv(vencidas, vendible.add(entradas)), ag, 0, 0);
+	}
+
 	/**
-	 * PV (%) = unidades dadas de baja por vencimiento en la semana ÷ unidades disponibles en la semana (existencia al
-	 * iniciar más entradas) × 100. Fórmula provisional: debe coincidir con el instrumento 2.2.1 (REQUISITOS §7).
+	 * PV (%) = unidades de perecederos dadas de baja por vencimiento ÷ unidades disponibles (vendible al iniciar más
+	 * entradas) × 100, con un decimal; null si no hubo unidades disponibles.
 	 */
 	static BigDecimal porcentajePv(BigDecimal vencidas, BigDecimal disponibles) {
 		return disponibles.signum() <= 0 ? null : vencidas.multiply(CIEN).divide(disponibles, 1, RoundingMode.HALF_UP);
 	}
 
-	/** Reducción (%) del promedio del piloto frente a la línea base; positiva si el indicador bajó. */
-	static BigDecimal reduccion(BigDecimal promedio, BigDecimal base) {
-		if (promedio == null || base == null || base.signum() <= 0) {
+	/** Δ % = (línea base − piloto) ÷ línea base × 100, con un decimal; positivo si el indicador bajó. */
+	static BigDecimal reduccion(BigDecimal piloto, BigDecimal base) {
+		if (piloto == null || base == null || base.signum() <= 0) {
 			return null;
 		}
-		return BigDecimal.ONE.subtract(promedio.divide(base, 6, RoundingMode.HALF_UP)).multiply(CIEN)
-				.setScale(0, RoundingMode.HALF_UP);
+		return base.subtract(piloto).multiply(CIEN).divide(base, 1, RoundingMode.HALF_UP);
 	}
 
 	// ------------------------------------------------------------------ Apoyo
@@ -273,9 +297,9 @@ public class ReporteService {
 				.filter(Objects::nonNull)
 				.reduce(BigDecimal.ONE, BigDecimal::max);
 		return semanas.stream()
-				.map(semana -> new IndicadorSemanaDto(semana.inicio(), semana.fin(), semana.unidadesVencidas(),
-						semana.unidadesDisponibles(), semana.pv(), semana.ag(), altura(semana.pv(), escala),
-						altura(BigDecimal.valueOf(semana.ag()), escala)))
+				.map(semana -> new IndicadorSemanaDto(semana.inicio(), semana.fin(), semana.vendibleInicial(),
+						semana.entradas(), semana.unidadesVencidas(), semana.pv(), semana.ag(),
+						altura(semana.pv(), escala), altura(BigDecimal.valueOf(semana.ag()), escala)))
 				.toList();
 	}
 
@@ -284,20 +308,6 @@ public class ReporteService {
 			return 0;
 		}
 		return Math.max(2, valor.multiply(CIEN).divide(escala, 0, RoundingMode.HALF_UP).intValue());
-	}
-
-	private static BigDecimal sumarTipos(Map<TipoMovimiento, BigDecimal> totales, boolean entran) {
-		return totales.entrySet().stream()
-				.filter(total -> ENTRAN.contains(total.getKey()) == entran)
-				.map(Map.Entry::getValue)
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
-	}
-
-	private static BigDecimal promedio(Stream<BigDecimal> valores) {
-		List<BigDecimal> presentes = valores.filter(Objects::nonNull).toList();
-		return presentes.isEmpty() ? null
-				: presentes.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
-						.divide(BigDecimal.valueOf(presentes.size()), 1, RoundingMode.HALF_UP);
 	}
 
 	private static BigDecimal sumar(Stream<BigDecimal> valores) {

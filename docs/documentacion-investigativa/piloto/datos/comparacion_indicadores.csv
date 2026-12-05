@@ -1,0 +1,8 @@
+﻿indicador;periodo;linea_base;piloto;delta_pct;meta;cumple_meta
+PV;Semana 1;6,3;1,4;77,8;;
+PV;Semana 2;2,3;3,3;-43,5;;
+PV;14 días;4,8;2,8;41,7;reducción ≥ 30 %;sí
+AG;Semana 1;5;2;60,0;;
+AG;Semana 2;1;2;-100,0;;
+AG;14 días;3,0;2,0;33,3;reducción ≥ 40 %;no
+TC;15 consultas (mediana);86,0;14,2;83,5;mediana < 30 s;sí

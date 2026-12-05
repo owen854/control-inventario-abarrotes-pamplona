@@ -313,18 +313,21 @@ BEGIN
     -- Lo que hace la tarea diaria (RF-22): los lotes con fecha pasada quedan VENCIDO.
     PERFORM marcar_lotes_vencidos(pg_temp.demo_hoy());
 
-    -- Los disparadores registran los agotamientos con la hora de la carga; aquí quedan con las fechas de la historia.
+    -- Los disparadores registran los agotamientos con la hora de la carga; aquí quedan con las fechas de la historia
+    -- y con los clientes que pidieron el producto sin poder comprarlo (RF-32). La gaseosa no tuvo solicitudes: su
+    -- agotamiento no cuenta para AG.
     DELETE FROM evento_agotamiento
      WHERE producto_id IN (SELECT id FROM producto WHERE codigo LIKE '77099900%');
-    INSERT INTO evento_agotamiento (producto_id, inicio, fin)
+    INSERT INTO evento_agotamiento (producto_id, inicio, fin, solicitudes_no_atendidas)
     SELECT p.id, pg_temp.demo_momento(e.dias_inicio, e.hora_inicio),
-           CASE WHEN e.dias_fin IS NULL THEN NULL ELSE pg_temp.demo_momento(e.dias_fin, e.hora_fin) END
-      FROM (VALUES ('7709990000011', 21, 18.5, 19,   7.5),
-                   ('7709990000059', 20, 19.0, 13,   6.5),
-                   ('7709990000134', 13, 17.0, 11,   9.0),
-                   ('7709990000042',  2, 18.0, NULL, NULL),
-                   ('7709990000165',  2, 16.0, NULL, NULL))
-           AS e (codigo, dias_inicio, hora_inicio, dias_fin, hora_fin)
+           CASE WHEN e.dias_fin IS NULL THEN NULL ELSE pg_temp.demo_momento(e.dias_fin, e.hora_fin) END,
+           e.solicitudes
+      FROM (VALUES ('7709990000011', 21, 18.5, 19,   7.5,  4),
+                   ('7709990000059', 20, 19.0, 13,   6.5,  6),
+                   ('7709990000134', 13, 17.0, 11,   9.0,  0),
+                   ('7709990000042',  2, 18.0, NULL, NULL, 3),
+                   ('7709990000165',  2, 16.0, NULL, NULL, 1))
+           AS e (codigo, dias_inicio, hora_inicio, dias_fin, hora_fin, solicitudes)
       JOIN producto p ON p.codigo = e.codigo;
 
     INSERT INTO parametro_sistema (clave, valor, descripcion)

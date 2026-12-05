@@ -68,10 +68,10 @@ class DatosDemostracionTest {
 						"BAJA_VENCIMIENTO=11.00");
 		assertThat(contar("SELECT count(*) FROM movimiento WHERE movimiento_origen_id IS NOT NULL")).isEqualTo(1);
 		assertThat(jdbc.queryForList("""
-				SELECT p.nombre || (CASE WHEN e.fin IS NULL THEN ' abierto' ELSE ' cerrado' END)
+				SELECT p.nombre || (CASE WHEN e.fin IS NULL THEN ' abierto' ELSE ' cerrado' END) || ' ' || e.solicitudes_no_atendidas
 				FROM evento_agotamiento e JOIN producto p ON p.id = e.producto_id ORDER BY e.inicio""", String.class))
-				.containsExactly("Leche entera 1 L cerrado", "Pan tajado 500 g cerrado", "Gaseosa cola 1,5 L cerrado",
-						"Papel higiénico x 4 abierto", "Huevos AA x 30 abierto");
+				.containsExactly("Leche entera 1 L cerrado 4", "Pan tajado 500 g cerrado 6", "Gaseosa cola 1,5 L cerrado 0",
+						"Papel higiénico x 4 abierto 1", "Huevos AA x 30 abierto 3");
 	}
 
 	@Test

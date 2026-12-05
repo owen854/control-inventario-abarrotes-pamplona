@@ -1,0 +1,14 @@
+﻿fecha;hora;codigo;producto;unidad;fecha_de_vencimiento_impresa;unidades;dias_vencido_en_estante;detectado_en;registra
+23/09/2026;20:30;7709990000011;Leche entera 1 L;UND;20/09/2026;20;3;Revisión diaria;Empleado de turno
+24/09/2026;20:30;7709990000011;Leche entera 1 L;UND;23/09/2026;4;1;Revisión diaria;Empleado de turno
+24/09/2026;20:30;7709990000189;Tomate chonto;LB;23/09/2026;5;1;Revisión diaria;Empleado de turno
+26/09/2026;20:30;7709990000042;Huevos AA x 30;UND;19/09/2026;1;7;Revisión semanal;Propietario
+26/09/2026;20:30;7709990000042;Huevos AA x 30;UND;19/09/2026;2;7;Revisión semanal;Propietario
+26/09/2026;20:30;7709990000066;Arepas de maíz x 10;UND;23/09/2026;1;3;Revisión semanal;Propietario
+26/09/2026;20:30;7709990000172;Salchichón 450 g;UND;25/09/2026;14;1;Revisión semanal;Propietario
+30/09/2026;20:30;7709990000059;Pan tajado 500 g;UND;29/09/2026;1;1;Revisión diaria;Empleado de turno
+03/10/2026;20:30;7709990000028;Yogur de fresa 1 L;UND;01/10/2026;2;2;Revisión semanal;Propietario
+03/10/2026;20:30;7709990000059;Pan tajado 500 g;UND;01/10/2026;3;2;Revisión semanal;Propietario
+03/10/2026;20:30;7709990000066;Arepas de maíz x 10;UND;02/10/2026;5;1;Revisión semanal;Propietario
+03/10/2026;20:30;7709990000196;Cebolla cabezona;LB;30/09/2026;4;3;Revisión semanal;Propietario
+04/10/2026;20:30;7709990000059;Pan tajado 500 g;UND;03/10/2026;2;1;Revisión diaria;Empleado de turno

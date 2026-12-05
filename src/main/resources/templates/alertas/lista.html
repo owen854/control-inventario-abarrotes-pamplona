@@ -41,10 +41,22 @@
 					<tbody>
 						<tr th:each="s : ${a.stock}">
 							<td><span class="insignia" th:classappend="${s.estado.clase}" th:text="${s.estado.texto}">⛔ Agotado</span></td>
-							<td><b th:text="${s.producto}">Pan tajado</b> <span th:if="${s.altaRotacion}" class="insignia insignia-primaria">★ Alta rotación</span></td>
+							<td><b th:text="${s.producto}">Pan tajado</b> <span th:if="${s.altaRotacion}" class="insignia insignia-primaria">★ Alta rotación</span>
+								<span th:if="${s.agotado and solicitudes[s.productoId] != null}" class="small text-body-secondary text-nowrap"
+									  th:text="|🙋 ${solicitudes[s.productoId]} sin atender|">🙋 3 sin atender</span></td>
 							<td class="num fw-semibold" th:text="${@fmt.cantidad(s.existencia, s.unidad)}">0 und</td>
 							<td class="num" th:text="${@fmt.cantidad(s.stockMinimo, s.unidad)}">6 und</td>
-							<td class="text-end"><a class="btn btn-app btn-sm text-nowrap" th:href="@{/movimientos/entrada(producto=${s.productoId})}">📦 Registrar entrada</a></td>
+							<td class="text-end">
+								<div class="d-inline-flex flex-wrap justify-content-end gap-2">
+									<form th:if="${s.agotado}" method="post" th:action="@{/alertas/solicitudes}">
+										<input type="hidden" name="productoId" th:value="${s.productoId}">
+										<input type="hidden" name="f" th:value="${a.filtro}">
+										<button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap"
+												title="Registra que un cliente pidió el producto y no se le pudo vender (indicador AG)">🙋 Un cliente lo pidió</button>
+									</form>
+									<a class="btn btn-app btn-sm text-nowrap" th:href="@{/movimientos/entrada(producto=${s.productoId})}">📦 Registrar entrada</a>
+								</div>
+							</td>
 						</tr>
 					</tbody>
 				</table>

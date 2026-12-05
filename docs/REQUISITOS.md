@@ -116,6 +116,7 @@ El sistema web centraliza productos, lotes con fecha de vencimiento y movimiento
 | RF-27 | Exportar a CSV los reportes RF-24, RF-25, RF-26 y RF-29. | S | S4 |
 | RF-28 | Registrar automáticamente un **evento de agotamiento** cuando la existencia de un producto llega a 0 (fecha-hora de inicio) y cerrarlo cuando una entrada lo repone (fecha-hora de fin). | S | S3 |
 | RF-29 | Reporte semanal de indicadores del piloto: PV (a partir de bajas por vencimiento) y AG (eventos de agotamiento de productos de alta rotación), con las fórmulas de la sección 7. | S | S4 |
+| RF-32 | Registrar, desde la alerta de un producto agotado, cada solicitud de un cliente que no se pudo atender; se suma al evento de agotamiento abierto (RF-28), o lo abre si el producto no tenía uno, y es la condición para que el episodio cuente en AG. | S | S4 |
 
 ### 4.7 Inicio y carga inicial — EDT 4.2.1 / 5.2.1
 
@@ -166,9 +167,11 @@ El sistema web centraliza productos, lotes con fecha de vencimiento y movimiento
 
 > **Importante para la validez del estudio:** el informe compara la línea base (medida con los formatos manuales del paquete 2.2.1) con el piloto. Las fórmulas del sistema deben ser **las mismas** que se usaron en esos formatos. Si difieren, se corrige el sistema, no el instrumento.
 
-- **PV (%)** = unidades dadas de baja por vencimiento en la semana ÷ [denominador definido en el instrumento 2.2.1] × 100 **[VALIDAR la fórmula exacta con el instrumento]**.
-- **AG** = número de eventos de agotamiento (RF-28) que inician en la semana para productos marcados como alta rotación.
-- **Tiempo de consulta:** se mide con cronómetro (no lo calcula el sistema).
+- **PV (%)** = unidades dadas de baja por vencimiento en el periodo ÷ (inventario inicial vendible + entradas del periodo) × 100, **solo para productos perecederos**, con un decimal. Es la fórmula del instrumento 2.2.1 (Tabla 7.1 del anteproyecto). El inventario vendible no incluye lotes ya vencidos el día en que empieza el periodo. El PV del periodo se calcula con los totales, no promediando semanas. Implementado en `ReporteService` desde el 04/12/2026.
+- **AG** = episodios de agotamiento (RF-28) de productos de alta rotación que inician en el periodo **y tienen al menos una solicitud no atendida** (RF-32), ÷ semanas observadas (días ÷ 7). Implementado en `ReporteService` desde el 04/12/2026.
+- **Cambio frente a la línea base:** Δ % = (línea base − piloto) ÷ línea base × 100, con un decimal; si la línea base es 0, se informa la diferencia absoluta.
+- **Tiempo de consulta:** mediana de 15 mediciones con cronómetro (3 usuarios × 5 tareas estandarizadas). No lo calcula el sistema.
+- Instrumento, línea base y efecto de las diferencias: [`documentacion-investigativa/`](documentacion-investigativa/README.md).
 
 ---
 
@@ -184,5 +187,5 @@ Facturación electrónica o integración con la DIAN o con un POS; aplicación m
 2. ¿El operador puede crear productos nuevos al recibir mercancía, o solo el administrador?
 3. Unidades de medida que se venden a granel (kg, libra) → se admiten cantidades con 2 decimales.
 4. Productos sin fecha de vencimiento (aseo, desechables): se tratan como no perecederos.
-5. Fórmula exacta de PV usada en la línea base.
-6. Lista de productos de alta rotación (resultado del paquete 2.1.2).
+5. ~~Fórmula exacta de PV usada en la línea base.~~ Definida en el instrumento 2.2.1 (ver §7).
+6. ~~Lista de productos de alta rotación (resultado del paquete 2.1.2).~~ 9 productos de clase A por volumen de salidas ([informe de línea base, §2.3](documentacion-investigativa/02-informe-de-linea-base.md#23-productos-de-alta-rotación-edt-212)).

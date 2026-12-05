@@ -4,7 +4,7 @@
 **Alcance de esta carpeta:** la parte técnica del trabajo (objetivos específicos 1 a 4, sin la parte investigativa).
 **Fecha de corte:** 04/12/2026, con `main` en el PR #9.
 
-No incluye la línea base, el piloto, las mediciones de PV, AG y TC ni su análisis estadístico. Esos entregables (EDT 2.2.1, 2.2.2, 5.3.1 y 5.3.2) son de la parte investigativa y se documentan aparte.
+No incluye la línea base, el piloto, las mediciones de PV, AG y TC ni su análisis estadístico. Esos entregables (EDT 2.1.2, 2.2.1, 2.2.2, 5.3.1 y 5.3.2) son de la parte investigativa y están en [`docs/documentacion-investigativa/`](../documentacion-investigativa/README.md).
 
 ---
 
@@ -19,6 +19,7 @@ No incluye la línea base, el piloto, las mediciones de PV, AG y TC ni su análi
 | 5 | [Modelo de datos](05-modelo-de-datos.md) | 2. Diseñar | 3.2.2 |
 | 6 | [Construcción e integración](06-construccion-e-integracion.md) | 3. Implementar | 4.1.1, 4.2.1 a 4.2.5 |
 | 7 | [Plan, casos e informe de pruebas](07-pruebas-y-validacion.md) | 4. Evaluar (parte técnica) | 5.1.1, 5.1.2 |
+| 8 | [Explicación de las figuras](08-explicacion-de-las-figuras.md) | 1 a 3 (apoyo para el documento del trabajo de grado) | — |
 
 Documentos del repositorio que esta carpeta resume y no repite:
 
@@ -50,6 +51,8 @@ Todas las figuras están en [`diagramas/png`](diagramas/png) (para pegar en el d
 | 14. Flujo de construcción e integración continua | `14-integracion-continua` | Diagrama de flujo | [Doc. 6](06-construccion-e-integracion.md) |
 
 En el documento del trabajo de grado, cada figura lleva número, título y la fuente «Elaboración propia».
+
+El [documento 8](08-explicacion-de-las-figuras.md) explica cada figura: qué muestra, cómo se lee su notación, en qué fijarse y qué requisitos respalda, con un párrafo sugerido para el trabajo de grado.
 
 ---
 

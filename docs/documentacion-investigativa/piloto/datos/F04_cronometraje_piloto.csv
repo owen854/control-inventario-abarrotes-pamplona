@@ -1,0 +1,16 @@
+﻿n;fecha;hora;usuario;repeticion;tarea;producto;busquedas;tiempo_humano_klm_s;tiempo_servidor_s;red_y_pantalla_s;tiempo_s;cantidad_mostrada
+1;01/12/2026;09:42;Empleado 2;1;T2;Arroz blanco;1;7,3;0,053;2,0;9,4;102
+2;01/12/2026;10:15;Propietario;1;T3;Huevos AA x 30;1;4,4;0,051;2,0;6,5;34
+3;01/12/2026;10:20;Empleado 1;1;T1;Leche entera 1 L;1;9,2;0,044;2,0;11,2;54
+4;03/12/2026;09:25;Empleado 1;2;T2;Arroz blanco;1;5,4;0,045;2,0;7,4;78
+5;03/12/2026;10:13;Empleado 2;2;T4;Café molido 250 g;1;14,8;0,045;2,0;16,8;7
+6;03/12/2026;15:52;Propietario;2;T2;Arroz blanco;1;7,4;0,040;2,0;9,4;73
+7;07/12/2026;12:32;Empleado 2;3;T5;Tomate chonto;2;20,1;0,065;3,0;23,2;21
+8;07/12/2026;13:07;Propietario;3;T4;Café molido 250 g;2;21,5;0,062;3,0;24,5;16
+9;07/12/2026;13:47;Empleado 1;3;T4;Café molido 250 g;2;11,1;0,062;3,0;14,2;16
+10;09/12/2026;14:18;Propietario;4;T1;Leche entera 1 L;1;11,8;0,039;2,0;13,9;79
+11;09/12/2026;17:11;Empleado 1;4;T5;Tomate chonto;1;17,4;0,039;2,0;19,4;12
+12;09/12/2026;17:47;Empleado 2;4;T3;Huevos AA x 30;2;15,0;0,063;3,0;18,1;20
+13;11/12/2026;09:13;Empleado 1;5;T3;Huevos AA x 30;1;15,0;0,038;2,0;17,1;13
+14;11/12/2026;13:18;Propietario;5;T5;Tomate chonto;1;6,6;0,041;2,0;8,6;0
+15;11/12/2026;17:52;Empleado 2;5;T1;Leche entera 1 L;1;13,2;0,035;2,0;15,3;119

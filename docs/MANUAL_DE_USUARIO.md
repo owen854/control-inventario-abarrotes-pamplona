@@ -72,6 +72,7 @@ Desde una alerta de lote vencido, el botón **Registrar baja** abre el formulari
 ### 4.4 Alertas
 
 - **Stock:** productos agotados o con existencia igual o menor a su stock mínimo. El botón **Registrar entrada** lleva a la compra.
+- **Un cliente lo pidió:** si un cliente pide un producto **agotado** y no se le puede vender, oprime este botón en la alerta del producto, una vez por cliente. La alerta muestra cuántos clientes quedaron sin atender en ese agotamiento. Con este dato se calcula el indicador AG: un agotamiento sin solicitudes no cuenta.
 - **Vencimiento:** lotes que vencen dentro del número de días configurado (7 por defecto) y lotes ya vencidos.
 - Los filtros permiten ver, por ejemplo, solo los agotados o solo los vencidos.
 - Cada noche el sistema marca como vencidos los lotes cuya fecha ya pasó.
@@ -91,7 +92,7 @@ Menú **Reportes**. Cada reporte tiene filtros y el botón **Exportar CSV**, que
 | Existencias | Todos | Existencia y valor estimado por producto (según el costo de cada lote), con el total. |
 | Próximos a vencer | Todos | Lotes que vencen en 7, 15, 30 o 60 días, incluidos los vencidos. |
 | Bajas | Administrador | Bajas de un periodo por motivo, con cantidades y valor. |
-| Indicadores del piloto | Administrador | PV (% de unidades perdidas por vencimiento) y AG (agotamientos de productos de alta rotación) por semana, con gráfica. Si escribes la línea base, muestra la reducción frente a las metas: −30 % en PV y −40 % en AG. |
+| Indicadores del piloto | Administrador | PV (% de unidades de perecederos perdidas por vencimiento) y AG (agotamientos de productos de alta rotación en los que un cliente se quedó sin comprar, por semana), por semana y del periodo completo, con gráfica. Si escribes la línea base, muestra el cambio frente a las metas: −30 % en PV y −40 % en AG. |
 
 ## 6. Administración (solo el administrador)
 
@@ -118,7 +119,8 @@ Al crear o editar un producto se definen:
 - **Stock mínimo:** por debajo de él aparece una alerta.
 - **Precio de venta.**
 - **Perecedero:** exige fecha de vencimiento en cada entrada.
-- **Alta rotación:** producto de venta frecuente. Sus agotamientos cuentan en el indicador AG, así que márcalo según la lista acordada para el piloto.
+- **Alta rotación:** producto de venta frecuente. Sus agotamientos con clientes sin atender cuentan en el indicador AG, así que márcalo según la lista acordada para el piloto.
+- **Perecedero:** producto con fecha de vencimiento. Solo los perecederos cuentan en el indicador PV.
 
 ### 6.4 Configuración
 

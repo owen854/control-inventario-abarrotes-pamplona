@@ -24,6 +24,8 @@ Sistema web para el **control de existencias y vencimientos** de una tienda de a
 | `docs/OPERACION.md` | Al construir la imagen Docker, desplegar, respaldar o restaurar la base de datos. |
 | `docs/MANUAL_DE_USUARIO.md` | Al cambiar una pantalla: el manual de la tienda debe seguir coincidiendo con ella. |
 | `docs/documentacion-tecnica/` | Para el documento del trabajo de grado: caracterización y BPMN, casos de uso, flujo de datos, diseño, modelo de datos, construcción y pruebas, con sus figuras. Si cambias el modelo, una ruta o un flujo, actualiza la figura en `diagramas/generar_diagramas.py`. |
+| `docs/documentacion-investigativa/` | Instrumentos de medición, línea base, registros del piloto y análisis comparativo (PV, AG, TC y productos de alta rotación). El proyecto es hipotético: los datos son **sintéticos**, los generan `linea-base/generar_linea_base.py` y `piloto/simular_piloto.py` con semilla fija y siempre se declaran como tales. Las fórmulas del reporte de indicadores deben coincidir con las del instrumento. |
+| `docs/pendon/` | Pendón A2 del proyecto en PowerPoint editable y en PDF, sobre el diseño base de los pendones del programa. Si cambia una cifra (pruebas, cobertura, indicadores), actualízala también aquí. |
 
 El anteproyecto en Word no está en el repositorio y no lo necesitas. Si un requisito no está en `docs/`, no lo inventes: pregunta.
 

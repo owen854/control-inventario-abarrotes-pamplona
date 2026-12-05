@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490">
+<title>PV, AG y TC: línea base y piloto</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1000" height="490" fill="#ffffff"/>
+<rect x="20" y="15" width="12" height="12" rx="3" ry="3" fill="#f47230" stroke="none" stroke-width="0" />
+<text x="38" y="25" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="start">Línea base, sin el sistema (21/09 a 04/10/2026)</text>
+<rect x="352.37500000000006" y="15" width="12" height="12" rx="3" ry="3" fill="#257de0" stroke="none" stroke-width="0" />
+<text x="370.37500000000006" y="25" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#191919" text-anchor="start">Piloto, con el sistema (30/11 a 13/12/2026)</text>
+<text x="20" y="76" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="start">PV: pérdidas por vencimiento</text>
+<text x="20" y="94" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">% de las unidades disponibles de perecederos</text>
+<polyline points="20,108 42,108" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="48" y="112" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">Meta: PV ≤ 3,3 % (reducir 30 %)</text>
+<polyline points="54,378.0 420,378.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="382.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">0</text>
+<polyline points="54,315.5 420,315.5" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="319.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">2</text>
+<polyline points="54,253.0 420,253.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="257.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">4</text>
+<polyline points="54,190.5 420,190.5" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="194.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">6</text>
+<polyline points="54,128.0 420,128.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48" y="132.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">8</text>
+<path d="M87.33333333333334,378 V185.125 Q87.33333333333334,181.125 91.33333333333334,181.125 H117.33333333333334 Q121.33333333333334,181.125 121.33333333333334,185.125 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="104.33333333333334" y="175.125" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">6,3</text>
+<path d="M125.33333333333334,378 V338.25 Q125.33333333333334,334.25 129.33333333333334,334.25 H155.33333333333334 Q159.33333333333334,334.25 159.33333333333334,338.25 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="142.33333333333334" y="328.25" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">1,4</text>
+<text x="123.33333333333334" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">Semana 1</text>
+<path d="M206.00000000000003,378 V310.125 Q206.00000000000003,306.125 210.00000000000003,306.125 H236.00000000000003 Q240.00000000000003,306.125 240.00000000000003,310.125 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="223.00000000000003" y="300.125" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">2,3</text>
+<path d="M244.00000000000003,378 V278.875 Q244.00000000000003,274.875 248.00000000000003,274.875 H274.0 Q278.0,274.875 278.0,278.875 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="261.0" y="268.875" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">3,3</text>
+<text x="242.00000000000003" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">Semana 2</text>
+<path d="M324.6666666666667,378 V232.0 Q324.6666666666667,228.0 328.6666666666667,228.0 H354.6666666666667 Q358.6666666666667,228.0 358.6666666666667,232.0 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="341.6666666666667" y="222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">4,8</text>
+<path d="M362.6666666666667,378 V294.5 Q362.6666666666667,290.5 366.6666666666667,290.5 H392.6666666666667 Q396.6666666666667,290.5 396.6666666666667,294.5 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="379.6666666666667" y="284.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">2,8</text>
+<text x="360.6666666666667" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">14 días</text>
+<text x="360.6666666666667" y="430" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">Δ 41,7 %</text>
+<polyline points="54,273.0 420,273.0" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="54,378 420,378" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+<text x="450" y="76" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="start">AG: agotamientos</text>
+<text x="450" y="94" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">Episodios por semana, alta rotación</text>
+<polyline points="450,108 472,108" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="478" y="112" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">Meta: AG ≤ 1,8 (reducir 40 %)</text>
+<polyline points="484,378.0 750,378.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="382.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">0</text>
+<polyline points="484,336.3333333333333 750,336.3333333333333" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="340.3333333333333" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">1</text>
+<polyline points="484,294.6666666666667 750,294.6666666666667" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="298.6666666666667" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">2</text>
+<polyline points="484,253.0 750,253.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="257.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">3</text>
+<polyline points="484,211.33333333333334 750,211.33333333333334" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="215.33333333333334" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">4</text>
+<polyline points="484,169.66666666666666 750,169.66666666666666" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="173.66666666666666" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">5</text>
+<polyline points="484,128.0 750,128.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="478" y="132.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">6</text>
+<path d="M500.66666666666663,378 V173.66666666666666 Q500.66666666666663,169.66666666666666 504.66666666666663,169.66666666666666 H530.6666666666666 Q534.6666666666666,169.66666666666666 534.6666666666666,173.66666666666666 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="517.6666666666666" y="163.66666666666666" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">5</text>
+<path d="M538.6666666666666,378 V298.6666666666667 Q538.6666666666666,294.6666666666667 542.6666666666666,294.6666666666667 H568.6666666666666 Q572.6666666666666,294.6666666666667 572.6666666666666,298.6666666666667 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="555.6666666666666" y="288.6666666666667" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">2</text>
+<text x="536.6666666666666" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">Semana 1</text>
+<path d="M586.0,378 V340.3333333333333 Q586.0,336.3333333333333 590.0,336.3333333333333 H616.0 Q620.0,336.3333333333333 620.0,340.3333333333333 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="603.0" y="330.3333333333333" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">1</text>
+<path d="M624.0,378 V298.6666666666667 Q624.0,294.6666666666667 628.0,294.6666666666667 H654.0 Q658.0,294.6666666666667 658.0,298.6666666666667 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="641.0" y="288.6666666666667" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">2</text>
+<text x="622.0" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">Semana 2</text>
+<path d="M671.3333333333333,378 V257.0 Q671.3333333333333,253.0 675.3333333333333,253.0 H701.3333333333333 Q705.3333333333333,253.0 705.3333333333333,257.0 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="688.3333333333333" y="247.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">3,0</text>
+<path d="M709.3333333333333,378 V298.6666666666667 Q709.3333333333333,294.6666666666667 713.3333333333333,294.6666666666667 H739.3333333333333 Q743.3333333333333,294.6666666666667 743.3333333333333,298.6666666666667 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="726.3333333333333" y="288.6666666666667" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">2,0</text>
+<text x="707.3333333333333" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">14 días</text>
+<text x="707.3333333333333" y="430" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">Δ 33,3 %</text>
+<polyline points="484,303.0 750,303.0" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="484,378 750,378" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+<text x="780" y="76" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="start">TC: consulta</text>
+<text x="780" y="94" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">Mediana en segundos</text>
+<polyline points="780,108 802,108" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="808" y="112" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="start">Meta: menos de 30 s</text>
+<polyline points="814,378.0 980,378.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="382.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">0</text>
+<polyline points="814,328.0 980,328.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="332.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">20</text>
+<polyline points="814,278.0 980,278.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="282.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">40</text>
+<polyline points="814,228.0 980,228.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="232.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">60</text>
+<polyline points="814,178.0 980,178.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">80</text>
+<polyline points="814,128.0 980,128.0" fill="none" stroke="#e7e7e7" stroke-width="1"/>
+<text x="808" y="132.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#666666" text-anchor="end">100</text>
+<path d="M866.0,378 V167.0 Q866.0,163.0 870.0,163.0 H896.0 Q900.0,163.0 900.0,167.0 V378 Z" fill="#f47230" stroke="none" stroke-width="0"/>
+<text x="883.0" y="157.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">86</text>
+<path d="M904.0,378 V346.5 Q904.0,342.5 908.0,342.5 H934.0 Q938.0,342.5 938.0,346.5 V378 Z" fill="#257de0" stroke="none" stroke-width="0"/>
+<text x="921.0" y="336.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">14,2</text>
+<text x="902.0" y="400.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#191919" text-anchor="middle">15 consultas</text>
+<text x="902.0" y="430" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#191919" text-anchor="middle">Δ 83,5 %</text>
+<polyline points="814,303.0 980,303.0" fill="none" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="814,378 980,378" fill="none" stroke="#c2c2c2" stroke-width="1"/>
+<text x="20" y="475" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">Datos sintéticos generados para el estudio. PV y AG del piloto calculados por el sistema (Reportes → Indicadores); semanas de lunes a domingo.</text>
+</svg>

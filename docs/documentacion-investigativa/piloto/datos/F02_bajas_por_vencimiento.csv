@@ -1,0 +1,5 @@
+﻿fecha;hora;codigo;producto;unidad;fecha_de_vencimiento;unidades;dias_vencido_en_estante;detectado_en;registra
+03/12/2026;20:30;7709990000189;Tomate chonto;LB;02/12/2026;11;1;Alerta de vencimiento;Empleado 2
+07/12/2026;20:30;7709990000189;Tomate chonto;LB;05/12/2026;9;2;Alerta de vencimiento;Empleado 2
+09/12/2026;20:30;7709990000189;Tomate chonto;LB;08/12/2026;16;1;Alerta de vencimiento;Empleado 2
+12/12/2026;20:30;7709990000035;Queso campesino 500 g;UND;11/12/2026;1;1;Alerta de vencimiento;Empleado 2
