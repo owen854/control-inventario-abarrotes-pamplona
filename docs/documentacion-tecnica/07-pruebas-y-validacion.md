@@ -18,9 +18,9 @@ Se prueban los 31 requisitos funcionales, las reglas de negocio RN-01 a RN-09 y 
 
 | Nivel | Tipo de prueba (anteproyecto) | Herramientas | Qué verifica | Pruebas |
 |---|---|---|---|---|
-| Unitario | Funcional | JUnit 5, Mockito, AssertJ, `Clock` fijo | Reglas de los servicios: FEFO, validaciones, alertas, reportes, carga inicial | 79 |
-| Web | Funcional (seguridad e interfaz) | MockMvc, Spring Security Test (`@WithMockUser`) | Permisos por perfil en cada ruta, errores de los formularios, vistas y CSV | 79 |
-| Integración | Integración | Spring Boot Test, Testcontainers con PostgreSQL 16 | Flujos completos contra una base real: disparadores, FEFO con bloqueo, tarea diaria, reportes, migraciones | 49 |
+| Unitario | Funcional | JUnit 5, Mockito, AssertJ, `Clock` fijo | Reglas de los servicios: FEFO, validaciones, alertas, reportes, carga inicial | 85 |
+| Web | Funcional (seguridad e interfaz) | MockMvc, Spring Security Test (`@WithMockUser`) | Permisos por perfil en cada ruta, errores de los formularios, vistas y CSV | 80 |
+| Integración | Integración | Spring Boot Test, Testcontainers con PostgreSQL 16 | Flujos completos contra una base real: disparadores, FEFO con bloqueo, tarea diaria, reportes, migraciones | 51 |
 | Aceptación | Aceptación | Lista de chequeo y cronómetro, con los tres usuarios | Criterios de la Tabla 5.2 y RNF-01 a RNF-03 en el sistema desplegado | 12 casos (§7.3) |
 
 ### Entorno
@@ -50,19 +50,20 @@ Cada método de prueba es un caso de prueba con nombre descriptivo en español, 
 | `MovimientoServiceTest` | Unitario | 17 | Entradas, ventas, bajas y ajustes; validaciones; traducción de los errores de la base | RF-10, RF-12 a RF-14, RF-18 |
 | `AlertaServiceTest` | Unitario | 3 | Borde del stock mínimo, alta rotación primero, umbral de vencimiento, panel de inicio | RF-19, RF-20, RF-30 |
 | `ConfiguracionServiceTest` | Unitario | 8 | Umbral de días y sus límites | RF-21 |
-| `ReporteServiceTest` | Unitario | 9 | Existencias valorizadas, próximos a vencer, bajas, PV, AG y CSV | RF-24 a RF-27, RF-29 |
+| `ReporteServiceTest` | Unitario | 10 | Existencias valorizadas, próximos a vencer, bajas, PV y AG con las fórmulas del instrumento (periodo consolidado, semanas observadas, Δ %, línea base 0) y CSV | RF-24 a RF-27, RF-29 |
+| `AgotamientoServiceTest` | Unitario | 5 | Solicitudes no atendidas: se suman al agotamiento abierto o lo abren, solo en productos agotados, producto inexistente, conteo por producto | RF-28, RF-32 |
 | `CargaInicialServiceTest` | Unitario | 6 | Lectura del CSV, validación fila por fila, formatos de fecha y separador | RF-31 |
 | `AuthControllerTest` | Web | 5 | Inicio de sesión, aviso de privacidad público, cambio de clave | RF-01, RF-04, RF-05 |
 | `AutorizacionAdministracionTest` | Web | 22 | El operador no entra ni envía formularios a usuarios, categorías y proveedores; el administrador sí | RF-02 |
 | `AutorizacionInventarioTest` | Web | 14 | El operador consulta y registra entradas pero no modifica el catálogo | RF-02, RF-08, RF-12 |
-| `AutorizacionOperacionTest` | Web | 18 | Pantallas de operación, vista previa FEFO, contador de alertas, ajustes y configuración por perfil | RF-02, RF-13, RF-14, RF-18, RF-21, RF-23 |
+| `AutorizacionOperacionTest` | Web | 19 | Pantallas de operación, vista previa FEFO, contador de alertas, solicitudes no atendidas, ajustes y configuración por perfil | RF-02, RF-13, RF-14, RF-18, RF-21, RF-23, RF-32 |
 | `DashboardControllerTest` | Web | 3 | Panel de inicio por perfil y redirección sin sesión | RF-30 |
 | `ReportesYCargaWebTest` | Web | 17 | Reportes por perfil, CSV, carga inicial con vista previa y confirmación | RF-24 a RF-27, RF-29, RF-31 |
 | `AccesoIntegracionTest` | Integración | 5 | Primer administrador, clave temporal obligatoria, usuario desactivado | RF-01, RF-03 |
 | `ProductosYEntradasIntegracionTest` | Integración | 5 | Entradas que crean lotes FEFO, perecedero sin fecha, lotes vencidos fuera de la existencia | RF-08 a RF-12, RF-15 |
 | `VentasBajasAlertasIntegracionTest` | Integración | 7 | Venta FEFO hasta agotar, lotes vencidos no vendibles, baja de vencidos, alertas, tarea diaria, historial | RF-13, RF-14, RF-17, RF-19, RF-20, RF-22 |
 | `AjustesIntegracionTest` | Integración | 4 | Ajuste negativo y positivo, conteo desactualizado, solo el administrador | RF-18, RN-06 |
-| `ReportesYCargaIntegracionTest` | Integración | 4 | Reportes con datos reales y carga inicial completa | RF-24 a RF-26, RF-29, RF-31 |
+| `ReportesYCargaIntegracionTest` | Integración | 6 | Reportes con datos reales, AG solo con solicitudes no atendidas, existencia vendible sin lotes ya vencidos y carga inicial completa | RF-24 a RF-26, RF-29, RF-31, RF-32 |
 | `DisparadoresInventarioTest` | Integración | 19 | Cada regla de los disparadores y la invariante existencia = suma de movimientos | RN-02, RN-03, RN-06, RN-09, RF-28, RNF-07 |
 | `DatosDemostracionTest` | Integración | 4 | Los datos de demostración cargan completos, cuadran y no se duplican | Entorno local |
 | `InventarioApplicationTests` | Integración | 1 | La aplicación arranca y Flyway valida el esquema | RNF-08 |
@@ -119,31 +120,31 @@ Se ejecutan con el propietario y los dos empleados en el sistema desplegado. Los
 
 ## 7.4 Informe de pruebas del sistema
 
-**Ejecución:** `./mvnw clean verify` del 03/12/2026 sobre la versión que se integró en `main` con el PR #9. La integración continua ejecuta las mismas pruebas en cada pull request.
+**Ejecución:** `./mvnw verify` del 05/12/2026 con las fórmulas de PV y AG alineadas al instrumento (RF-32). La integración continua ejecuta las mismas pruebas en cada pull request.
 
 | Nivel | Ejecutadas | Pasan | Fallan | Con error | Omitidas |
 |---|---|---|---|---|---|
-| Unitario | 79 | 79 | 0 | 0 | 0 |
-| Web | 79 | 79 | 0 | 0 | 0 |
-| Integración | 49 | 49 | 0 | 0 | 0 |
-| **Total** | **207** | **207** | **0** | **0** | **0** |
+| Unitario | 85 | 85 | 0 | 0 | 0 |
+| Web | 80 | 80 | 0 | 0 | 0 |
+| Integración | 51 | 51 | 0 | 0 | 0 |
+| **Total** | **216** | **216** | **0** | **0** | **0** |
 
 **Cobertura (JaCoCo)**
 
 | Paquete | Líneas cubiertas | Ramas cubiertas |
 |---|---|---|
-| `service` | 779 de 851 (91,5 %) | 399 de 515 (77,5 %) |
+| `service` | 785 de 857 (91,6 %) | 407 de 523 (77,8 %) |
 | `security` | 52 de 53 (98,1 %) | 11 de 16 (68,8 %) |
-| `config` | 73 de 76 (96,1 %) | 30 de 41 (73,2 %) |
-| `dto.vista` | 63 de 64 (98,4 %) | 37 de 40 (92,5 %) |
+| `config` | 73 de 76 (96,1 %) | 31 de 41 (75,6 %) |
+| `dto.vista` | 63 de 64 (98,4 %) | 38 de 40 (95,0 %) |
 | `model` | 21 de 21 (100 %) | — |
 | `exception` | 14 de 15 (93,3 %) | — |
 | `scheduler` | 6 de 7 (85,7 %) | 1 de 2 (50,0 %) |
-| `controller` | 234 de 367 (63,8 %) | 44 de 82 (53,7 %) |
+| `controller` | 245 de 378 (64,8 %) | 50 de 86 (58,1 %) |
 | `dto.form` | 34 de 54 (63,0 %) | 19 de 32 (59,4 %) |
-| **Total** | **1.277 de 1.511 (84,5 %)** | **541 de 728 (74,3 %)** |
+| **Total** | **1.294 de 1.528 (84,7 %)** | **557 de 740 (75,3 %)** |
 
-La regla de RNF-08 (70 % de líneas en `service`) se cumple con 91,5 %. Los controladores tienen menos cobertura porque varias ramas solo muestran mensajes de error que ya se prueban en los servicios; no es un requisito, pero es el primer lugar donde agregar pruebas si se encuentra un defecto en las pantallas.
+La regla de RNF-08 (70 % de líneas en `service`) se cumple con 91,6 %. Los controladores tienen menos cobertura porque varias ramas solo muestran mensajes de error que ya se prueban en los servicios; no es un requisito, pero es el primer lugar donde agregar pruebas si se encuentra un defecto en las pantallas.
 
 **Verificación manual:** cada pull request describe la verificación manual hecha en el navegador (por ejemplo, el PR #9 registra el arranque local, el ingreso con el usuario administrador de demostración y las alertas e indicadores del panel).
 
@@ -181,7 +182,8 @@ Severidad: **crítica** (impide registrar movimientos o deja existencias incorre
 | RF-22 Tarea diaria de vencidos | `LoteServiceTest`, `DisparadoresInventarioTest`, `VentasBajasAlertasIntegracionTest` | CPA-05 |
 | RF-24 a RF-27 Reportes y CSV | `ReporteServiceTest`, `ReportesYCargaWebTest`, `ReportesYCargaIntegracionTest` | CPA-08 |
 | RF-28 Eventos de agotamiento | `DisparadoresInventarioTest` | CPA-04 |
-| RF-29 Indicadores PV y AG | `ReporteServiceTest`, `ReportesYCargaIntegracionTest` | CPA-08 |
+| RF-29 Indicadores PV y AG | `ReporteServiceTest`, `ReportesYCargaWebTest`, `ReportesYCargaIntegracionTest` | CPA-08 |
+| RF-32 Solicitudes no atendidas | `AgotamientoServiceTest`, `AutorizacionOperacionTest`, `ReportesYCargaIntegracionTest`, `DatosDemostracionTest` | CPA-08 |
 | RF-30 Panel de inicio | `DashboardControllerTest`, `AlertaServiceTest` | CPA-07 |
 | RF-31 Carga inicial | `CargaInicialServiceTest`, `ReportesYCargaWebTest`, `ReportesYCargaIntegracionTest` | CPA-09 |
 | RNF-01 Registro en < 1 min | — | CPA-03, CPA-04 |

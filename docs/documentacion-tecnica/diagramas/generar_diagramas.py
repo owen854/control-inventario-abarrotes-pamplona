@@ -554,6 +554,9 @@ def casos_de_uso():
     s.etiqueta(805, 734, "«extend»", 10.5)
     s.linea([(830, 601), (538, 609)], "#333333", 1.2, "6 4", fin="abierta")
     s.etiqueta(690, 597, "«extend» (corregir un movimiento)", 10.5)
+    _caso(s, 690, 680, 90, 27, "CU-21", "Registrar solicitud no atendida", "#ffffff", AZUL)
+    s.linea([(600, 680), (538, 680)], "#333333", 1.2, "6 4", fin="abierta")
+    s.etiqueta(569, 672, "«extend»", 10.5)
 
     actor(s, 110, 435, "Operador (empleado)", ancho=80)
     actor(s, 1265, 280, "Administrador (propietario)")
@@ -791,7 +794,7 @@ def paquete(s, x, y, w, h, nombre, clases, columnas=1, relleno="#ffffff", color=
 
 
 def paquetes():
-    s = Svg(1180, 890, "Diagrama de paquetes")
+    s = Svg(1180, 910, "Diagrama de paquetes")
     raiz = "com.tienda.inventario"
     s.texto(20, 22, f"Paquetes Java de {raiz} y recursos principales", 13, ancla="start", color=GRIS)
     paquete(s, 20, 60, 270, 90, "config", ["SecurityConfig", "WebConfig", "TiempoConfig", "FormatoVista"])
@@ -809,21 +812,22 @@ def paquetes():
             ["form: EntradaForm, VentaForm, BajaForm,", "    AjusteForm, ProductoForm, UsuarioForm…",
              "vista: ExistenciaProductoDto, PlanSalidaDto,", "    AsignacionFefoDto, AlertaStockDto,",
              "    AlertaVencimientoDto, IndicadorSemanaDto…"])
-    paquete(s, 330, 420, 440, 130, "service",
+    paquete(s, 330, 420, 440, 150, "service",
             ["UsuarioService", "CategoriaService", "ProveedorService", "ProductoService", "LoteService",
-             "MovimientoService", "InventarioService", "AlertaService", "ReporteService", "ConfiguracionService",
-             "CargaInicialService", "Csv"], 2, AZUL_CLARO, AZUL)
-    paquete(s, 810, 420, 350, 130, "exception",
+             "MovimientoService", "InventarioService", "AlertaService", "AgotamientoService", "ReporteService",
+             "ConfiguracionService", "CargaInicialService", "Csv"], 2, AZUL_CLARO, AZUL)
+    paquete(s, 810, 420, 350, 150, "exception",
             ["GlobalExceptionHandler", "NegocioException", "CampoInvalidoException", "ValidacionException",
              "RecursoNoEncontradoException", "ExistenciaInsuficienteException"])
-    paquete(s, 20, 610, 270, 50, "scheduler", ["LoteVencimientoJob"])
-    paquete(s, 330, 610, 440, 96, "repository",
+    paquete(s, 20, 630, 270, 50, "scheduler", ["LoteVencimientoJob"])
+    paquete(s, 330, 630, 440, 96, "repository",
             ["UsuarioRepository", "CategoriaRepository", "ProveedorRepository", "ProductoRepository", "LoteRepository",
              "MovimientoRepository", "EventoAgotamientoRepository", "ParametroSistemaRepository"], 2, AZUL_CLARO, AZUL)
-    paquete(s, 810, 610, 350, 96, "resources/db",
+    paquete(s, 810, 630, 350, 116, "resources/db",
             ["migration: V1__esquema_inicial.sql", "    V2__disparadores.sql, V3__datos_iniciales.sql",
+             "    V4__solicitudes_no_atendidas.sql",
              "demo (solo perfil dev):", "    R__datos_de_demostracion.sql"], 1, GRIS_CLARO)
-    paquete(s, 330, 770, 440, 96, "model",
+    paquete(s, 330, 790, 440, 96, "model",
             ["Usuario", "Rol", "Categoria", "Proveedor", "Producto", "UnidadMedida", "Lote", "EstadoLote", "Movimiento",
              "TipoMovimiento", "EventoAgotamiento", "ParametroSistema"], 3, AZUL_CLARO, AZUL)
 
@@ -837,14 +841,14 @@ def paquetes():
     s.linea([(740, 420), (740, 385), (950, 385), (950, 360)], **dep)
     s.linea([(155, 360), (155, 475), (330, 475)], **dep)
     s.linea([(770, 485), (810, 485)], **dep)
-    s.linea([(155, 588), (155, 525), (330, 525)], **dep)
-    s.linea([(550, 550), (550, 588)], **dep)
-    s.linea([(550, 706), (550, 748)], **dep)
-    s.linea([(770, 535), (790, 535), (790, 815), (770, 815)], **dep)
-    s.linea([(770, 850), (985, 850), (985, 706)], **dep)
-    s.etiqueta(880, 844, "valida el esquema", 11, fondo=False)
-    s.linea([(30, 878), (70, 878)], **dep)
-    s.texto(78, 882, "depende de", 11.5, ancla="start", color=GRIS)
+    s.linea([(155, 608), (155, 525), (330, 525)], **dep)
+    s.linea([(550, 570), (550, 608)], **dep)
+    s.linea([(550, 726), (550, 768)], **dep)
+    s.linea([(770, 545), (790, 545), (790, 835), (770, 835)], **dep)
+    s.linea([(770, 870), (985, 870), (985, 746)], **dep)
+    s.etiqueta(880, 864, "valida el esquema", 11, fondo=False)
+    s.linea([(30, 898), (70, 898)], **dep)
+    s.texto(78, 902, "depende de", 11.5, ancla="start", color=GRIS)
     s.guardar("06-paquetes")
 
 
@@ -967,7 +971,7 @@ def modelo_er():
         ("", "telefono", "VARCHAR(30)", ""), ("", "contacto", "VARCHAR(120)", ""), ("", "activo", "BOOLEAN", "NN")])
     tabla(s, 30, 360, 360, "evento_agotamiento", [
         ("PK", "id", "BIGINT", "IDENTITY"), ("FK", "producto_id", "BIGINT", "NN"), ("", "inicio", "TIMESTAMPTZ", "NN"),
-        ("", "fin", "TIMESTAMPTZ", "≥ inicio")])
+        ("", "fin", "TIMESTAMPTZ", "≥ inicio"), ("", "solicitudes_no_atendidas", "INTEGER", "NN ≥ 0")])
     tabla(s, 445, 360, 360, "lote", [
         ("PK", "id", "BIGINT", "IDENTITY"), ("FK", "producto_id", "BIGINT", "NN"), ("FK", "proveedor_id", "BIGINT", ""),
         ("", "codigo_lote", "VARCHAR(40)", ""), ("", "fecha_vencimiento", "DATE", ""), ("", "fecha_ingreso", "TIMESTAMPTZ", "NN"),
@@ -1045,7 +1049,8 @@ def clases():
         "- perecedero: boolean", "- altaRotacion: boolean", "- precioVenta: BigDecimal", "- activo: boolean"])
     clase(s, 830, 60, 320, "Proveedor", ["- id: Long", "- nombre: String", "- documento: String", "- telefono: String",
                                          "- contacto: String", "- activo: boolean"])
-    clase(s, 30, 330, 320, "EventoAgotamiento", ["- id: Long", "- inicio: Instant", "- fin: Instant"])
+    clase(s, 30, 330, 320, "EventoAgotamiento", ["- id: Long", "- inicio: Instant", "- fin: Instant",
+                                                  "- solicitudesNoAtendidas: int"])
     clase(s, 430, 330, 320, "Lote", [
         "- id: Long", "- codigoLote: String", "- fechaVencimiento: LocalDate", "- fechaIngreso: Instant",
         "- cantidadInicial: BigDecimal", "- cantidadActual: BigDecimal", "- costoUnitario: BigDecimal",

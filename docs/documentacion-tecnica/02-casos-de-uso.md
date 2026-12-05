@@ -22,7 +22,7 @@ Relaciones:
 
 - **Generalización:** el administrador hereda todos los casos de uso del operador.
 - **«include»:** *Registrar venta* siempre incluye *Asignar lotes por FEFO* (RN-01).
-- **«extend»:** *Exportar a CSV* extiende los reportes; *Registrar ajuste* extiende *Consultar historial* en el punto «corregir un movimiento» (botón *Corregir*, RN-06).
+- **«extend»:** *Exportar a CSV* extiende los reportes; *Registrar ajuste* extiende *Consultar historial* en el punto «corregir un movimiento» (botón *Corregir*, RN-06); *Registrar solicitud no atendida* extiende *Consultar alertas* cuando un producto está agotado (botón *Un cliente lo pidió*, RF-32).
 - La restricción por perfil (RF-02) y el registro automático de agotamientos (RF-28) no son casos de uso propios: aplican a todos los casos de uso y a cada movimiento.
 
 ## 2.3 Lista de casos de uso
@@ -49,6 +49,7 @@ Relaciones:
 | CU-18 | Marcar lotes vencidos | Reloj del sistema | RF-22 | S3 |
 | CU-19 | Asignar lotes por FEFO | (incluido) | RN-01 | S3 |
 | CU-20 | Exportar a CSV | (extensión) | RF-27 | S4 |
+| CU-21 | Registrar solicitud no atendida | Operador (extensión de CU-09) | RF-32 | S4 |
 
 ## 2.4 Especificación de los casos de uso principales
 

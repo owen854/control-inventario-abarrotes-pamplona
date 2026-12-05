@@ -44,7 +44,7 @@ Las migraciones las aplica Flyway al arrancar la aplicación. Hibernate solo **v
 | `producto` | Artículo que vende la tienda | `codigo` único; `unidad_medida` en (`UND`, `KG`, `LB`, `L`); `stock_minimo` ≥ 0; `precio_venta` ≥ 0 o nulo |
 | `lote` | Unidades de un producto que entraron juntas, con su fecha de vencimiento | `cantidad_inicial` > 0; `cantidad_actual` ≥ 0; `estado` en (`VIGENTE`, `AGOTADO`, `VENCIDO`, `DADO_DE_BAJA`); `version` para concurrencia |
 | `movimiento` | Libro mayor del inventario: cada entrada, venta, baja y ajuste | `cantidad` > 0; `tipo` en los 7 tipos de RN-08; observación obligatoria en `BAJA_OTRO` y en ajustes; no admite `UPDATE`, `DELETE` ni `TRUNCATE` |
-| `evento_agotamiento` | Inicio y fin de cada agotamiento (indicador AG) | `fin` ≥ `inicio`; un solo evento abierto por producto (índice único parcial) |
+| `evento_agotamiento` | Inicio y fin de cada agotamiento y solicitudes no atendidas durante él (indicador AG, RF-32) | `fin` ≥ `inicio`; un solo evento abierto por producto (índice único parcial); `solicitudes_no_atendidas` ≥ 0 (V4) |
 | `parametro_sistema` | Configuración editable | Clave primaria `clave` |
 
 Índices adicionales: `lote(producto_id, estado, fecha_vencimiento)` para el orden FEFO; `movimiento(fecha_hora)`, `movimiento(lote_id)` y `movimiento(referencia)` para el historial y las ventas de varios lotes; `producto(nombre)` y `producto(categoria_id)` para la búsqueda.

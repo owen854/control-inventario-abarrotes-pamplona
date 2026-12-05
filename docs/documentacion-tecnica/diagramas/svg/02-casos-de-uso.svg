@@ -102,6 +102,13 @@
 <polyline points="830,601 538,609" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#abierta)"/>
 <rect x="607.1" y="587.0" width="165.7" height="13.7" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
 <text x="690" y="597" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#333333" text-anchor="middle">«extend» (corregir un movimiento)</text>
+<ellipse cx="690" cy="680" rx="90" ry="27" fill="#ffffff" stroke="#1F4E79" stroke-width="1.4"/>
+<text x="690" y="670.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#1F4E79" text-anchor="middle">CU-21</text>
+<text x="690" y="685.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle">Registrar solicitud no</text>
+<text x="690" y="699.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle">atendida</text>
+<polyline points="600,680 538,680" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#abierta)"/>
+<rect x="544.9" y="662.0" width="48.2" height="13.7" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="569" y="672" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#333333" text-anchor="middle">«extend»</text>
 <circle cx="110" cy="397" r="11" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
 <polyline points="110,408 110,440" fill="none" stroke="#333333" stroke-width="1.4"/>
 <polyline points="92,420 128,420" fill="none" stroke="#333333" stroke-width="1.4"/>

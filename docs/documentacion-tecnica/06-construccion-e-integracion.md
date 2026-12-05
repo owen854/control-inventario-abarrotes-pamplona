@@ -71,7 +71,7 @@ Archivo: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Se ejecut
 |---|---|
 | `actions/checkout@v4` | Descarga el código |
 | `actions/setup-java@v4` | Instala JDK 17 (Temurin) con caché de Maven |
-| `./mvnw -B -ntp verify` | Compila, ejecuta las 207 pruebas (Testcontainers levanta PostgreSQL 16 en el Docker del ejecutor) y aplica la regla de JaCoCo: falla si el paquete `service` baja del 70 % de líneas cubiertas (RNF-08) |
+| `./mvnw -B -ntp verify` | Compila, ejecuta las 216 pruebas (Testcontainers levanta PostgreSQL 16 en el Docker del ejecutor) y aplica la regla de JaCoCo: falla si el paquete `service` baja del 70 % de líneas cubiertas (RNF-08) |
 | `actions/upload-artifact@v4` | Si algo falla, guarda los reportes de pruebas por 7 días |
 
 Para que una integración con pruebas fallidas quede bloqueada, el chequeo *Compilar y probar* debe marcarse como obligatorio en la protección de la rama `main` (configuración de GitHub, no del código).

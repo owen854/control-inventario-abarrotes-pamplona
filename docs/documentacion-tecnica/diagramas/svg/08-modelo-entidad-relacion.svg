@@ -107,7 +107,7 @@
 <text x="900" y="256" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">activo</text>
 <text x="1056" y="256" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="start">BOOLEAN</text>
 <text x="1212" y="256" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#555555" text-anchor="end">NN</text>
-<rect x="30" y="360" width="360" height="112" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<rect x="30" y="360" width="360" height="132" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
 <rect x="30" y="360" width="360" height="28" rx="0" ry="0" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5" />
 <text x="210.0" y="379" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle">evento_agotamiento</text>
 <text x="38" y="406" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#9A6B00" text-anchor="start">PK</text>
@@ -128,6 +128,10 @@
 <text x="70" y="466" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">fin</text>
 <text x="226" y="466" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="start">TIMESTAMPTZ</text>
 <text x="382" y="466" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#555555" text-anchor="end">≥ inicio</text>
+<text x="38" y="486" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="bold" fill="#555555" text-anchor="start"></text>
+<text x="70" y="486" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">solicitudes_no_atendidas</text>
+<text x="226" y="486" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="start">INTEGER</text>
+<text x="382" y="486" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#555555" text-anchor="end">NN ≥ 0</text>
 <rect x="445" y="360" width="360" height="252" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
 <rect x="445" y="360" width="360" height="28" rx="0" ry="0" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5" />
 <text x="625.0" y="379" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle">lote</text>

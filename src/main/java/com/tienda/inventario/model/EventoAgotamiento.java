@@ -16,7 +16,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// Solo lectura: los eventos los abren y cierran los disparadores (RF-28).
+// Solo lectura: los eventos los abren y cierran los disparadores (RF-28). Las solicitudes no atendidas (RF-32) se
+// suman con una consulta de actualización en EventoAgotamientoRepository.
 @Entity
 @Immutable
 @Table(name = "evento_agotamiento")
@@ -36,5 +37,9 @@ public class EventoAgotamiento {
 	private Instant inicio;
 
 	private Instant fin;
+
+	/** Clientes que pidieron el producto durante el agotamiento y no se les pudo vender (RF-32). */
+	@Column(name = "solicitudes_no_atendidas", nullable = false)
+	private int solicitudesNoAtendidas;
 
 }

@@ -1,5 +1,6 @@
 package com.tienda.inventario.controller;
 
+import static java.time.temporal.TemporalAdjusters.previousOrSame;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -14,7 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.nio.charset.StandardCharsets;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +32,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.tienda.inventario.PostgresDePruebaConfig;
@@ -135,13 +139,24 @@ class ReportesYCargaIntegracionTest {
 	}
 
 	@Test
-	void bajasEIndicadores_reflejanLasBajasPorVencimientoYLosAgotamientosDeAltaRotacion() throws Exception {
+	void bajasEIndicadores_reflejanLasBajasPorVencimientoYLosAgotamientosConSolicitudesNoAtendidas() throws Exception {
 		IndicadorSemanaDto antes = semanaActual();
 		long altaRotacion = producto("I1", true);
 		entrada(altaRotacion, "3", HOY.plusDays(10), null, null);
 		mockMvc.perform(post("/movimientos/venta").session(operador).with(csrf())
 						.param("productoId", String.valueOf(altaRotacion)).param("cantidad", "3"))
 				.andExpect(redirectedUrl("/movimientos/venta"));
+		// Un agotamiento sin solicitudes no atendidas no cuenta para AG (instrumento, Tabla 7.1).
+		assertThat(semanaActual().ag()).isEqualTo(antes.ag());
+		solicitudNoAtendida(altaRotacion)
+				.andExpect(flash().attribute("mensajeExito",
+						"Solicitud no atendida registrada: Producto I1-" + sufijo + " (1 solicitud en este agotamiento)."));
+		solicitudNoAtendida(altaRotacion)
+				.andExpect(flash().attribute("mensajeExito",
+						"Solicitud no atendida registrada: Producto I1-" + sufijo + " (2 solicitudes en este agotamiento)."));
+		mockMvc.perform(get("/alertas").session(operador))
+				.andExpect(content().string(containsString("🙋 2 sin atender")))
+				.andExpect(content().string(containsString("Un cliente lo pidió")));
 		long perecedero = producto("I2", false);
 		long lote = loteVencido(perecedero, "4", "IV-" + sufijo, 1500);
 		mockMvc.perform(post("/movimientos/baja").session(operador).with(csrf())
@@ -165,7 +180,50 @@ class ReportesYCargaIntegracionTest {
 		mockMvc.perform(get("/reportes/indicadores/csv").session(administrador))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("PV (%)")));
+		mockMvc.perform(get("/reportes/indicadores").session(administrador))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Periodo completo")));
 		mockMvc.perform(get("/reportes/indicadores").session(operador)).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void solicitudNoAtendida_abreElAgotamientoDeUnProductoSinLotesYRechazaLosQueTienenExistencia() throws Exception {
+		long sinLotes = producto("S0", true);
+		solicitudNoAtendida(sinLotes)
+				.andExpect(flash().attribute("mensajeExito",
+						"Solicitud no atendida registrada: Producto S0-" + sufijo + " (1 solicitud en este agotamiento)."));
+		assertThat(jdbc.queryForObject("SELECT solicitudes_no_atendidas FROM evento_agotamiento WHERE producto_id = ? "
+				+ "AND fin IS NULL", Integer.class, sinLotes)).isEqualTo(1);
+		// La primera entrada cierra ese agotamiento como cualquier otro (RF-28).
+		entrada(sinLotes, "4", HOY.plusDays(10), null, null);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM evento_agotamiento WHERE producto_id = ? AND fin IS NULL",
+				Integer.class, sinLotes)).isZero();
+
+		long conExistencia = producto("S1", true);
+		entrada(conExistencia, "2", HOY.plusDays(10), null, null);
+
+		solicitudNoAtendida(conExistencia)
+				.andExpect(flash().attribute("mensajeError", "Producto S1-" + sufijo
+						+ " no está agotado: solo se registran solicitudes de productos sin existencia."));
+		mockMvc.perform(post("/alertas/solicitudes").session(operador).with(csrf()).param("productoId", "999999")
+						.param("f", "agotados"))
+				.andExpect(redirectedUrl("/alertas?tab=stock&f=agotados"))
+				.andExpect(flash().attribute("mensajeError", "El producto no existe."));
+	}
+
+	@Test
+	void indicadores_noCuentanComoVendiblesLosLotesQueYaEstabanVencidosAlIniciar() {
+		LocalDate lunes = HOY.with(previousOrSame(DayOfWeek.MONDAY));
+		IndicadorSemanaDto antes = semanaActual();
+		long producto = producto("V1", false);
+		loteRecibidoAntesDeLaSemana(producto, "5", lunes.minusDays(1), lunes);
+		loteRecibidoAntesDeLaSemana(producto, "8", lunes.plusDays(30), lunes);
+
+		IndicadorSemanaDto despues = semanaActual();
+
+		// El lote que venció el domingo no estaba disponible para la venta el lunes: solo cuentan las 8 unidades.
+		assertThat(despues.vendibleInicial().subtract(antes.vendibleInicial())).isEqualByComparingTo("8");
+		assertThat(despues.entradas().subtract(antes.entradas())).isEqualByComparingTo("0");
 	}
 
 	@Test
@@ -203,6 +261,21 @@ class ReportesYCargaIntegracionTest {
 	private IndicadorSemanaDto semanaActual() {
 		List<IndicadorSemanaDto> semanas = reporteService.indicadores(HOY, HOY, null, null).semanas();
 		return semanas.get(semanas.size() - 1);
+	}
+
+	private ResultActions solicitudNoAtendida(long producto) throws Exception {
+		return mockMvc.perform(post("/alertas/solicitudes").session(operador).with(csrf())
+						.param("productoId", String.valueOf(producto)))
+				.andExpect(redirectedUrl("/alertas?tab=stock"));
+	}
+
+	/** Lote con su entrada dos días antes del lunes de la semana. */
+	private void loteRecibidoAntesDeLaSemana(long producto, String cantidad, LocalDate vence, LocalDate lunes) {
+		long lote = jdbc.queryForObject("INSERT INTO lote (producto_id, fecha_vencimiento, cantidad_inicial) "
+				+ "VALUES (?, ?, ?::numeric) RETURNING id", Long.class, producto, vence, cantidad);
+		jdbc.update("INSERT INTO movimiento (lote_id, tipo, cantidad, referencia, usuario_id, fecha_hora) "
+				+ "VALUES (?, 'ENTRADA', ?::numeric, ?, ?, ?)", lote, cantidad, UUID.randomUUID(), operadorId,
+				Timestamp.from(lunes.minusDays(2).atStartOfDay(TiempoConfig.ZONA_COLOMBIA).toInstant()));
 	}
 
 	private long producto(String codigo, boolean altaRotacion) {

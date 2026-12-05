@@ -95,11 +95,11 @@ class ReportesYCargaWebTest {
 						new ReporteService.ResumenMotivo(MotivoBaja.DANO, 0, null),
 						new ReporteService.ResumenMotivo(MotivoBaja.OTRO, 0, null)),
 				new BigDecimal("9200")));
+		IndicadorSemanaDto semana = new IndicadorSemanaDto(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 8),
+				new BigDecimal("30"), new BigDecimal("48"), new BigDecimal("4"), new BigDecimal("5.1"), 6, 100, 100);
 		when(reporteService.indicadores(any(), any(), any(), any())).thenReturn(new ReporteService.ReporteIndicadores(
-				LocalDate.of(2026, 10, 19), HOY,
-				List.of(new IndicadorSemanaDto(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 8), new BigDecimal("4"),
-						new BigDecimal("78"), new BigDecimal("5.1"), 6, 100, 100)),
-				new BigDecimal("5.1"), new BigDecimal("6"), new BigDecimal("7.1"), null, new BigDecimal("28"), null));
+				LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 8), List.of(semana), semana, BigDecimal.ONE,
+				new BigDecimal("6.0"), new BigDecimal("7.1"), null, new BigDecimal("28.2"), null));
 		when(reporteService.csvExistencias(any())).thenReturn(new Csv().fila("Código").archivo("existencias_2026-11-09.csv"));
 		when(cargaInicialService.plantilla()).thenReturn(new Csv().fila("codigo").archivo("plantilla_carga_inicial.csv"));
 	}
@@ -158,8 +158,11 @@ class ReportesYCargaWebTest {
 		mockMvc.perform(get("/reportes/indicadores").param("basePv", "7,1").param("baseAg", "ocho"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("5,1 %")))
-				.andExpect(content().string(containsString("cambio −28 %")))
-				.andExpect(content().string(containsString("Escribe un número, por ejemplo 8,5.")))
+				.andExpect(content().string(containsString("cambio −28,2 %")))
+				.andExpect(content().string(containsString("6 episodios en 1 semana")))
+				.andExpect(content().string(containsString("Periodo completo")))
+				.andExpect(content().string(not(containsString("Fórmula provisional"))))
+				.andExpect(content().string(containsString("Escribe un número, por ejemplo 3,0.")))
 				.andExpect(content().string(containsString("is-invalid")));
 		verify(reporteService).indicadores(null, null, new BigDecimal("7.1"), null);
 	}

@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,12 +50,14 @@ import com.tienda.inventario.dto.vista.MovimientoVistaDto;
 import com.tienda.inventario.dto.vista.OpcionProductoDto;
 import com.tienda.inventario.dto.vista.PanelInicioDto;
 import com.tienda.inventario.dto.vista.PlanSalidaDto;
+import com.tienda.inventario.exception.NegocioException;
 import com.tienda.inventario.model.Producto;
 import com.tienda.inventario.model.Rol;
 import com.tienda.inventario.model.TipoMovimiento;
 import com.tienda.inventario.model.UnidadMedida;
 import com.tienda.inventario.model.Usuario;
 import com.tienda.inventario.security.UsuarioAutenticado;
+import com.tienda.inventario.service.AgotamientoService;
 import com.tienda.inventario.service.AlertaService;
 import com.tienda.inventario.service.ConfiguracionService;
 import com.tienda.inventario.service.MovimientoService;
@@ -76,6 +79,8 @@ class AutorizacionOperacionTest {
 	private MovimientoService movimientoService;
 	@MockitoBean
 	private AlertaService alertaService;
+	@MockitoBean
+	private AgotamientoService agotamientoService;
 	@MockitoBean
 	private ConfiguracionService configuracionService;
 	@MockitoBean
@@ -160,6 +165,33 @@ class AutorizacionOperacionTest {
 				.andExpect(content().string(containsString("class=\"contador-alertas\"")))
 				.andExpect(content().string(containsString("🗑️ Registrar baja")))
 				.andExpect(content().string(not(containsString("/configuracion"))));
+	}
+
+	@Test
+	@WithMockUser(username = "agomez", roles = "OPERADOR")
+	void alertasDeStock_registranQueUnClientePidioUnProductoAgotado() throws Exception {
+		AlertaStockDto pan = new AlertaStockDto(2L, "Pan tajado 500 g", true, UnidadMedida.UND, BigDecimal.ZERO,
+				new BigDecimal("6"), EstadoExistencia.AGOTADO);
+		when(alertaService.vistaAlertas(any(), any())).thenReturn(new AlertaService.VistaAlertas("stock", "agotados",
+				"Agotados", 7, 1, 0, List.of(pan), List.of()));
+		when(agotamientoService.solicitudesPorProducto()).thenReturn(Map.of(2L, 3));
+		when(agotamientoService.registrarSolicitudNoAtendida(2L))
+				.thenReturn(new AgotamientoService.SolicitudRegistrada("Pan tajado 500 g", 4));
+		when(agotamientoService.registrarSolicitudNoAtendida(1L))
+				.thenThrow(new NegocioException("Leche entera 1 L no está agotado: solo se registran solicitudes de productos sin existencia."));
+
+		mockMvc.perform(get("/alertas").param("tab", "stock").param("f", "agotados"))
+				.andExpect(content().string(containsString("🙋 3 sin atender")))
+				.andExpect(content().string(containsString("🙋 Un cliente lo pidió")));
+		mockMvc.perform(post("/alertas/solicitudes").with(csrf()).param("productoId", "2").param("f", "agotados"))
+				.andExpect(redirectedUrl("/alertas?tab=stock&f=agotados"))
+				.andExpect(flash().attribute("mensajeExito",
+						"Solicitud no atendida registrada: Pan tajado 500 g (4 solicitudes en este agotamiento)."));
+		mockMvc.perform(post("/alertas/solicitudes").with(csrf()).param("productoId", "1"))
+				.andExpect(redirectedUrl("/alertas?tab=stock"))
+				.andExpect(flash().attribute("mensajeError",
+						"Leche entera 1 L no está agotado: solo se registran solicitudes de productos sin existencia."));
+		mockMvc.perform(post("/alertas/solicitudes").param("productoId", "2")).andExpect(status().isForbidden());
 	}
 
 	@Test
