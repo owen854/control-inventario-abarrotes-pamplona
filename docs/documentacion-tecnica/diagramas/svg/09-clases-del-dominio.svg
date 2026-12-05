@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1110" viewBox="0 0 1180 1110">
+<title>Diagrama de clases del dominio</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1180" height="1110" fill="#ffffff"/>
+<rect x="30" y="40" width="320" height="108" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="190.0" y="60" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Categoria</text>
+<polyline points="30,70 350,70" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="40" y="88" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="40" y="106" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- nombre: String</text>
+<text x="40" y="124" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- activa: boolean</text>
+<polyline points="30,136 350,136" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="430" y="40" width="320" height="216" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="590.0" y="60" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Producto</text>
+<polyline points="430,70 750,70" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="440" y="88" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="440" y="106" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- codigo: String</text>
+<text x="440" y="124" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- nombre: String</text>
+<text x="440" y="142" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- unidadMedida: UnidadMedida</text>
+<text x="440" y="160" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- stockMinimo: BigDecimal</text>
+<text x="440" y="178" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- perecedero: boolean</text>
+<text x="440" y="196" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- altaRotacion: boolean</text>
+<text x="440" y="214" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- precioVenta: BigDecimal</text>
+<text x="440" y="232" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- activo: boolean</text>
+<polyline points="430,244 750,244" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="830" y="60" width="320" height="162" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="990.0" y="80" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Proveedor</text>
+<polyline points="830,90 1150,90" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="840" y="108" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="840" y="126" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- nombre: String</text>
+<text x="840" y="144" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- documento: String</text>
+<text x="840" y="162" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- telefono: String</text>
+<text x="840" y="180" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- contacto: String</text>
+<text x="840" y="198" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- activo: boolean</text>
+<polyline points="830,210 1150,210" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="30" y="330" width="320" height="108" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="190.0" y="350" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">EventoAgotamiento</text>
+<polyline points="30,360 350,360" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="40" y="378" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="40" y="396" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- inicio: Instant</text>
+<text x="40" y="414" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- fin: Instant</text>
+<polyline points="30,426 350,426" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="430" y="330" width="320" height="216" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="590.0" y="350" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Lote</text>
+<polyline points="430,360 750,360" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="440" y="378" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="440" y="396" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- codigoLote: String</text>
+<text x="440" y="414" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- fechaVencimiento: LocalDate</text>
+<text x="440" y="432" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- fechaIngreso: Instant</text>
+<text x="440" y="450" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- cantidadInicial: BigDecimal</text>
+<text x="440" y="468" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- cantidadActual: BigDecimal</text>
+<text x="440" y="486" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- costoUnitario: BigDecimal</text>
+<text x="440" y="504" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- estado: EstadoLote</text>
+<text x="440" y="522" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- version: Long</text>
+<polyline points="430,534 750,534" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="30" y="520" width="320" height="108" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="190.0" y="540" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">ParametroSistema</text>
+<polyline points="30,550 350,550" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="40" y="568" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- clave: String</text>
+<text x="40" y="586" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- valor: String</text>
+<text x="40" y="604" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- descripcion: String</text>
+<polyline points="30,616 350,616" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="430" y="640" width="320" height="162" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="590.0" y="660" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Movimiento</text>
+<polyline points="430,670 750,670" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="440" y="688" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="440" y="706" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- tipo: TipoMovimiento</text>
+<text x="440" y="724" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- cantidad: BigDecimal</text>
+<text x="440" y="742" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- referencia: UUID</text>
+<text x="440" y="760" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- observacion: String</text>
+<text x="440" y="778" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- fechaHora: Instant</text>
+<polyline points="430,790 750,790" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="830" y="640" width="320" height="198" rx="0" ry="0" fill="#ffffff" stroke="#1F4E79" stroke-width="1.5" />
+<text x="990.0" y="660" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Usuario</text>
+<polyline points="830,670 1150,670" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="840" y="688" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- id: Long</text>
+<text x="840" y="706" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- nombreCompleto: String</text>
+<text x="840" y="724" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- username: String</text>
+<text x="840" y="742" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- passwordHash: String</text>
+<text x="840" y="760" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- rol: Rol</text>
+<text x="840" y="778" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- activo: boolean</text>
+<text x="840" y="796" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- debeCambiarClave: boolean</text>
+<text x="840" y="814" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">- creadoEn: Instant</text>
+<polyline points="830,826 1150,826" fill="none" stroke="#1F4E79" stroke-width="1.2"/>
+<rect x="30" y="880" width="200" height="92" rx="0" ry="0" fill="#F4F4F4" stroke="#555555" stroke-width="1.5" />
+<text x="130.0" y="896" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«enumeration»</text>
+<text x="130.0" y="914" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">Rol</text>
+<polyline points="30,924 230,924" fill="none" stroke="#555555" stroke-width="1.2"/>
+<text x="40" y="942" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">ADMIN</text>
+<text x="40" y="960" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">OPERADOR</text>
+<rect x="260" y="880" width="200" height="128" rx="0" ry="0" fill="#F4F4F4" stroke="#555555" stroke-width="1.5" />
+<text x="360.0" y="896" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«enumeration»</text>
+<text x="360.0" y="914" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">UnidadMedida</text>
+<polyline points="260,924 460,924" fill="none" stroke="#555555" stroke-width="1.2"/>
+<text x="270" y="942" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">UND</text>
+<text x="270" y="960" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">KG</text>
+<text x="270" y="978" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">LB</text>
+<text x="270" y="996" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">L</text>
+<rect x="490" y="880" width="230" height="128" rx="0" ry="0" fill="#F4F4F4" stroke="#555555" stroke-width="1.5" />
+<text x="605.0" y="896" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«enumeration»</text>
+<text x="605.0" y="914" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">EstadoLote</text>
+<polyline points="490,924 720,924" fill="none" stroke="#555555" stroke-width="1.2"/>
+<text x="500" y="942" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">VIGENTE</text>
+<text x="500" y="960" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">AGOTADO</text>
+<text x="500" y="978" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">VENCIDO</text>
+<text x="500" y="996" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">DADO_DE_BAJA</text>
+<rect x="750" y="880" width="400" height="182" rx="0" ry="0" fill="#F4F4F4" stroke="#555555" stroke-width="1.5" />
+<text x="950.0" y="896" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«enumeration»</text>
+<text x="950.0" y="914" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#222222" text-anchor="middle">TipoMovimiento</text>
+<polyline points="750,924 1150,924" fill="none" stroke="#555555" stroke-width="1.2"/>
+<text x="760" y="942" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">ENTRADA</text>
+<text x="760" y="960" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">SALIDA_VENTA</text>
+<text x="760" y="978" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">BAJA_VENCIMIENTO</text>
+<text x="760" y="996" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">BAJA_DANO</text>
+<text x="760" y="1014" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">BAJA_OTRO</text>
+<text x="760" y="1032" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">AJUSTE_POSITIVO</text>
+<text x="760" y="1050" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="start">AJUSTE_NEGATIVO</text>
+<polyline points="430,95 350,95" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="420" y="88" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">*</text>
+<text x="360" y="88" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">1</text>
+<text x="390" y="115" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle" font-style="italic">categoria</text>
+<polyline points="750,150 830,150" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="760" y="143" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">*</text>
+<text x="822" y="143" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">0..1</text>
+<text x="790" y="170" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle" font-style="italic">proveedor</text>
+<polyline points="590,330 590,270" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="582" y="322" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">*</text>
+<text x="582" y="284" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">1</text>
+<text x="598" y="302" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">producto</text>
+<polyline points="750,420 990,420 990,230" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="760" y="412" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">*</text>
+<text x="998" y="246" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">0..1</text>
+<text x="998" y="330" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">proveedor</text>
+<polyline points="590,640 590,582" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="582" y="632" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">1..*</text>
+<text x="582" y="596" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">1</text>
+<text x="598" y="614" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">lote</text>
+<polyline points="750,700 830,700" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="760" y="693" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">*</text>
+<text x="822" y="693" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">1</text>
+<text x="790" y="720" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle" font-style="italic">usuario</text>
+<polyline points="430,690 395,690 395,760 430,760" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="420" y="683" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">*</text>
+<text x="420" y="753" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">0..1</text>
+<text x="388" y="728" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="end" font-style="italic">movimientoOrigen</text>
+<polyline points="350,380 390,380 390,200 430,200" fill="none" stroke="#333333" stroke-width="1.3" marker-end="url(#abierta)"/>
+<text x="360" y="373" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="start">*</text>
+<text x="422" y="193" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#222222" text-anchor="end">1</text>
+<text x="384" y="290" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="end" font-style="italic">producto</text>
+<text x="30" y="860" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Las enumeraciones se guardan como texto (VARCHAR) y las asociaciones son @ManyToOne de carga diferida (LAZY).</text>
+</svg>

@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="def_proceso_actual" targetNamespace="http://inventario-abarrotes-pamplona/bpmn" exporter="generar_diagramas.py" exporterVersion="1.0">
+  <collaboration id="colaboracion_proceso_actual">
+    <participant id="pool_proveedor" name="Proveedor"/>
+    <participant id="pool_tienda" name="Tienda de abarrotes" processRef="proceso_actual"/>
+    <participant id="pool_cliente" name="Cliente"/>
+    <messageFlow id="m1" name="Pedido" sourceRef="t_pedido" targetRef="pool_proveedor"/>
+    <messageFlow id="m2" name="Mercancía y factura" sourceRef="pool_proveedor" targetRef="e_llega_mercancia"/>
+    <messageFlow id="m3" name="Solicitud" sourceRef="pool_cliente" targetRef="inicio_venta"/>
+    <messageFlow id="m4" name="No hay el producto" sourceRef="t_no_hay" targetRef="pool_cliente"/>
+  </collaboration>
+  <process id="proceso_actual" name="Control de existencias y vencimientos (proceso actual)" isExecutable="false">
+    <laneSet id="carriles">
+      <lane id="lane_propietario" name="Propietario">
+        <flowNodeRef>inicio_pedido</flowNodeRef>
+        <flowNodeRef>t_revisar_estantes</flowNodeRef>
+        <flowNodeRef>t_consultar_registros</flowNodeRef>
+        <flowNodeRef>g_reponer</flowNodeRef>
+        <flowNodeRef>fin_sin_pedido</flowNodeRef>
+        <flowNodeRef>t_pedido</flowNodeRef>
+        <flowNodeRef>t_pasar_hoja</flowNodeRef>
+        <flowNodeRef>fin_pedido</flowNodeRef>
+        <flowNodeRef>inicio_revision</flowNodeRef>
+        <flowNodeRef>t_revisar_fechas</flowNodeRef>
+        <flowNodeRef>g_hallazgo</flowNodeRef>
+        <flowNodeRef>t_retirar</flowNodeRef>
+        <flowNodeRef>t_anotar_baja</flowNodeRef>
+        <flowNodeRef>t_al_frente</flowNodeRef>
+        <flowNodeRef>g_union</flowNodeRef>
+        <flowNodeRef>fin_revision</flowNodeRef>
+      </lane>
+      <lane id="lane_empleado" name="Empleado">
+        <flowNodeRef>e_llega_mercancia</flowNodeRef>
+        <flowNodeRef>t_recibir</flowNodeRef>
+        <flowNodeRef>t_ubicar</flowNodeRef>
+        <flowNodeRef>t_anotar_entrada</flowNodeRef>
+        <flowNodeRef>inicio_venta</flowNodeRef>
+        <flowNodeRef>t_buscar</flowNodeRef>
+        <flowNodeRef>g_existencia</flowNodeRef>
+        <flowNodeRef>t_entregar</flowNodeRef>
+        <flowNodeRef>fin_venta</flowNodeRef>
+        <flowNodeRef>t_no_hay</flowNodeRef>
+        <flowNodeRef>fin_venta_perdida</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="inicio_pedido" name="Día de pedido">
+      <outgoing>f1</outgoing>
+      <timerEventDefinition id="inicio_pedido_tiempo"/>
+    </startEvent>
+    <task id="t_revisar_estantes" name="Revisar estantes y bodega">
+      <incoming>f1</incoming>
+      <outgoing>f2</outgoing>
+    </task>
+    <task id="t_consultar_registros" name="Consultar cuaderno y hoja de cálculo">
+      <incoming>f2</incoming>
+      <outgoing>f3</outgoing>
+    </task>
+    <exclusiveGateway id="g_reponer" name="¿Hay productos por reponer?">
+      <incoming>f3</incoming>
+      <outgoing>f4</outgoing>
+      <outgoing>f5</outgoing>
+    </exclusiveGateway>
+    <endEvent id="fin_sin_pedido" name="Sin pedido">
+      <incoming>f4</incoming>
+    </endEvent>
+    <task id="t_pedido" name="Hacer el pedido al proveedor">
+      <incoming>f5</incoming>
+      <outgoing>f6</outgoing>
+    </task>
+    <intermediateCatchEvent id="e_llega_mercancia" name="Llega la mercancía">
+      <incoming>f6</incoming>
+      <outgoing>f7</outgoing>
+      <messageEventDefinition id="e_llega_mercancia_mensaje"/>
+    </intermediateCatchEvent>
+    <task id="t_recibir" name="Recibir y verificar la mercancía">
+      <incoming>f7</incoming>
+      <outgoing>f8</outgoing>
+    </task>
+    <task id="t_ubicar" name="Ubicar la mercancía en estantes y bodega">
+      <incoming>f8</incoming>
+      <outgoing>f9</outgoing>
+    </task>
+    <task id="t_anotar_entrada" name="Anotar la entrada en el cuaderno">
+      <incoming>f9</incoming>
+      <outgoing>f10</outgoing>
+    </task>
+    <task id="t_pasar_hoja" name="Pasar las entradas a la hoja de cálculo">
+      <incoming>f10</incoming>
+      <outgoing>f11</outgoing>
+    </task>
+    <endEvent id="fin_pedido" name="Mercancía registrada">
+      <incoming>f11</incoming>
+    </endEvent>
+    <startEvent id="inicio_venta" name="El cliente pide un producto">
+      <outgoing>f12</outgoing>
+      <messageEventDefinition id="inicio_venta_mensaje"/>
+    </startEvent>
+    <task id="t_buscar" name="Buscar el producto en estantes">
+      <incoming>f12</incoming>
+      <outgoing>f13</outgoing>
+    </task>
+    <exclusiveGateway id="g_existencia" name="¿Hay existencia?">
+      <incoming>f13</incoming>
+      <outgoing>f14</outgoing>
+      <outgoing>f15</outgoing>
+    </exclusiveGateway>
+    <task id="t_entregar" name="Entregar el producto y cobrar">
+      <incoming>f14</incoming>
+      <outgoing>f16</outgoing>
+    </task>
+    <endEvent id="fin_venta" name="Venta realizada">
+      <incoming>f16</incoming>
+    </endEvent>
+    <task id="t_no_hay" name="Informar que no hay el producto">
+      <incoming>f15</incoming>
+      <outgoing>f17</outgoing>
+    </task>
+    <endEvent id="fin_venta_perdida" name="Venta perdida">
+      <incoming>f17</incoming>
+    </endEvent>
+    <startEvent id="inicio_revision" name="Revisión semanal">
+      <outgoing>f18</outgoing>
+      <timerEventDefinition id="inicio_revision_tiempo"/>
+    </startEvent>
+    <task id="t_revisar_fechas" name="Revisar fechas de vencimiento">
+      <incoming>f18</incoming>
+      <outgoing>f19</outgoing>
+    </task>
+    <exclusiveGateway id="g_hallazgo" name="¿Qué se encontró?">
+      <incoming>f19</incoming>
+      <outgoing>f20</outgoing>
+      <outgoing>f21</outgoing>
+      <outgoing>f22</outgoing>
+    </exclusiveGateway>
+    <task id="t_retirar" name="Retirar y desechar los vencidos">
+      <incoming>f20</incoming>
+      <outgoing>f23</outgoing>
+    </task>
+    <task id="t_anotar_baja" name="Anotar la baja en el cuaderno">
+      <incoming>f23</incoming>
+      <outgoing>f24</outgoing>
+    </task>
+    <task id="t_al_frente" name="Ubicar al frente los próximos a vencer">
+      <incoming>f21</incoming>
+      <outgoing>f25</outgoing>
+    </task>
+    <exclusiveGateway id="g_union">
+      <incoming>f22</incoming>
+      <incoming>f24</incoming>
+      <incoming>f25</incoming>
+      <outgoing>f26</outgoing>
+    </exclusiveGateway>
+    <endEvent id="fin_revision" name="Revisión terminada">
+      <incoming>f26</incoming>
+    </endEvent>
+    <sequenceFlow id="f1" sourceRef="inicio_pedido" targetRef="t_revisar_estantes"/>
+    <sequenceFlow id="f2" sourceRef="t_revisar_estantes" targetRef="t_consultar_registros"/>
+    <sequenceFlow id="f3" sourceRef="t_consultar_registros" targetRef="g_reponer"/>
+    <sequenceFlow id="f4" name="No" sourceRef="g_reponer" targetRef="fin_sin_pedido"/>
+    <sequenceFlow id="f5" name="Sí" sourceRef="g_reponer" targetRef="t_pedido"/>
+    <sequenceFlow id="f6" sourceRef="t_pedido" targetRef="e_llega_mercancia"/>
+    <sequenceFlow id="f7" sourceRef="e_llega_mercancia" targetRef="t_recibir"/>
+    <sequenceFlow id="f8" sourceRef="t_recibir" targetRef="t_ubicar"/>
+    <sequenceFlow id="f9" sourceRef="t_ubicar" targetRef="t_anotar_entrada"/>
+    <sequenceFlow id="f10" sourceRef="t_anotar_entrada" targetRef="t_pasar_hoja"/>
+    <sequenceFlow id="f11" sourceRef="t_pasar_hoja" targetRef="fin_pedido"/>
+    <sequenceFlow id="f12" sourceRef="inicio_venta" targetRef="t_buscar"/>
+    <sequenceFlow id="f13" sourceRef="t_buscar" targetRef="g_existencia"/>
+    <sequenceFlow id="f14" name="Sí" sourceRef="g_existencia" targetRef="t_entregar"/>
+    <sequenceFlow id="f15" name="No" sourceRef="g_existencia" targetRef="t_no_hay"/>
+    <sequenceFlow id="f16" sourceRef="t_entregar" targetRef="fin_venta"/>
+    <sequenceFlow id="f17" sourceRef="t_no_hay" targetRef="fin_venta_perdida"/>
+    <sequenceFlow id="f18" sourceRef="inicio_revision" targetRef="t_revisar_fechas"/>
+    <sequenceFlow id="f19" sourceRef="t_revisar_fechas" targetRef="g_hallazgo"/>
+    <sequenceFlow id="f20" name="Vencidos" sourceRef="g_hallazgo" targetRef="t_retirar"/>
+    <sequenceFlow id="f21" name="Próximos a vencer" sourceRef="g_hallazgo" targetRef="t_al_frente"/>
+    <sequenceFlow id="f22" name="Ninguno" sourceRef="g_hallazgo" targetRef="g_union"/>
+    <sequenceFlow id="f23" sourceRef="t_retirar" targetRef="t_anotar_baja"/>
+    <sequenceFlow id="f24" sourceRef="t_anotar_baja" targetRef="g_union"/>
+    <sequenceFlow id="f25" sourceRef="t_al_frente" targetRef="g_union"/>
+    <sequenceFlow id="f26" sourceRef="g_union" targetRef="fin_revision"/>
+    <textAnnotation id="a_registros"><text>Los registros manuales no coinciden con lo que hay en estantes y bodega</text></textAnnotation>
+    <association id="asoc_a_registros" sourceRef="a_registros" targetRef="t_consultar_registros"/>
+    <textAnnotation id="a_consulta"><text>Consultar una existencia obliga a ir al estante o a la bodega</text></textAnnotation>
+    <association id="asoc_a_consulta" sourceRef="a_consulta" targetRef="t_revisar_estantes"/>
+    <textAnnotation id="a_entradas"><text>Las entradas no registran el lote ni la fecha de vencimiento</text></textAnnotation>
+    <association id="asoc_a_entradas" sourceRef="a_entradas" targetRef="t_anotar_entrada"/>
+    <textAnnotation id="a_agotamiento"><text>El agotamiento no se registra: no queda evidencia de la demanda no atendida</text></textAnnotation>
+    <association id="asoc_a_agotamiento" sourceRef="a_agotamiento" targetRef="fin_venta_perdida"/>
+    <textAnnotation id="a_vencimientos"><text>Revisión manual: algunos vencidos pasan desapercibidos</text></textAnnotation>
+    <association id="asoc_a_vencimientos" sourceRef="a_vencimientos" targetRef="t_revisar_fechas"/>
+  </process>
+  <bpmndi:BPMNDiagram id="diagrama_proceso_actual" name="Proceso actual (general)">
+    <bpmndi:BPMNPlane id="plano_proceso_actual" bpmnElement="colaboracion_proceso_actual">
+      <bpmndi:BPMNShape id="pool_proveedor_di" bpmnElement="pool_proveedor" isHorizontal="true">
+        <dc:Bounds x="20" y="20" width="1500" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_tienda_di" bpmnElement="pool_tienda" isHorizontal="true">
+        <dc:Bounds x="20" y="110" width="1500" height="650"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pool_cliente_di" bpmnElement="pool_cliente" isHorizontal="true">
+        <dc:Bounds x="20" y="790" width="1500" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_propietario_di" bpmnElement="lane_propietario" isHorizontal="true">
+        <dc:Bounds x="50" y="110" width="1470" height="330"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_empleado_di" bpmnElement="lane_empleado" isHorizontal="true">
+        <dc:Bounds x="50" y="440" width="1470" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inicio_pedido_di" bpmnElement="inicio_pedido">
+        <dc:Bounds x="110" y="355" width="30" height="30"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="85" y="391" width="80" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_revisar_estantes_di" bpmnElement="t_revisar_estantes">
+        <dc:Bounds x="175" y="340" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_consultar_registros_di" bpmnElement="t_consultar_registros">
+        <dc:Bounds x="310" y="340" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_reponer_di" bpmnElement="g_reponer" isMarkerVisible="true">
+        <dc:Bounds x="440" y="350" width="40" height="40"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="412" y="394" width="96" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_sin_pedido_di" bpmnElement="fin_sin_pedido">
+        <dc:Bounds x="446" y="271" width="28" height="28"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="480" y="278" width="70" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pedido_di" bpmnElement="t_pedido">
+        <dc:Bounds x="515" y="340" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_llega_mercancia_di" bpmnElement="e_llega_mercancia">
+        <dc:Bounds x="685" y="505" width="30" height="30"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="636" y="541" width="100" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_recibir_di" bpmnElement="t_recibir">
+        <dc:Bounds x="745" y="490" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_ubicar_di" bpmnElement="t_ubicar">
+        <dc:Bounds x="880" y="490" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_anotar_entrada_di" bpmnElement="t_anotar_entrada">
+        <dc:Bounds x="1015" y="490" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pasar_hoja_di" bpmnElement="t_pasar_hoja">
+        <dc:Bounds x="1150" y="340" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_pedido_di" bpmnElement="fin_pedido">
+        <dc:Bounds x="1286" y="356" width="28" height="28"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1250" y="389" width="100" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inicio_venta_di" bpmnElement="inicio_venta">
+        <dc:Bounds x="110" y="665" width="30" height="30"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="72" y="626" width="106" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_buscar_di" bpmnElement="t_buscar">
+        <dc:Bounds x="175" y="650" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_existencia_di" bpmnElement="g_existencia" isMarkerVisible="true">
+        <dc:Bounds x="310" y="660" width="40" height="40"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="288" y="705" width="84" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_entregar_di" bpmnElement="t_entregar">
+        <dc:Bounds x="380" y="570" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_venta_di" bpmnElement="fin_venta">
+        <dc:Bounds x="521" y="586" width="28" height="28"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="488" y="619" width="94" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_no_hay_di" bpmnElement="t_no_hay">
+        <dc:Bounds x="380" y="650" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_venta_perdida_di" bpmnElement="fin_venta_perdida">
+        <dc:Bounds x="521" y="666" width="28" height="28"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="493" y="699" width="84" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inicio_revision_di" bpmnElement="inicio_revision">
+        <dc:Bounds x="805" y="160" width="30" height="30"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="770" y="196" width="100" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_revisar_fechas_di" bpmnElement="t_revisar_fechas">
+        <dc:Bounds x="870" y="145" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_hallazgo_di" bpmnElement="g_hallazgo" isMarkerVisible="true">
+        <dc:Bounds x="1020" y="155" width="40" height="40"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="972" y="128" width="64" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_retirar_di" bpmnElement="t_retirar">
+        <dc:Bounds x="1110" y="145" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_anotar_baja_di" bpmnElement="t_anotar_baja">
+        <dc:Bounds x="1245" y="145" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_al_frente_di" bpmnElement="t_al_frente">
+        <dc:Bounds x="1110" y="235" width="100" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_union_di" bpmnElement="g_union" isMarkerVisible="true">
+        <dc:Bounds x="1380" y="155" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_revision_di" bpmnElement="fin_revision">
+        <dc:Bounds x="1451" y="161" width="28" height="28"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1416" y="196" width="100" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_registros_di" bpmnElement="a_registros">
+        <dc:Bounds x="245" y="140" width="250" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_consulta_di" bpmnElement="a_consulta">
+        <dc:Bounds x="90" y="205" width="230" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_entradas_di" bpmnElement="a_entradas">
+        <dc:Bounds x="800" y="585" width="250" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_agotamiento_di" bpmnElement="a_agotamiento">
+        <dc:Bounds x="600" y="658" width="240" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_vencimientos_di" bpmnElement="a_vencimientos">
+        <dc:Bounds x="830" y="255" width="160" height="58"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="140" y="370"/>
+        <di:waypoint x="175" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="275" y="370"/>
+        <di:waypoint x="310" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="410" y="370"/>
+        <di:waypoint x="440" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="460" y="350"/>
+        <di:waypoint x="460" y="299"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="441" y="312" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="480" y="370"/>
+        <di:waypoint x="515" y="370"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="472" y="350" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="565" y="400"/>
+        <di:waypoint x="565" y="520"/>
+        <di:waypoint x="685" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="715" y="520"/>
+        <di:waypoint x="745" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="845" y="520"/>
+        <di:waypoint x="880" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="980" y="520"/>
+        <di:waypoint x="1015" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="1115" y="520"/>
+        <di:waypoint x="1200" y="520"/>
+        <di:waypoint x="1200" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="1250" y="370"/>
+        <di:waypoint x="1286" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="140" y="680"/>
+        <di:waypoint x="175" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="275" y="680"/>
+        <di:waypoint x="310" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="330" y="660"/>
+        <di:waypoint x="330" y="600"/>
+        <di:waypoint x="380" y="600"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="317" y="620" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="350" y="680"/>
+        <di:waypoint x="380" y="680"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="340" y="660" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="480" y="600"/>
+        <di:waypoint x="521" y="600"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="480" y="680"/>
+        <di:waypoint x="521" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="835" y="175"/>
+        <di:waypoint x="870" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19">
+        <di:waypoint x="970" y="175"/>
+        <di:waypoint x="1020" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20">
+        <di:waypoint x="1060" y="175"/>
+        <di:waypoint x="1110" y="175"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1060" y="154" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f21_di" bpmnElement="f21">
+        <di:waypoint x="1040" y="195"/>
+        <di:waypoint x="1040" y="265"/>
+        <di:waypoint x="1110" y="265"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1021" y="214" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f22_di" bpmnElement="f22">
+        <di:waypoint x="1040" y="155"/>
+        <di:waypoint x="1040" y="128"/>
+        <di:waypoint x="1400" y="128"/>
+        <di:waypoint x="1400" y="155"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1052" y="112" width="50" height="16"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f23_di" bpmnElement="f23">
+        <di:waypoint x="1210" y="175"/>
+        <di:waypoint x="1245" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f24_di" bpmnElement="f24">
+        <di:waypoint x="1345" y="175"/>
+        <di:waypoint x="1380" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f25_di" bpmnElement="f25">
+        <di:waypoint x="1210" y="265"/>
+        <di:waypoint x="1400" y="265"/>
+        <di:waypoint x="1400" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f26_di" bpmnElement="f26">
+        <di:waypoint x="1420" y="175"/>
+        <di:waypoint x="1451" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m1_di" bpmnElement="m1">
+        <di:waypoint x="565" y="340"/>
+        <di:waypoint x="565" y="80"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m2_di" bpmnElement="m2">
+        <di:waypoint x="700" y="80"/>
+        <di:waypoint x="700" y="505"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m3_di" bpmnElement="m3">
+        <di:waypoint x="125" y="790"/>
+        <di:waypoint x="125" y="695"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m4_di" bpmnElement="m4">
+        <di:waypoint x="430" y="710"/>
+        <di:waypoint x="430" y="790"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="asoc_a_registros_di" bpmnElement="asoc_a_registros">
+        <di:waypoint x="330" y="184"/>
+        <di:waypoint x="352" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="asoc_a_consulta_di" bpmnElement="asoc_a_consulta">
+        <di:waypoint x="170" y="249"/>
+        <di:waypoint x="215" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="asoc_a_entradas_di" bpmnElement="asoc_a_entradas">
+        <di:waypoint x="1000" y="585"/>
+        <di:waypoint x="1050" y="550"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="asoc_a_agotamiento_di" bpmnElement="asoc_a_agotamiento">
+        <di:waypoint x="600" y="680"/>
+        <di:waypoint x="549" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="asoc_a_vencimientos_di" bpmnElement="asoc_a_vencimientos">
+        <di:waypoint x="920" y="255"/>
+        <di:waypoint x="920" y="205"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

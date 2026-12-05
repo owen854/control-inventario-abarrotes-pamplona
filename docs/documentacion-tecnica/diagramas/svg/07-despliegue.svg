@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="690" viewBox="0 0 1230 690">
+<title>Diagrama de despliegue</title>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker>
+<marker id="flecha_azul" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E79"/></marker>
+<marker id="abierta" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333333" stroke-width="1.3"/></marker>
+<marker id="triangulo" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/></marker>
+<marker id="mensaje_fin" viewBox="0 0 12 12" refX="11.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+<marker id="mensaje_inicio" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4" fill="#ffffff" stroke="#333333" stroke-width="1.1"/></marker>
+</defs>
+<rect width="1230" height="690" fill="#ffffff"/>
+<polygon points="30,120 42,108 262,108 250,120" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="250,120 262,108 262,238 250,250" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="30" y="120" width="220" height="130" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.3" />
+<text x="140.0" y="138" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«dispositivo»</text>
+<text x="140.0" y="154" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">Computador o teléfono</text>
+<rect x="50" y="168" width="180" height="56" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.2" />
+<text x="140" y="192.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle">Navegador web</text>
+<text x="140" y="207.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222222" text-anchor="middle">(Chrome o Edge)</text>
+<polygon points="330,70 342,58 902,58 890,70" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="890,70 902,58 902,638 890,650" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="330" y="70" width="560" height="580" rx="0" ry="0" fill="#fbfbfb" stroke="#333333" stroke-width="1.3" />
+<text x="610.0" y="88" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«servidor»</text>
+<text x="610.0" y="104" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">Servidor en la nube (Linux + Docker Compose)</text>
+<polygon points="360,130 368,122 618,122 610,130" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="610,130 618,122 618,232 610,240" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="360" y="130" width="250" height="110" rx="0" ry="0" fill="#E8F1FB" stroke="#333333" stroke-width="1.3" />
+<text x="485.0" y="148" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«contenedor»</text>
+<text x="485.0" y="164" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">caddy</text>
+<text x="485" y="199.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">caddy:2-alpine · proxy inverso</text>
+<text x="485" y="213.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">HTTPS automático · puertos 80 y 443</text>
+<polygon points="360,300 368,292 618,292 610,300" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="610,300 618,292 618,402 610,410" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="360" y="300" width="250" height="110" rx="0" ry="0" fill="#E8F1FB" stroke="#333333" stroke-width="1.3" />
+<text x="485.0" y="318" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«contenedor»</text>
+<text x="485.0" y="334" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">app</text>
+<text x="485" y="369.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">inventario.jar (Spring Boot)</text>
+<text x="485" y="383.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">JRE 17 · perfil prod · puerto 8080</text>
+<polygon points="360,470 368,462 618,462 610,470" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="610,470 618,462 618,572 610,580" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="360" y="470" width="250" height="110" rx="0" ry="0" fill="#E8F1FB" stroke="#333333" stroke-width="1.3" />
+<text x="485.0" y="488" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«contenedor»</text>
+<text x="485.0" y="504" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">db</text>
+<text x="485" y="539.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">postgres:16-alpine</text>
+<text x="485" y="553.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">puerto 5432 solo en la red interna</text>
+<path d="M680,180 L680,230 A90.0,10 0 0 0 860,230 L860,180" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<ellipse cx="770.0" cy="180" rx="90.0" ry="10" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<text x="770" y="209.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">volumen</text>
+<text x="770" y="223.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">certificados-caddy</text>
+<path d="M680,510 L680,570 A90.0,10 0 0 0 860,570 L860,510" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<ellipse cx="770.0" cy="510" rx="90.0" ry="10" fill="#ffffff" stroke="#333333" stroke-width="1.3"/>
+<text x="770" y="543.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">volumen</text>
+<text x="770" y="557.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">datos-postgres-produccion</text>
+<rect x="670" y="310" width="200" height="100" rx="6" ry="6" fill="#ffffff" stroke="#333333" stroke-width="1.2" />
+<text x="770" y="350.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">Respaldo diario (cron)</text>
+<text x="770" y="364.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">scripts/respaldo.sh</text>
+<text x="770" y="378.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="middle">pg_dump · se guardan 30 días</text>
+<polygon points="960,110 972,98 1202,98 1190,110" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="1190,110 1202,98 1202,188 1190,200" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="960" y="110" width="230" height="90" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.3" />
+<text x="1075.0" y="128" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«servicio»</text>
+<text x="1075.0" y="144" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">Let's Encrypt</text>
+<text x="1075" y="182" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">emite el certificado HTTPS</text>
+<polygon points="960,270 972,258 1202,258 1190,270" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="1190,270 1202,258 1202,408 1190,420" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="960" y="270" width="230" height="150" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.3" />
+<text x="1075.0" y="288" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«servicio»</text>
+<text x="1075.0" y="304" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">GitHub</text>
+<text x="1075" y="370.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">repositorio del código</text>
+<text x="1075" y="384.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">GitHub Actions: ./mvnw verify</text>
+<text x="1075" y="398.1" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">(pruebas con Testcontainers)</text>
+<polygon points="960,500 972,488 1202,488 1190,500" fill="#e9e9e9" stroke="#333333" stroke-width="1.3"/>
+<polygon points="1190,500 1202,488 1202,618 1190,630" fill="#d6d6d6" stroke="#333333" stroke-width="1.3"/>
+<rect x="960" y="500" width="230" height="130" rx="0" ry="0" fill="#ffffff" stroke="#333333" stroke-width="1.3" />
+<text x="1075.0" y="518" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">«dispositivo»</text>
+<text x="1075.0" y="534" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#222222" text-anchor="middle">Equipo de desarrollo</text>
+<text x="1075" y="587.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">./mvnw spring-boot:run (perfil dev)</text>
+<text x="1075" y="601.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#555555" text-anchor="middle">PostgreSQL en Docker (puerto 5433)</text>
+<polyline points="250,185 360,185" fill="none" stroke="#333333" stroke-width="1.4"/>
+<rect x="271.7" y="167.1" width="66.6" height="15.0" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="305" y="178" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="middle">HTTPS 443</text>
+<polyline points="485,240 485,300" fill="none" stroke="#333333" stroke-width="1.4"/>
+<text x="492" y="266" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="start">HTTP 8080 (red interna)</text>
+<polyline points="485,410 485,470" fill="none" stroke="#333333" stroke-width="1.4"/>
+<text x="492" y="436" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#333333" text-anchor="start">JDBC 5432</text>
+<polyline points="610,205 680,205" fill="none" stroke="#333333" stroke-width="1.2"/>
+<polyline points="610,540 680,540" fill="none" stroke="#333333" stroke-width="1.2"/>
+<polyline points="670,380 640,380 640,510 610,510" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#abierta)"/>
+<text x="645" y="455" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">pg_dump</text>
+<polyline points="610,150 960,150" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#abierta)"/>
+<rect x="711.3" y="132.6" width="147.3" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="785" y="143" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">ACME: solicita el certificado</text>
+<polyline points="960,345 890,345" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#abierta)"/>
+<rect x="898.2" y="326.6" width="53.6" height="14.3" rx="0" ry="0" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="925" y="337" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="middle">despliega</text>
+<polyline points="1075,500 1075,420" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#abierta)"/>
+<text x="1082" y="465" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#333333" text-anchor="start">git push</text>
+<text x="615" y="678" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="middle">Despliegue: git pull y docker compose -f compose.produccion.yaml up -d --build (docs/PUESTA_EN_MARCHA.md).</text>
+</svg>
