@@ -1,0 +1,6 @@
+﻿"Periodo";"Desde";"Hasta";"Vendible al iniciar (perecederos)";"Entradas (perecederos)";"Unidades disponibles";"Unidades dadas de baja por vencimiento";"PV (%)";"Agotamientos de alta rotación con solicitudes no atendidas";"AG (episodios por semana)"
+"Semana";"30/11/2026";"06/12/2026";"198";"593";"791";"11";"1,4";"2";""
+"Semana";"07/12/2026";"13/12/2026";"232";"553";"785";"26";"3,3";"2";""
+"Periodo completo";"30/11/2026";"13/12/2026";"198";"1146";"1344";"37";"2,8";"4";"2"
+"Línea base";"";"";"";"";"";"";"4,8";"";"3"
+"Reducción Δ (%)";"";"";"";"";"";"";"41,7";"";"33,3"

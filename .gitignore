@@ -37,3 +37,6 @@ build/
 
 ### Respaldos de la base de datos (contienen datos de la tienda) ###
 respaldos/
+
+### Script de reproducción del piloto (lo genera simular_piloto.py) ###
+docs/documentacion-investigativa/piloto/datos/reproduccion_piloto.sql

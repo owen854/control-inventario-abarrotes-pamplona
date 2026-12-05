@@ -1,0 +1,20 @@
+﻿posicion;codigo;producto;unidad;salidas_14_dias;participacion_pct;acumulado_pct;clase;alta_rotacion
+1;7709990000011;Leche entera 1 L;UND;388;25,6;25,6;A;sí
+2;7709990000073;Arroz blanco;KG;203;13,4;39,0;A;sí
+3;7709990000059;Pan tajado 500 g;UND;162;10,7;49,7;A;sí
+4;7709990000134;Gaseosa cola 1,5 L;UND;127;8,4;58,0;A;sí
+5;7709990000042;Huevos AA x 30;UND;80;5,3;63,3;A;sí
+6;7709990000189;Tomate chonto;LB;74;4,9;68,2;A;sí
+7;7709990000141;Agua sin gas 600 ml;UND;62;4,1;72,3;A;sí
+8;7709990000066;Arepas de maíz x 10;UND;60;4,0;76,3;A;sí
+9;7709990000097;Azúcar;KG;60;4,0;80,2;A;sí
+10;7709990000110;Panela 500 g;UND;57;3,8;84,0;B;no
+11;7709990000196;Cebolla cabezona;LB;51;3,4;87,3;B;no
+12;7709990000080;Fríjol bola roja;LB;51;3,4;90,7;B;no
+13;7709990000035;Queso campesino 500 g;UND;37;2,4;93,1;B;no
+14;7709990000028;Yogur de fresa 1 L;UND;32;2,1;95,3;C;no
+15;7709990000103;Aceite de girasol 1 L;UND;18;1,2;96,4;C;no
+16;7709990000158;Jabón de barra 300 g;UND;14;0,9;97,4;C;no
+17;7709990000165;Papel higiénico x 4;UND;14;0,9;98,3;C;no
+18;7709990000127;Café molido 250 g;UND;13;0,9;99,1;C;no
+19;7709990000172;Salchichón 450 g;UND;13;0,9;100,0;C;no
