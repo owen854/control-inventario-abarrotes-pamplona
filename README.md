@@ -39,7 +39,7 @@ El anteproyecto en Word no está en el repositorio y no lo necesitas. Si un requ
 
 ## 4. Stack
 
-Java 21 · Spring Boot (última GA estable de start.spring.io; no fijes la versión de memoria) · Spring MVC + Thymeleaf · Bootstrap 5.3 local en `static/vendor` · Spring Security · Spring Data JPA/Hibernate · PostgreSQL · Flyway · Bean Validation · Lombok (limitado) · JUnit 5, Mockito, Testcontainers, JaCoCo · Maven Wrapper · Docker · GitHub Actions.
+Java 17 · Spring Boot (última GA estable de start.spring.io; no fijes la versión de memoria) · Spring MVC + Thymeleaf · Bootstrap 5.3 local en `static/vendor` · Spring Security · Spring Data JPA/Hibernate · PostgreSQL · Flyway · Bean Validation · Lombok (limitado) · JUnit 5, Mockito, Testcontainers, JaCoCo · Maven Wrapper · Docker · GitHub Actions.
 
 Si una dependencia (por ejemplo, los extras de Thymeleaf para Spring Security) no es compatible con la versión de Spring Boot del proyecto, detente y propón la alternativa; no bajes la versión de Spring Boot por tu cuenta.
 

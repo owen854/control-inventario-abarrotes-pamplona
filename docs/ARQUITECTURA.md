@@ -31,7 +31,7 @@ La propuesta es adecuada para Spring Boot y para el alcance del proyecto: arquit
 
 | Capa | Tecnología | Nota |
 |---|---|---|
-| Lenguaje | Java 21 (LTS) | — |
+| Lenguaje | Java 17 (LTS); tambien funciona con 21 | — |
 | Framework | Spring Boot, última versión GA estable en start.spring.io (línea 4.x a noviembre de 2026) | No fijar la versión de memoria: generar el proyecto con Initializr. |
 | Web / vistas | Spring MVC + Thymeleaf + Bootstrap 5.3 | Bootstrap servido localmente en `static/vendor` (RNF-11). |
 | Seguridad | Spring Security (formulario de login, BCrypt, perfiles) + extras de Thymeleaf para Spring Security | — |
